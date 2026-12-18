@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Inverse Keccak chi needs exactly six three-input AND gates per row: fan-in widening gives no saving",
+  "claim": "With XOR/NOT free and gates restricted to three-input ANDs of arbitrary affine combinations of the inputs and earlier gates, one inverse Keccak chi row (chi composed with itself three times, with chi^4 the identity, both proved in the artifact) costs exactly six gates: every such gate list whose affine span contains all five inverse-chi outputs has length at least six, and an explicit six-gate list attains the bound. Widening fan-in from two to three therefore does not lower the inverse-chi row price below the binary-AND optimum of six, in contrast to chi^2, whose price drops from seven to five.",
+  "novelty": "The fan-in axis was priced for chi and chi^2, where three-input ANDs help or match, but not for inverse chi. The new step is a first-gate obstruction: in a hypothetical five-gate circuit every gate class must lie in the five-dimensional inverse-chi output space modulo affine functions, yet no product of three affine forms has a non-affine class in that space (the usable depth-one AND3 classes are empty, unlike chi and chi^2). The artifact formalizes this with a parity-syndrome certificate over all ordered affine triples plus an eleven-wire dimension count, and pairs it with the explicit six-gate recovery circuit.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving credited inverse-chi-six-per-row",
+      "relationship": "Binary AND exact six per row with unrestricted operands. That result does not imply the AND3 lower bound, since widening fan-in strictly lowers other rows (chi^2 drops from seven to five); this submission prices the three-input model."
+    },
+    {
+      "reference": "keccak-proving open PR #1274",
+      "relationship": "Exact fan-in threshold for chi^2: five AND gates per row iff fan-in at least three. It prices the forward second iterate only and gives no inverse-chi bound; the first-gate obstruction here is opposite in nature to its direct ANF construction."
+    },
+    {
+      "reference": "keccak-proving open PR #1279",
+      "relationship": "Keccak chi layer over every ternary gate basis: exactly five gates per row. Forward chi only; no inverse-chi statement and no AND3-specific first-gate analysis."
+    },
+    {
+      "reference": "keccak-proving open PR #1457",
+      "relationship": "Ternary gates price chi and chi^2 by degree. Again forward iterates only; inverse chi and its empty usable depth-one AND3 class set are not covered."
+    },
+    {
+      "reference": "keccak-proving open PR #1322",
+      "relationship": "Joint chi and chi^2 readout fan-in threshold of ten gates per row. A joint forward readout, not the inverse row alone, and it assumes forward products are exposed."
+    },
+    {
+      "reference": "keccak-proving open PR #1168",
+      "relationship": "Inverse chi factored lift over any field with polynomial lower and cube upper bounds. A field-arithmetic model, not Boolean three-input AND circuits with free affine operations."
+    },
+    {
+      "reference": "keccak-proving open PR #1124",
+      "relationship": "Inverse chi at depth two with one second-layer binary AND per selected output. A depth restriction in the binary model, not a fan-in frontier; depth here is unrestricted."
+    }
+  ],
+  "research_direction": "I-B: Keccak chi multiplicative circuit bounds, fan-in frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched the credited keccak-proving slug ledger and rescanned all 704 open keccak-proving PR titles on 2026-12-15 for inverse, fan-in, ternary and AND3 terms; no inverse-chi fan-in result or competitor was found. Comparison is limited to the track ledger and open PRs, not a global priority search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/inverse-chi-and3-exact-six-per-row.json",
+    "reproduce": "Replay Contribution.result with the pinned Lean 4.36.0 verifier (core Lean, no imports); locally lean --trust=0 exits 0 and axioms are propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x65B6599f5afa83eaff02f81367F2Cbe01C97fE85",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted proof design, Lean formalization, certificate generation and local verification."
+  },
+  "limitations": "One row only: no cross-row mixing or full-layer AND3 bound is claimed, and XOR cost and depth are not counted. The lower-bound certificate contains a finite enumeration over ordered affine triples checked by decide +kernel, so checker replay takes on the order of half a minute."
+}

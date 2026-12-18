@@ -1,0 +1,99 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Four full Keccak-f[1600] rounds at depth four require 2,784 AND gates via a degree-1,024 lane product",
+  "claim": "For any four valid EthLib round indices in execution order, every four-stage binary XOR-AND circuit computing the entire composed state on every input has stage widths at least 800, 256, 128 and 1600, hence at least 2784 AND gates. Each operand can be any affine function of the primary bits and earlier stages. Outputs are affine readouts. Constants, XOR and fanout are free. The proof certifies that multiplying the 64 output bits of lane zero attains degree 1024. Every subproduct attains 16 times its size. The leading part commutes with simultaneous bit rotation, allowing exact coefficient evaluation on constant lanes after discarding lower-degree terms.",
+  "novelty": "The four-stage floor increases from 2475 to 2784. The new coefficient uses all 64 bits of lane zero at once. Six involutions cancel all nonconstant-lane contributions on a 1024-variable cube. A kernel-reduced packed truth table proves odd parity on the 16 remaining variables. A general degree argument then selects distinct contributing gates at every cut. This improves both middle-stage requirements at once without assuming row locality, bounded affine fan-in or independent masks.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/449",
+      "relationship": "Credited proof dependency. I use the exact circuit model, outer-stage bounds, coordinate and degree lemmas, rotation covariance and EthLib transfer. Includes prior #435 and #445 methods."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/454",
+      "relationship": "Counts products of four distinct second-stage gates per output modulo lower degree. I force simultaneous distinctness across a full lane."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/466",
+      "relationship": "Uses independent degree-64 quartic output products to require 17 second-stage gates. The new proof forces 256 second-stage and 128 third-stage gates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/746",
+      "relationship": "Establishes a joint-degree precedent for pairs in a different round count. Here all 64 bits of lane zero participate simultaneously."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/458",
+      "relationship": "Reports a stronger first-stage estimate. This proof needs only the credited 800 from #449."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/505",
+      "relationship": "Addresses the unrestricted depth model. The larger number here relies on four stages."
+    },
+    {
+      "reference": "https://who.paris.inria.fr/Anne.Canteaut/Publications/Canteaut_Boura13.pdf",
+      "relationship": "Boura and Canteaut study degrees of products of coordinates and compositions. I claim no novelty for that general viewpoint."
+    }
+  ],
+  "research_direction": "I-B intermediate Keccak-f[1600] multiplicative complexity at minimum depth",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/449",
+        "relationship": "Credited proof dependency. I use the exact circuit model, outer-stage bounds, coordinate and degree lemmas, rotation covariance and EthLib transfer. Includes prior #435 and #445 methods.",
+        "title": "Four rounds at depth four, 2459",
+        "authors": [
+          "using-system"
+        ],
+        "priority_evidence": "Public PR description and source linked in the reference predate this result."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/454",
+        "relationship": "Counts products of four distinct second-stage gates per output modulo lower degree. I force simultaneous distinctness across a full lane.",
+        "title": "Four rounds at depth four, 2474",
+        "authors": [
+          "using-system"
+        ],
+        "priority_evidence": "Public PR description and source linked in the reference predate this result."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/466",
+        "relationship": "Uses independent degree-64 quartic output products to require 17 second-stage gates. The new proof forces 256 second-stage and 128 third-stage gates.",
+        "title": "Four rounds at depth four, 2475",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "priority_evidence": "Public PR description and source linked in the reference predate this result."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/746",
+        "relationship": "Establishes a joint-degree precedent for pairs in a different round count. Here all 64 bits of lane zero participate simultaneously.",
+        "title": "Joint degree of separated pairs after three rounds",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "priority_evidence": "Public PR description and source linked in the reference predate this result."
+      }
+    ],
+    "discovery_basis": "Scoped review of the ETHPQ catalog, Keccak open and merged PRs on degree, rotation, products and depth, and background literature on coordinate products. No exhaustive priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/four-round-keccak-lane-product-2784.json",
+    "reproduce": "Run the pinned Policy v7 checker with credited #449. Inspect Orbit.result and Orbit.viaCertificate for the stage model, Orbit.certificate for the nonzero coefficient, Orbit.lane for subproducts and Orbit.peel for distinct gate selection."
+  },
+  "dependencies": [
+    {
+      "id": "pr-449-8546f4f993ba-0ef830b3bf51",
+      "use": "Invoke KeccakDepthFour.four_round_depth_four for the outer widths. Reuse the dependency degree API, top_pull, bitsFour, entered_near and linear equivalence.",
+      "importance": "The earlier theorem supplies both outer-stage inequalities and the verified interface to actual EthLib rounds. The new degree certificate and middle-stage requirements depend on this infrastructure."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "contributions": "Al Amin (alaminvyn) with OpenAI Codex developed the rotation cancellation, full-lane coefficient, packed parity proof, stage extraction and composition with #449. Prior methods and sources are listed explicitly.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "This lower bound requires four stages for four rounds. It gives no unrestricted-depth improvement, full 24-round theorem, sponge or padded digest bound, or matching upper bound. It does not qualify for the 1621-AND full-permutation milestone. Only the degree computation for the leading map uses rotational symmetry."
+}

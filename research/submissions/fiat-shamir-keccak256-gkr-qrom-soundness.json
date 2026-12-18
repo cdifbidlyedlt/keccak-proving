@@ -1,0 +1,100 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Non-interactive QROM Fiat-Shamir soundness, PoW grinding, exact completeness, and an end-to-end Grover attack for Keccak-256 GKR",
+  "claim": "Theorem fs_keccak256_gkr_qrom (zero contributor-defined symbols in its statement, over any finite field F with [Field F] [Fintype F] [DecidableEq F] and per-round proof-of-work width b : Nat) formalizes non-interactive Quantum Random Oracle Model (QROM) Fiat-Shamir security stated over VCVio's sampled QROM (QuantumComp2 / Quantum.qromSpec) and proved via Zhandry compressed-oracle recording for the full executable EthLib.Cryptography.Hash.Keccak.keccak256 sponge (pad10*1, multi-block 1088-bit absorption, 24-round Keccak-f[1600], 32-byte squeeze). The theorem proves five results jointly: (1) Faithful circuit existence: over every finite field F, there exists a width-4096 layered quadratic-gate circuit family C computing EthLib keccak256 msg bit-for-bit on output wires 0..255 from the zero sponge state. (2) Adaptive QROM Fiat-Shamir soundness without round-exponential blowup: for every faithful C, message msg, false digest d != keccak256 msg, nonce cap M, registers A B, q-query quantum adversary Ad (Ad.IsQueryBound (fun _ => q)), and persistent quantum substate rho : Quantum.SubState A, the QROM acceptance probability satisfies p <= 8 * ((|F|*2^b) / (|F|*2^b - 1))^2 * (q + N (C msg))^2 * (2 / (|F|*2^b)) * ENNReal.ofReal rho.matrix.trace.re, where N cs = 8 + 13 * cs.length and oracle outputs live in F x (Fin b -> ZMod 2) with b-bit PoW check a.2 = 0. (3) Concrete post-quantum 128-bit instantiations: under KoalaBear^5 (|F| = 2130706433^5, with 2130706433 proved prime via Pratt certificate), p <= 2^(-70) * tr(rho) at b = 0, q + N <= 2^40, and p <= 2^(-128) * tr(rho) whenever (b >= 58, q + N <= 2^40) or (b >= 106, q + N <= 2^64); under GF(2^128) (|F| = 2^128), p <= 2^(-43) * tr(rho) at b = 0, q + N <= 2^40, and p <= 2^(-128) * tr(rho) whenever (b >= 85, q + N <= 2^40) or (b >= 133, q + N <= 2^64). (4) Exact QROM completeness: for every faithful C, msg, 1 <= K <= M, register A, and substate rho, an explicit lossless (K * N (C msg))-query quantum prover achieves exact QROM acceptance probability (1 - (1 - 2^(-b))^K)^(N (C msg)) * ENNReal.ofReal rho.matrix.trace.re (= tr(rho) at b = 0, K = 1). (5) End-to-end lossless Grover forgery on bit-0-flipped keccak256: for d' = (keccak256 msg).set 0 ((keccak256 msg)[0] ^^^ 1) (proved d' != keccak256 msg) and 4 * (2*q + 1)^2 <= M, 1 <= K <= M, an explicit lossless (2*q + K * (N (C msg) - 1))-query quantum adversary attains QROM acceptance probability >= ((q + 1)^2 / (|F|*2^b)) * (1 - 1/(|F|*2^b))^(4*(2*q+1)^2 - 1) * (1 - (1 - 2^(-b))^K)^(N (C msg) - 1), and >= (1/2) * ((q + 1)^2 / (|F|*2^b)) * (1 - (1 - 2^(-b))^K)^(N (C msg) - 1) whenever 8 * (2*q + 1)^2 <= |F|*2^b, matching the quadratic q^2 / (|F|*2^b) QROM scaling up to a universal constant. Finally, concrete KoalaBear^5 and GF(2^128) finite fields are constructed.",
+  "novelty": "Every prior credited Keccak GKR soundness record in keccak-proving operates either in the interactive challenge model (including #1162 segmented full-keccak256, packed Annex C multilayer GKR, and unpacked characteristic-two interactive GKR), transfers a hypothesized bound to a coin-space classical game (#230), or works in the classical lazy Random Oracle Model (#1219 fiat-shamir-keccak256-gkr-rom-soundness, whose own limitations explicitly leave QROM open), while grinding-allocation records (#766, gkr-grind-allocation, annex-c-twelve-paid-grinds) prove no RO/QRO reduction. This submission is the first in keccak-proving to prove end-to-end non-interactive QROM Fiat-Shamir soundness for full executable EthLib.Cryptography.Hash.Keccak.keccak256 GKR with PoW grinding in VCVio QuantumComp2 via Zhandry compressed-oracle recording, avoiding round-exponential loss and establishing concrete <= 2^(-128) post-quantum security thresholds for KoalaBear^5 and GF(2^128), alongside exact QROM completeness and an explicit lossless subspace-Grover quantum forgery adversary on bit-0-flipped EthLib keccak256 matching the quadratic (q+1)^2 / (|F|*2^b) QROM scaling.",
+  "prior_art": [
+    {
+      "reference": "research/submissions/fiat-shamir-keccak256-gkr-rom-soundness.json",
+      "relationship": "Merged classical-ROM ancestor (#1219) for the same width-4096 quadratic-gate EthLib keccak256 GKR circuit and verifier; its limitations explicitly exclude the QROM. This submission lifts the full verifier to a finite additive-group QROM domain, proves Zhandry compressed-oracle QROM soundness without round-exponential blowup, derives post-quantum KoalaBear^5 and GF(2^128) thresholds, proves exact QROM completeness, and constructs an explicit lossless Grover forgery adversary."
+    },
+    {
+      "reference": "research/submissions/segmented-keccak256-exact-gkr.json",
+      "relationship": "Merged PR #1162: exact interactive adaptive GKR soundness for segmented EthLib pad10*1 Keccak-256 over KoalaBear^5; its limitations explicitly exclude Fiat-Shamir and QROM."
+    },
+    {
+      "reference": "research/submissions/keccak-unpacked-gkr-exact-adaptive-rounds.json",
+      "relationship": "Proves exact interactive adaptive soundness for an unpacked characteristic-two Keccak-f[1600] GKR verifier; this work generalizes to arbitrary finite fields, full multi-block keccak256, and non-interactive QROM Fiat-Shamir with PoW grinding and Grover lower bound."
+    },
+    {
+      "reference": "research/submissions/keccak-gkr-multilayer-annex-c-adaptive-soundness.json",
+      "relationship": "Formalizes interactive adaptive soundness for 24-round packed Annex C Keccak-f[1600] GKR without non-interactive Fiat-Shamir or QROM compilation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/230",
+      "relationship": "Transfers an interactive counting bound to a classical coin-space Fiat-Shamir game under a hypothesized interactive bound; does not model quantum superposition oracle queries or full executable keccak256."
+    },
+    {
+      "reference": "Zhandry (CRYPTO 2019), \"How to Record Quantum Queries, and Applications to Quantum Indifferentiability\"",
+      "relationship": "Introduces the compressed random oracle technique formalized here via VCVio compressed/purified oracle runtimes and database instability bounds to establish quadratic (q+N)^2 QROM soundness."
+    },
+    {
+      "reference": "Don, Fehr, Majenz, Schaffner (EUROCRYPT 2022), \"Online-Extractability in the Quantum Random-Oracle Model\" & Canetti et al. (STOC 2019)",
+      "relationship": "Establishes QROM Fiat-Shamir and round-by-round soundness analysis without round-exponential blowup; instantiated and machine-checked here end-to-end for executable EthLib keccak256 GKR with PoW grinding and a matching Grover forgery lower bound."
+    },
+    {
+      "reference": "NIST FIPS 202 (2015) and original Ethereum Keccak-256 (pad10*1, rate 1088, capacity 512, 24-round Keccak-f[1600])",
+      "relationship": "Defines the permutation and sponge implemented by pinned EthLib.Cryptography.Hash.Keccak.keccak256, to which the circuit family C is proved bit-for-bit faithful."
+    }
+  ],
+  "research_direction": "Post-quantum QROM Fiat-Shamir soundness, grinding amplification, and Grover tightness for executable Keccak-256 GKR",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/fiat-shamir-keccak256-gkr-rom-soundness.json",
+        "title": "Non-interactive Fiat-Shamir ROM state-restoration soundness, grinding amplification, completeness, and an attained round-0 rejection rate for Keccak-256 GKR",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Direct classical-ROM ancestor whose limitations explicitly left QROM Fiat-Shamir soundness open; its classical width-4096 circuit/GKR/RBR development is carried over (renamed) into this self-contained bundle, while the entire finite-domain QROM verifier, Zhandry compressed-oracle soundness reduction, exact QROM completeness lift, post-quantum thresholds, and lossless Grover forgery layer are new.",
+        "priority_evidence": "Merged credited contribution in keccak-proving (#1219)."
+      },
+      {
+        "reference": "https://doi.org/10.1007/978-3-030-26951-7_9",
+        "title": "How to Record Quantum Queries, and Applications to Quantum Indifferentiability",
+        "authors": [
+          "Mark Zhandry"
+        ],
+        "relationship": "Provides the compressed-oracle query recording framework underlying the non-round-exponential QROM soundness reduction.",
+        "priority_evidence": "Published at CRYPTO 2019."
+      },
+      {
+        "reference": "https://doi.org/10.1007/978-3-031-07082-2_24",
+        "title": "Online-Extractability in the Quantum Random-Oracle Model",
+        "authors": [
+          "Jelle Don",
+          "Serge Fehr",
+          "Christian Majenz",
+          "Christian Schaffner"
+        ],
+        "relationship": "Develops compressed-oracle QROM analysis for Fiat-Shamir and online extraction with quadratic query-bound loss.",
+        "priority_evidence": "Published at EUROCRYPT 2022."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Standardizes Keccak-f[1600] and sponge construction realized by pinned EthLib.Cryptography.Hash.Keccak.keccak256.",
+        "priority_evidence": "Published by NIST in August 2015."
+      }
+    ],
+    "discovery_basis": "Surveyed credited and open keccak-proving records and noted that #1219 explicitly left QROM Fiat-Shamir security open while no merged or open record formalized QROM soundness or quantum Grover forgery attacks for executable EthLib keccak256 GKR (adjacent open #1604 analyzes Grover preimage fibers for keccak256 rather than GKR or Fiat-Shamir forgery). Reformulated the transcript-bound verifier over a finite Sigma-typed domain and additive-group PoW range F x (Fin b -> ZMod 2), proved a direct computational-basis constant-8 Zhandry compressed-oracle commutator RBR-to-QROM soundness reduction, lifted classical honest provers into lossless quantum computations for exact QROM completeness, and composed a generalized subspace-Grover adversary on round-0 nonces with honest tail extension to establish a quadratic end-to-end QROM forgery lower bound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fiat-shamir-keccak256-gkr-qrom-soundness.json",
+    "reproduce": "pnp check research/submissions/fiat-shamir-keccak256-gkr-qrom-soundness.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the finite-domain additive-group QROM Keccak-256 GKR Fiat-Shamir verifier, compressed-oracle soundness reduction, exact classical-basis quantum completeness lift, end-to-end lossless subspace-Grover forgery adversary, and concrete KoalaBear^5 / GF(2^128) post-quantum security bounds, and formalized the complete proof in Lean 4.36.0 with AI assistance."
+  },
+  "limitations": "The statement (msg, d) treats the input message msg as public: the verifier forms C msg with padded message blocks baked into absorb layers rather than opening a committed private preimage via a PCS. Security is proved in the idealized additive-group QROM (VCVio Quantum.qromSpec) over a message-length-scoped finite transcript domain Dom (N (C msg)) M with fixed nonce cap M, rather than against a concrete Keccak permutation instantiation (whose indifferentiability is outside this theorem). Proof-of-work grinding enforces a uniform b-bit check a.2 = 0 on every round (requiring b >= 58 or 106 on KoalaBear^5 and b >= 85 or 133 on GF(2^128) for <= 2^(-128) at q + N <= 2^40 or 2^64); practical deployments typically trade uniform per-round grinding for larger extension fields or non-uniform/final grinding schedules. The compressed-oracle upper bound carries a universal constant factor 16 * (|Y|/(|Y|-1))^2 in (q + N)^2 / (|F|*2^b) (from degree-2 sumcheck RBR <= 2 and computational-basis compressed-oracle commutator factor 8), whereas the explicit bit-0-flip Grover adversary attains >= (1/2) * (q + 1)^2 / (|F|*2^b) * (1 - (1 - 2^(-b))^K)^(N - 1) whenever 8 * (2*q + 1)^2 <= |F|*2^b and 4 * (2*q + 1)^2 <= M, leaving a universal constant gap rather than an exact matching constant. Finally, C is an unpacked 4096-wire, 7-layer-per-round quadratic-gate circuit rather than the packed leanVM Annex C Keccak circuit."
+}

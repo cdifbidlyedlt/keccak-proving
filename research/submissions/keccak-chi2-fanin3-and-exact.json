@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact fan-in threshold for Keccak chi^2: five AND gates per row iff fan-in at least three, 1,600 for the full layer (formal)",
+  "claim": "PROVED: In the multiplicative model where each gate is the AND of t affine combinations of the input bits and earlier gates and affine/XOR readout is free, the second Keccak chi iterate on R independent 5-bit rows (chi2, defined row-locally by chi(s)_i=s_i xor ((not s_{i+1}) and s_{i+2})) has exact gate cost 5R for every fan-in t>=3, is impossible for t<=1 when R>0, and needs at least 5R gates for every t. For the full 320-row Keccak chi layer this is exactly 1,600 three-input AND gates, and 1,599 do not suffice. The factorization chi2_i=x_i xor (x_{i+4} and (not x_{i+1}) and (not x_{i+3})) gives the upper bound with one gate per output; the lower bound applies the third finite-difference (cubic ANF coefficient) functionals of the 5R distinct cubic monomials x_{i+4}x_{i+1}x_{i+3}, which vanish on affine readout and give an identity matrix on the outputs, forcing at least 5R nonlinear gates by linear dependence over GF(2). This is a sharp fan-in threshold: binary AND gates need 7 per row (prior art), while fan-in three already reaches the cubic-coefficient floor of 5 per row. The root statement is anchored to the pinned upstream EthLib chi: for every EthLib Keccak State A and lane l<25, lane l of chi (chi A) equals lane l of A xor (lane idx l 4 and not lane idx l 1 and not lane idx l 3), proved lane-wise from EthLib's definition, so the counted chi2 is exactly the second iterate of EthLib chi.",
+  "novelty": "New exact family: fan-in of the AND gate as the resource for the second chi iterate, rather than depth, masking, readout, or parameter variants. Credited work fixed binary-AND cost of chi^2 at 7 per row and chi over binary gate bases at 5 per row; no credited or open result found for three-input (or general fan-in t) AND complexity of chi^2. The proof is core Lean anchored to pinned EthLib.Cryptography.Hash.Keccak.State, arbitrary R and t, with arbitrary gate sharing and feedforward between gates allowed in the lower bound.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving pr-972: Exact multiplicative complexity direct sum for Keccak chi^2, MC=7R and 2,240 ANDs on EthLib chi o chi",
+      "relationship": "Binary fan-in-two baseline. This submission does not reprove the 7R binary bound; it proves fan-in at least three drops the exact cost to the 5R cubic floor."
+    },
+    {
+      "reference": "keccak-proving pr-904: Exact multiplicative complexity of Keccak chi^2, 7 ANDs per row at depth 3",
+      "relationship": "Same binary-AND second-iterate cost from the depth angle; no fan-in-three gate model or threshold classification."
+    },
+    {
+      "reference": "keccak-proving pr-1099: Keccak chi layer over every binary gate basis, exactly five gates per row",
+      "relationship": "First chi iterate over two-input gate bases. Here the object is chi^2 and the resource is AND fan-in t, with impossibility at t<=1."
+    },
+    {
+      "reference": "keccak-proving pr-1109: second-iterate chi cubic cancellation and trilinear cross-share RMFE width frontier",
+      "relationship": "Uses cubic structure of chi^2 for RMFE packing; does not count AND_t gates or prove a fan-in threshold."
+    }
+  ],
+  "research_direction": "Keccak chi circuit AND-gate complexity: exact fan-in threshold for the second iterate",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched live ethpq bricks (keccak-proving track) and GitHub open/merged PRs in MuncleUscles/keccak-proving for fan-in, three-input, AND3, chi2 and second-iterate terms on 2026-12-14; found binary-AND chi^2 costs (pr-904/pr-972) and binary gate-basis chi (pr-1099), no fan-in-three AND result. The factorization and cubic-coefficient lower bound were derived and formalized for this submission."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi2-fanin3-and-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-chi2-fanin3-and-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x06db93BD4f9aBc4cEDfC0C67A037B70Bc0A0768D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived the fan-in threshold, the one-gate-per-output factorization, and the cubic finite-difference lower bound; formalized the complete proof in Lean 4.36 over the pinned EthLib Keccak State module, with no credited dependencies."
+  },
+  "limitations": "Counts only AND_t gates in the stated model: affine combinations and XOR readout are free, so this is not a total-gate, depth, wire, R1CS-constraint or hardware cost. It covers the chi layer second iterate on independent rows, not theta/rho/pi/iota or full Keccak-f[1600] rounds. The t=2 exact value 7R is prior art and is not reproved here; the new threshold is t<=1 impossible, t>=3 exactly 5R."
+}

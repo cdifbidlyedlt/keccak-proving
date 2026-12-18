@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Rho-pi orbit Keccak chi exact AND frontier: 1536 alone, 3136 jointly with standard chi, no sharing (formal)",
+  "claim": "keccak-proving territory, Keccak-f[1600] XOR-AND circuit bounds for the chi layer read along the rho-pi trajectory. Let T be the FIPS 202 rho-pi bit permutation on the 1600-bit state: lane (x,y) moves to (y,2x+3y mod 5) and bit z rotates by the rho offset of lane (x,y). Define the orbit chi bit at position p by s(p) xor ((not s(T p)) and s(T (T p))): chi applied along the orbit a bit travels through successive Keccak rounds. OrbChi.result proves in core Lean 4.36.0 (imports []) that an XOR-AND circuit with m AND gates, free affine operations, arbitrary depth, fanout and sharing computes all 1600 orbit chi bits if and only if 1536 <= m, and computes the standard chi layer and the orbit chi layer jointly if and only if 3136 <= m. The 64 bits of the fixed lane (0,0) are fixed by T, so their orbit chi bits collapse to the input bit and are free; the remaining 1536 orbit monomial pairs {T p, T (T p)} are pairwise distinct and none coincides with a standard chi monomial pair, so the joint frontier is exactly 1600+1536 with zero sharing saving between the two layers. Both sides are sharp: second-difference probes isolate every monomial pair for the lower bound, and one product gate per monomial pair attains it. The root statement also identifies the standard chi family cs bit-by-bit with the pinned EthLib.Cryptography.Hash.Keccak.chi layer on EthLib State lanes (cs_ethlib), so the jointly priced standard chi is EthLib chi itself.",
+  "novelty": "Closest credited results price chi along straight directions: the bidirectional slice chi #1137 and the standard layer #13; the closest open work prices directional chi on tori (#1210 slice torus, #1309 lane torus), chi composed with rho powers (#1252) and chi after an arbitrary bit permutation (#1339). The new step is chi along the actual rho-pi orbit, a curved trajectory mixing lane permutation and rotation: its monomial pairs {T p, T (T p)} are not translates of a fixed direction, not the image of standard pairs under a permutation partner (the layer has 64 degenerate linear outputs and only 1536 quadratic ones, where chi after any permutation has 1600 quadratic outputs), and the exact frontier 1536 alone / 3136 jointly, with the fixed-lane collapse and provably zero overlap with standard chi pairs, is not stated by any of those results.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving open PR #1309: lane-torus directional chi exact AND frontier 1600k+800e on Z5 x Z64",
+      "relationship": "Straight directions (a,b) on the lane torus, including the rho axis. Orbit chi follows the rho-pi permutation T, whose steps change lane and rotation offset at every step; its pairs are not directional pairs for any fixed direction, the count is 1536 rather than a multiple of 800, and the defect is the fixed lane (0,0) rather than the antipodal direction. The second-difference span model follows this line of work, credited here."
+    },
+    {
+      "reference": "keccak-proving open PR #1339: chi with an arbitrary bit-permutation partner, exact joint frontier 1600-3200",
+      "relationship": "Joint readout of chi(s) and chi(P s) for a bit permutation P, where every partner output is quadratic and partner pairs are P-images of standard pairs. Orbit chi is not chi after a permutation: 64 outputs are linear (fixed lane) and only 1536 monomial pairs occur, so the joint value 3136 and the orbit-alone value 1536 lie outside that classification."
+    },
+    {
+      "reference": "keccak-proving open PR #1252: joint AND cost of chi with rho-power partners chi composed with rho^k",
+      "relationship": "Chi conjugated by lane rotations rho^k, which keep each monomial pair inside one slice row structure. Orbit chi uses the full rho-pi step T between the two factors of each product, moving across lanes with lane-dependent offsets; no rho power produces these pairs and the exact counts differ."
+    },
+    {
+      "reference": "keccak-proving credited PR #1137: bidirectional chi layer, 50 AND gates per 5x5 slice; credited PR #13: standard chi layer exact 1600",
+      "relationship": "Chi along the two straight axes of a slice, and the standard layer alone. This result adds the rho-pi orbit layer, proves its exact standalone cost 1536 with the fixed-lane collapse, and proves joint readout with standard chi costs exactly 3136 with no sharing saving."
+    },
+    {
+      "reference": "keccak-proving open PR #1210: directional chi on the 5x5 state torus, 25 AND gates per direction class per slice",
+      "relationship": "Straight directions on the odd slice torus Z5 x Z5. The rho-pi orbit is not a torus direction: T cycles through 24 lanes with varying rotation offsets (orbit lengths 192 and 1), and the frontier here is governed by that orbit structure and the fixed lane."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] XOR-AND circuit bounds: exact rho-pi orbit chi frontier and joint cost with standard chi",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived by isolating monomial pairs {T p, T (T p)} of orbit chi bits with second-difference probes; T has one fixed lane (0,0) giving 64 linear outputs, all other orbit pairs are distinct, and an orbit pair can share the y-coordinate and bit position of a standard pair only at the fixed lane, giving zero overlap. Prior-art check 2026-12-14: keccak-proving credited ledger reviewed in full via pnp list pagination (offsets 0-800, 817 items, 425 credited; keyword searches for orbit chi, rho-pi orbit, permutation orbit, cycle chi all zero hits), config/bricks index and GitHub code search queried (orbit chi / 3136 zero hits), and GitHub open+merged PR titles searched (orbit chi, rho-pi orbit, permutation orbit chi zero hits; nearest #1309, #1339, #1252, #1210, #1137, #13 cited in prior_art)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-rho-pi-orbit-chi-exact-and-frontier.json",
+    "reproduce": "Check OrbChi.result in the pinned Lean 4.36.0 environment with the policy v7 formal verifier. Verified locally with lean --trust=0 (exit 0, no warnings); #print axioms OrbChi.result gives exactly propext, Classical.choice, Quot.sound; no sorry, native_decide or bv_decide; imports [EthLib.Cryptography.Proofs.Hash.Keccak.Basic, Mathlib.Tactic.IntervalCases]; root statement anchored on EthLib.Cryptography.Hash.Keccak.chi/State.lane."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFfaF44971C7e861f2642d7eDF5C670C88bf18342",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived the exact AND frontier for rho-pi orbit chi (1536 alone, 3136 jointly with standard chi, fixed-lane collapse, zero pair overlap) and formalised both directions in core Lean via second-difference monomial-pair isolation and an explicit product-gate construction. The XOR-span circuit model follows credited PR #1137."
+  },
+  "limitations": "The result prices orbit chi readout and its joint readout with the standard chi layer, not the full 24-round permutation, whose exact AND complexity remains open between the credited lower bounds and 38400. Only the first rho-pi step T is used between product factors; iterates T^k for k>=2 and composition with theta are not priced here."
+}

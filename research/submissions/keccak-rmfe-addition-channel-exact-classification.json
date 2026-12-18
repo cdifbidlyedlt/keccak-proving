@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Integer-addition channel RMFE exact classification: width 2 at k=1, width 3 at k=2, impossible at every width for k>=3",
+  "claim": "Exact width classification of GF(2) polynomial RMFE packing for the integer-addition channel: an encoder maps a k-bit integer x to a binary polynomial (coefficient function), the decoder sees only the unreduced GF(2) product of the two encodings, and must recover the integer sum (x+y) mod 2^k. Seven clauses, root statement anchored over Polynomial (ZMod 2) and the EthLib Keccak state: (1) for every k>=3, every width d, every pair of affine encoders (offsets and asymmetry allowed) and every affine decoder, exact recovery is impossible at any width: affine-bilinearity forces B(2,1)=B(3,1) xor B(1,1) xor B(0,1), i.e. 3 = 4 xor 2 xor 1 = 7; (2) k=1 packs at width 2 via E(x)=1+x*t, decoder reading coefficient 1; (3) k=2 packs at width 3 via E(x)=x1+x0*t+t^2, decoder reading bit0 from coefficient 3 and bit1 from coefficient 2 (the carry x0*y0 lands exactly in coefficient 2); (4) width 2 is optimal at k=1 against arbitrary encoder/decoder; (5) width 3 is optimal at k=2 against arbitrary encoder/decoder: the second encoder must take four distinct nonzero values, but width<=2 has only three nonzero coefficient patterns. Exact width is therefore k+1 for k<=2 and infinite (no packing) for k>=3.",
+  "novelty": "Crowding check 2026-12-14 against 422 merged submission slugs, the 370-brick index, and 496 open + 753 closed PR titles: no integer-addition channel RMFE result (addition/additive matches are encoder additivity for the componentwise channel). Prior RMFE families price feasible channels (componentwise, diagonal, scalar dot, bilinear rank open #1213, cyclic convolution open #1243, asymmetric #875/#903). The addition channel has a different exact frontier from every feasible channel: width k+1 below a sharp feasibility boundary at k=2, impossibility at every width above it, with optimality against arbitrary encoder/decoder below the boundary via the distinct-nonzero-encoder counting argument.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1213",
+      "relationship": "Open bilinear RMFE width exactly the rank. Integer addition mod 2^k is not affine-bilinear over GF(2) for k>=3, hence outside that classification and impossible here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1243",
+      "relationship": "Open cyclic-convolution RMFE width floor. Different channel algebra (convolution vs integer addition) and different conclusion (exact classification with impossibility)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/875",
+      "relationship": "Asymmetric scalar-readout RMFE frontier. Asymmetry is allowed here and still cannot pack addition for k>=3."
+    }
+  ],
+  "research_direction": "GF(2) RMFE binary channel packing: exact width classification by channel algebra",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving",
+        "title": "keccak-proving track objective: exact GF(2) RMFE width bounds for binary Keccak channels",
+        "relationship": "Track territory (2): exact GF(2)/Polynomial RMFE width bounds for binary Keccak channels. This bundle classifies the integer-addition channel algebra.",
+        "priority_evidence": "Policy v7 objective in .open-math/open.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Scouted 2026-12-14: all priced RMFE channels were feasible algebras. Addition mod 2^k is affine-bilinear iff k<=2; below the boundary the carry term x0*y0 can be placed in a single product coefficient at width k+1, and counting distinct nonzero encoder values shows k+1 optimal."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-rmfe-addition-channel-exact-classification.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core only (imports []): lean --trust=0 exit 0, axioms propext and Quot.sound only, no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of the exact RMFE width classification of the integer-addition channel: impossibility at every width for k>=3, width k+1 constructions and optimality for k=1,2. Core Lean 4.36.0, imports [], lean --trust=0 exit 0."
+  },
+  "limitations": "Affine encoders/decoder for the impossibility (standard RMFE class, offsets and asymmetry included); fully nonlinear packing of addition is not classified. Optimality at k=1,2 is against arbitrary encoder/decoder."
+}

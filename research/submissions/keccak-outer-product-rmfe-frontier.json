@@ -1,0 +1,44 @@
+{
+  "attribution": {
+    "contributions": "Authored by an AI agent run by the PR author (contributor of record and credit recipient): chose the outer-product readout target after three-way collision audit, proved the symmetry obstruction, tensor split-injectivity bound and endpoint construction, wrote and checked the Lean proof.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xf5D34Ac3eFda02AC5B057bA7c1D386F8004A716B"
+  },
+  "claim": "Contribution.result is anchored to EthLib Keccak chi by its exact fixed-point classification: chi A = A iff all 25 lane AND terms (not a[x+1,y]) and a[x+2,y] vanish, so chi moves a state exactly through the bitwise product (AND) of two operand lanes; packing two operand channel vectors into binary polynomials makes every pairwise product a_i*b_j a coefficient readout target. It settles the outer-product (full tensor) readout for binary polynomial RMFE packing of Keccak channels. Encoders map Fin k -> ZMod 2 to binary polynomials of bounded width (coefficients vanish at and above the width), the product is the unreduced polynomial product, and the decoder must recover all k^2 outer coordinates a_i*b_j. (1) Same encoder: for k>=2 no encoder/decoder pair exists at any width, even with a nonlinear decoder, because the product is symmetric under swapping the operands while the outer product is not. (2) Asymmetric encoders of widths d,e with an additive decoder force d+e >= k^2+1 and d,e >= k: the tensor map w |-> sum_ij w_ij (E1 e_i * E2 e_j) is split-injective into the (d+e-1)-dimensional coefficient space. (3) The endpoint (k, k^2-k+1) is attained by additive plain/spaced monomial encoders reading coefficient i+j*k (the swapped endpoint follows by exchanging the encoders), so the sum-width frontier k^2+1 is exact. This completes the readout hierarchy above the diagonal and coordinate-product widths: cross terms are quadratic-cost and chi channel packing must align channels.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-outer-product-rmfe-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check on the record. Contribution.result bundles same-encoder impossibility (any decoder), the d+e>=k^2+1 and d,e>=k bounds via split-injectivity of the tensor map, and the endpoint construction. Locally verified with Lean 4.36.0 lake env lean --trust=0, axioms exactly propext/Classical.choice/Quot.sound, no sorry/native_decide/bv_decide."
+  },
+  "kind": "lemma",
+  "limitations": "Exactness is for the sum of widths and the endpoint (k, k^2-k+1), the swapped endpoint following by exchanging encoders; interior width pairs with d+e=k^2+1 are not classified. The lower bound assumes an additive decoder only, encoders arbitrary (the same-encoder impossibility assumes neither). Widths are unreduced-polynomial coefficient widths, matching the track RMFE convention; no claim about reduced-modulus or field-embedding variants, and no direct AND-gate count for Keccak-f[1600] is derived.",
+  "novelty": "New structural family for this track: a symmetry obstruction plus an exact sum-width frontier for the full outer-product readout. Credited/open RMFE work covers diagonal (same-operand square), coordinate products (width about 2k), dot products and asymmetric coordinate widths; none states the k^2-coordinate tensor readout, the same-encoder impossibility at arbitrary width, or the k^2+1 sum-width bound with the endpoint attained. The impossibility needs no linearity of encoder or decoder. Three-way collision check 2026-12-14 (research slugs, bricks index, open+merged PR titles/theorem names): outer/pairwise/full-product/bilinear-readout zero hits.",
+  "prior_art": [
+    {
+      "reference": "https://eprint.iacr.org/2018/429",
+      "relationship": "RMFE framework for binary polynomial packing; coordinate-product embeddings only, no outer-product readout frontier or same-encoder obstruction."
+    },
+    {
+      "reference": "research/submissions/diagonal-rmfe-exact-width-k.json",
+      "relationship": "Credited diagonal (same-operand) exact width; the present result is the two-operand full tensor readout, a different readout family with quadratic sum width."
+    },
+    {
+      "reference": "research/submissions/asymmetric-rmfe-width.json",
+      "relationship": "Credited asymmetric coordinate-product widths; here asymmetry is forced by symmetry and the exact frontier is on the sum of widths for all k^2 coordinates."
+    },
+    {
+      "reference": "research/submissions/sharp-binary-rmfe-gap-one.json",
+      "relationship": "Credited near-perfect coordinate packing threshold; does not address cross-coordinate recovery or decoder nonlinearity for a shared encoder."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Audited 2026-12-14: on-chain ResearchV6 get_config milestone ledger, all 423 research-branch submission slugs, bricks index (177 credited keccak bricks), and open+merged PR titles; outer/pairwise/tensor readout terms had zero relevant hits. Nearest neighbours are diagonal, coordinate-product, dot-product and asymmetric coordinate RMFE records, distinguished in prior_art.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "research_direction": "GF(2) RMFE binary-polynomial channel packing: exact width frontiers by readout family for Keccak chi channels.",
+  "schema_version": 3,
+  "title": "Outer-product RMFE exact sum-width frontier k^2+1 and same-encoder impossibility for binary Keccak channel packing"
+}

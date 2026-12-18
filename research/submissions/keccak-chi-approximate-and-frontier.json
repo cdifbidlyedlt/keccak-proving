@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact approximate AND frontier of the Keccak chi layer: fewer than 5n gates err at least 2^(5n-2) bits in total, sharp",
+  "claim": "ApproxChiLayer.result proves the exact total-Hamming-error versus AND-gate frontier of the Keccak chi layer. For every n>=1 (n=320 is the Keccak-f[1600] chi layer), every m<5n, and every gate-span approximator with m gates (each output an affine function of the 5n state bits XOR a GF(2)-combination of m arbitrary gate-output functions, output i using gate j iff bit i of mask c j is set), the total number of wrong output bits summed over all 2^(5n) states and all 5n outputs is at least 2^(5n-2). Every XOR-AND circuit with m AND gates, of any depth and with arbitrary sharing, has outputs of this form with g j its actual gate-output functions, so no such circuit with fewer than 5n AND gates approximates chi with smaller total error; in particular at 1,599 gates the 1,600-bit chi layer still errs at least 2^1598 output bits in total. The bound is sharp: an explicit 5n-1-gate approximator (compute every chi product except output 0, approximate output 0 by its affine part) attains exactly 2^(5n-2), and 5n gates compute chi exactly. Proof: a nonzero output mask orthogonal to all m gate masks exists by a list-halving kernel argument; the masked error combination collapses to a nonzero chi component XOR an affine function; restricting to a row where the mask is nonzero and averaging over its 32 translations, every nonzero row component is at distance at least 8 of 32 from every affine function, giving the quarter-of-all-states floor. The root statement also proves the bridge to the pinned upstream EthLib chi step: for every EthLib Keccak state and bit (x,y,z), (chi A).bit (bitIndex x y z) equals A[x,y,z] XOR ((NOT A[x+1,y,z]) AND A[x+2,y,z]), so the modelled row chi is exactly EthLib.Cryptography.Hash.Keccak.chi.",
+  "novelty": "First exact total-error (summed Hamming) stability frontier for the chi AND count: the exact 5n-gate frontier does not soften gradually under approximation, and the lower bound holds against arbitrary gate-output functions, i.e. unrestricted-depth XOR-AND circuits, not only depth-one or degree-two gates. The sharp constant is attained by dropping a single product, so one gate short of exact already forces a quarter of all states' worth of wrong output bits in total, for every row count n simultaneously.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #801 (closed, unmerged): exact approximate AND complexity, degree-two gates",
+      "relationship": "PR #801 restricts gates to products of two affine functions and bounds the maximum per-output error (some output errs on at least a quarter of inputs). This result allows arbitrary gate-output functions (any circuit depth) and proves the exact summed total-error frontier 2^(5n-2) with matching construction, which the per-output threshold does not imply."
+    },
+    {
+      "reference": "research slug chi-layer-exact-and-bijective; exact-keccak-round-and-complexity",
+      "relationship": "Credited exact results price zero-error chi at exactly 1,600 AND gates. They do not price approximation: whether 1,599 gates could err on only a few output bits is exactly the stability question settled here."
+    },
+    {
+      "reference": "research slug approximate-rmfe-width-error-floor",
+      "relationship": "Approximate RMFE tolerates wrong packing channels and floors the packing width; it concerns GF(2) channel packing, not AND-gate count versus Hamming error of the chi layer."
+    },
+    {
+      "reference": "open PR #1136 affine-approximation frontier of one round output bit; PR #1066 junta approximation",
+      "relationship": "Single-output affine/junta approximation errors do not give a gate-count tradeoff: here m gates are shared across all 5n outputs and the exact total error is determined at m=5n-1 versus m=5n."
+    }
+  ],
+  "research_direction": "Determine how the exact Keccak chi AND frontier degrades under approximation, sharing, and restricted gate models.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the gate-span model, kernel-mask argument, row-translation averaging, and Lean proof directly; checked the research-branch slug ledger and GitHub PR search for approximate-AND prior work (closest: closed PR #801)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-approximate-and-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-chi-approximate-and-frontier.json --lean. Locally verified with Lean 4.36.0 core only (imports []), lean --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6d5eb96f15452fA0Ca0cd86A807be63e1cb4fF52",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted model design, combinatorial argument, Lean implementation and verification."
+  },
+  "limitations": "The theorem is stated in gate-span form; the reduction from XOR-AND circuits (each wire is an affine combination of inputs and gate outputs) is argued in the claim, not formalized as a circuit datatype. Error is total Hamming error over all states and outputs of one chi layer, not per-output maximum error, digest-only error, or multi-round fused-circuit error. The row-component distance fact is a finite decide check over 32 rows."
+}

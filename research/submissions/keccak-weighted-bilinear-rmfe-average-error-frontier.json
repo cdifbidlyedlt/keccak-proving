@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Weighted bilinear RMFE frontier for all 38,400 EthLib Keccak chi AND channels: least-weight sacrifice, exact average error (formal)",
+  "claim": "Contribution.result proves two things. First, the EthLib chi bit identity at the pinned EthLib@212d502f (imported via the bundle imports array as EthLib.Cryptography.Hash.Keccak.State): for every state A, lane (x,y) and bit z, (chi A).bit (bitIndex x y z) = A.bit (bitIndex x y z) XOR ((!A.bit (bitIndex (x+1 mod 5) y z)) AND A.bit (bitIndex (x+2 mod 5) y z)), identifying the 1,600 AND correction channels of one chi layer. Second, the exact weighted average-error frontier for bilinear packing of all ROUNDS*1600 = 38,400 such channels (24 rounds) into m packed bits: for arbitrary nonnegative channel weights w and any m <= 38,400 there is a least-weight set s of exactly 38,400-m sacrificed channels such that every bilinear packing B (additive in each operand) with an additive GF(2)-linear decoder D has weighted error, summed over all operand pairs, at least one quarter of the sacrificed weight per pair (stated multiplied by four: 2^(2*38400) * weight(s) <= 4 * weightedError), and coordinate packing of the complementary channels attains equality. The mechanism is algebra-independent: at most m channels can be exact (fixing one operand to all-ones, the packed word must distinguish all inputs supported on the exact channels), and every inexact channel errs on at least one quarter of operand pairs because its error form is a nonzero bilinear form, whose rows are each zero or half-ones and at least half of whose rows are nonzero. In particular this prices approximate packing in every RMFE algebra at once: a binary polynomial RMFE of width d packs through its 2d-1 product coefficients, which are bilinear in the operands with a linear decoder, so its weighted average error is at least one quarter of the least-weight k-(2d-1) channels; unequal channel weights (as in eq-weighted GKR batching) are handled exactly, with the optimal sacrifice set characterized as a least-weight set. The general k-channel frontier is proved as weighted_frontier in the same source.",
+  "novelty": "Checked 2026-12-15 against all 1,750 keccak-proving PR titles (open and closed): no weighted bilinear packing, weighted average-error, least-weight sacrifice, or channel-weight result exists. Nearest neighbours differ in model or metric: #1313 (credited 900) is the unweighted average-error frontier for quadratic-gate chi approximators, where gates rather than packed bits are the resource and every output has equal weight; #1296 (credited 1200) is total Hamming error versus AND-gate count; #1265 (rejected) is exact bilinear AND rank k with no error tolerance or weights; #1135 (credited 325) tolerates e wrong channels in the worst case for polynomial RMFE width; #1298 (credited 475) is list-decodable RMFE width; #1618 and #1394 (open) are success-probability thresholds, not weighted average error. None characterizes the optimal sacrificed set under arbitrary channel weights, and none gives an algebra-independent average-error price for approximate RMFE packing.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving #1313 (credited 900, merged): exact average-error frontier for quadratic-gate Keccak chi approximators, each missing gate costs a quarter of the inputs on one more output",
+      "relationship": "Same quarter-error phenomenon in a different resource model: #1313 counts shared quadratic AND gates computing chi outputs directly, unweighted. This record counts packed bits in a bilinear RMFE-style packing with a linear decoder, allows arbitrary per-channel weights, identifies the optimal sacrifice set as a least-weight set, and applies to every packing algebra (polynomial, field, or other) whose packed word is bilinear in the operands, instantiated at all 38,400 EthLib chi channels."
+    },
+    {
+      "reference": "keccak-proving #1135 (credited 325) approximate RMFE width floor and #1298 (credited 475) list-decodable binary RMFE frontier; #1211 (credited 1200) asymmetric binary field RMFE width at least 2k-1",
+      "relationship": "Those results bound exact or worst-case/list-decoding packing width in specific algebras. This record bounds average weighted error as a function of packed dimension m alone, with a matching construction, so it complements width floors: below the exact width, the error price is exactly one quarter of the least-weight unpacked channels per operand pair, in any bilinear packing algebra."
+    },
+    {
+      "reference": "EthLib@212d502f EthLib.Cryptography.Hash.Keccak (chi, State.bit, bitIndex, ROUNDS) and EthLib.Cryptography.Hash.Keccak.State, pinned Policy v7 library for keccak-proving",
+      "relationship": "The root theorem is stated directly over the pinned EthLib chi, State.bit, bitIndex and ROUNDS declarations: the chi bit identity identifies the AND correction channels being packed, and ROUNDS*1600 = 38,400 is the channel count across the 24 rounds of Keccak-f[1600]."
+    }
+  ],
+  "research_direction": "Weighted average-error frontier for bilinear RMFE packing of Keccak chi AND channels: least-weight sacrifice set, exact quarter-error price, algebra-independent",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Bilinear packing and RMFE channel models are known, as is the quarter-error cost of a missing quadratic gate (#1313). The extension is the weighted, algebra-independent frontier: at most m of k AND channels can be exact in any bilinear packing into m bits with a linear decoder (all-ones operand fiber counting), every inexact channel errs on at least one quarter of operand pairs (nonzero bilinear error form: half-ones rows, at least half of rows nonzero by pairing with a witness), hence weighted error is at least one quarter of the least-weight k-m channels, attained by coordinate packing of the complement. Instantiated at the 38,400 EthLib chi correction channels with the pinned chi bit identity. Collision scout 2026-12-15 over all 1,750 track PR titles: no weighted bilinear/average-error packing result; nearest #1313/#1296 credited, #1265 rejected, #1135/#1298 credited, #1618/#1394 open.",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-weighted-bilinear-rmfe-average-error-frontier.json",
+    "reproduce": "pnp check research/submissions/keccak-weighted-bilinear-rmfe-average-error-frontier.json under Policy v7 (bundle imports [\"EthLib.Cryptography.Hash.Keccak.State\"] from pinned EthLib@212d502f; source has no import lines), then hosted preflight before signing. Locally verified 2026-12-15: assembled source (import Init, the EthLib import, hash-namespace wrapper) compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true against EthLib Keccak modules built from the pinned commit, axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: weighted bilinear packing model, exact-channel fiber bound, quarter-error bilinear form count, least-weight sacrifice characterization, coordinate-packing construction, EthLib chi channel identification, core-Lean formalization, and duplicate check against all track PR titles."
+  },
+  "limitations": "The packing model is bilinear packed word plus additive decoder, which covers polynomial/field RMFE coefficient packing but not nonlinear decoders, list decoding, or worst-case error guarantees (see #1135/#1298 for those metrics); operands are independent uniform channel vectors, as in the standard RMFE channel model, so the average is over operand pairs rather than over Keccak states with correlated chi operands. The bound is stated multiplied by four to avoid fractions. Exact polynomial RMFE width d*(k) is not settled here: the result prices approximate packing by packed dimension m = 2d-1 and does not improve exact width floors such as 50 <= d*(32) <= 52. Weights are arbitrary nonnegative integers; channels of weight zero can be sacrificed for free, as the least-weight characterization makes explicit."
+}

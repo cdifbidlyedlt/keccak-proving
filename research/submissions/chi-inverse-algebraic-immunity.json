@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact algebraic immunity of inverse Keccak chi components: two for every nonzero mask except parity, three for parity",
+  "claim": "The headline is stated over the pinned upstream EthLib chi step (EthLib.Cryptography.Hash.Keccak.chi on EthLib.Cryptography.Hash.Keccak.State): for every y<32, placing the bits of inv(y) in lanes a0..a4 of a zero State and applying upstream chi reassembles to y, so comp b is the b-masked component of the inverse chi row. Conjoined: for every nonzero mask b<32, no nonzero affine polynomial annihilates comp b or its complement (for every affine coefficient vector c with 0<c<64 there are points where the affine polynomial is 1 with comp b = 1 and points where it is 1 with comp b = 0); if b=31 (parity) the same holds for every nonzero quadratic c<65536 and an explicit cubic annihilator exists, so algebraic immunity is exactly 3; otherwise an explicit nonzero quadratic annihilator exists, so algebraic immunity is exactly 2.",
+  "novelty": "Algebraic immunity of the inverse chi row is unclaimed on keccak-proving: authenticated title search 2026-12-15 gives forward-row AI (#664), second-iterate AI spectrum (#959/#954) and fast-algebraic frontiers (#1045/#1639), but no inverse-row AI result; bricks query \"algebraic immunity inverse\" matched 0 of 388 indexed bricks; slug absent on research.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #664: exact algebraic immunity 2 of every Keccak chi row component (forward row)",
+      "relationship": "Forward chi components all have AI 2; inverse row has a parity exception at AI 3, a different function and classification."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #959: exact algebraic-immunity spectrum of the second Keccak chi iterate",
+      "relationship": "Chi-squared iterate, not the inverse row; different annihilator structure."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #868: exact algebraic-degree spectrum of chi and inverse chi",
+      "relationship": "ANF degree only; algebraic immunity is the annihilator-degree frontier, not implied by degree."
+    }
+  ],
+  "research_direction": "Keccak chi S-box algebraic cryptanalysis: exact algebraic immunity classification of inverse chi row components by output mask.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Authenticated GitHub title search over open+closed keccak-proving PRs 2026-12-15: algebraic immunity hits are forward #664, chi^2 #959/#954, fast-algebraic #1045/#1639; inverse algebraic immunity 0 relevant hits; bricks query matched 0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-inverse-algebraic-immunity.json",
+    "reproduce": "Lean 4.36.0 with import EthLib.Cryptography.Hash.Keccak; lake env lean --trust=0 exit 0 (~9 s), axioms propext/Classical.choice/Quot.sound. Parity no-quadratic-annihilator is certified by explicit dual-basis recovery masks (matrix inverse certificate), not exhaustive search over 65536 quadratics."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x39fc768eEa6E4D112B739d16d0A646d57584Ae87",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored the exact algebraic-immunity classification of inverse chi components, the quadratic annihilator witnesses, the dual-basis recovery-mask certificate for the parity mask, and the Lean proof."
+  },
+  "limitations": "Single inverse chi row (5-bit, lanes a0..a4 of one State row) only; nothing about multi-round algebraic attacks or full Keccak-f. Affine polynomials are coefficient vectors c<64 in the monomial order constant, linear, quadratic; quadratics c<65536."
+}

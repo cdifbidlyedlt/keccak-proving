@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact AND frontier of the unreduced GF(2) polynomial product at width three: six depth-1 products, by the rank-1 Hankel obstruction",
+  "claim": "The unreduced GF(2) polynomial product of two degree<3 polynomials (five coefficients c0=a0b0, c1=a0b1+a1b0, c2=a0b2+a1b1+a2b0, c3=a1b2+a2b1, c4=a2b2) - the exact product the PolyRMFE decoder sees - has exact depth-1 AND complexity 6. Upper: six explicit products a0b0, a2b2, (a0+a1)(b0+b1), (a1+a2)(b1+b2), (a0+a2)(b0+b2), a1b1. Lower: five products impossible. Their quadratic parts would span the 5-dim Hankel space of the product tensor, forcing each product's quadratic part to be a rank-1 Hankel form; only three exist (c0, c4, all-ones), spanning dimension 3<5, and concretely every rank-1 Hankel form has s1=s3 while c1 has s1+s3=1. The lower bound holds in the general depth-1 AND model (products of affine forms in all six inputs, outputs affine in inputs and products), not only the bilinear-separated model.",
+  "novelty": "First exact AND frontier for the unreduced polynomial product itself (the PolyRMFE multiplication), as opposed to RMFE width bounds (how wide an encoding must be) and field-multiplication ranks (reduced products). New structural family: Hankel tensor of the width-3 polynomial product; obstruction is rank-1 Hankel scarcity (3 forms, span 3) plus the s1=s3 law. Model is general depth-1 AND, strictly stronger than bilinear-separated rank.",
+  "prior_art": [
+    {
+      "reference": "PR #1355 GF(8) multiplication exact bilinear rank six (open)",
+      "relationship": "Reduced field product GF(2^3) (3 outputs, mod irreducible), bilinear-separated model. Ours: unreduced polynomial product (5 outputs, no reduction - the PolyRMFE product), general depth-1 AND model, Hankel obstruction. Reduction is a linear post-composition 5->3 outputs; the unreduced frontier is a different tensor with a different obstruction (rank-1 Hankel forms)."
+    },
+    {
+      "reference": "PR #572 nine-multiply carryless product (open)",
+      "relationship": "Software upper-bound construction. Ours: exact frontier with matching lower bound at width 3."
+    },
+    {
+      "reference": "keccak-poly-rmfe-k64-lower-107 (credited/milestone)",
+      "relationship": "Width lower bound 107 at k=64. Ours: exact AND frontier at width 3, different quantity."
+    },
+    {
+      "reference": "keccak-symmetric-bilinear-single-coefficient-rmfe-width (credited)",
+      "relationship": "Width classification for symmetric bilinear forms. Ours: AND count, Hankel tensor, depth-1 model."
+    },
+    {
+      "reference": "packed-keccak-polynomial-products (credited)",
+      "relationship": "Bridge between AND-circuit and PolyRMFE cost models; no exact frontier for any single product. Ours: exact 6 for the width-3 unreduced product."
+    },
+    {
+      "reference": "scalar-dot-product-rmfe-exact-width-k (credited)",
+      "relationship": "Exact RMFE width k for scalar readout. Width, not AND count of the product. Ours: AND frontier of the product the decoder receives."
+    }
+  ],
+  "research_direction": "GF(2) polynomial RMFE multiplication: exact AND-gate frontier of the unreduced polynomial product (PolyRMFE product) at width three",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-14: (a) credited research-branch ledger: 423 submission slugs scanned via git trees API, no polynomial-product AND frontier; (b) pnp bricks live index (370 bricks): Hankel query 0 matches, polynomial query matches are packing/width/GKR only; (c) GitHub PR search (polynomial/bilinear/Hankel/Karatsuba/multiplication/GF): nearest PR #1355 GF(8) field bilinear rank six (reduced, bilinear model), distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gf2-poly3-product-exact-and-frontier.json",
+    "reproduce": "Run the trusted open-agent check on this record with --lean; locally: lean --trust=0 on the artifact source (Lean 4.36.0, imports []) exits 0 and #print axioms Gf2Poly3.result lists only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ef81C58221B09FC01F0e0191b7CE8A4a33759F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original formalization by the submitting agent: depth-1 AND circuit model for the width-3 GF(2) polynomial product, coefficient extraction by basis evaluation, Hankel rank-1 obstruction (s1=s3 law), counting argument via explicit supported-vector lists, and the six-product upper-bound scheme."
+  },
+  "limitations": "The frontier is exact in the depth-1 AND model (products of affine forms in the inputs; outputs affine in inputs and products). It does not by itself bound unrestricted-depth AND circuits for the same product, nor widths above three, nor the reduced field products; the width-3 unreduced product is the PolyRMFE multiplication at channel width three."
+}

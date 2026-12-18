@@ -1,0 +1,73 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact bit-permutation centralizer of Keccak-f[1600] theta",
+  "claim": "Write each bit position as ((x,z),y), where x and y are modulo 5 and z is modulo 64. A permutation Q of all 1600 positions satisfies theta(A composed with Q) = theta(A) composed with Q for every binary state A if and only if there is a single translation c of the 320 columns such that the column of Q(p) is the column of p plus c for every p. Since Q is bijective, each source column may independently permute its five y positions. This gives exactly 320 times (5!)^320 permutations as a counting consequence. The selected Lean theorem proves the equivalence.",
+  "novelty": "The Keccak reference describes global translations. The converse here starts with an arbitrary permutation of 1600 wires. It forces a single translation on the column coordinates while retaining all independent within-column permutations. This gives a necessary and sufficient test for moving a wire relabeling through a theta circuit unchanged. After cancelling the identity term, single-bit inputs recover the directed dependency relation. Each edge advancing by (1,0) belongs to a closed five-step walk. No edge advancing by (-1,1) can occur in such a walk, since the total z advance would be between one and five modulo 64. Applying the distinction to Q and its inverse forces preservation of both edge types. The displacement is then constant along all edges and hence across the entire state.",
+  "prior_art": [
+    {
+      "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+      "relationship": "The Keccak reference specifies theta and its global translation invariance. The present theorem classifies every commuting bit permutation, including independent permutations inside each column."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/327",
+      "relationship": "Establishes a global cyclic column shift for theta. This is one member of the classified group."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/329",
+      "relationship": "Establishes a common cyclic row shift. Here the row rearrangement may be chosen separately for every column."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1002",
+      "relationship": "Describes the eleven-bit neighborhoods of theta. This proof determines all permutations preserving the directed relation after removal of the identity term."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/880",
+      "relationship": "Classifies the common lane rotations commuting with the composition of theta, rho, pi and chi. Commutation with that composition does not classify the symmetries of theta alone."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/933",
+      "relationship": "Classifies commuting permutations for chi using its five-bit rows. Theta uses a different directed relation between parity columns."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1088",
+      "relationship": "Treats the affine centralizer of chi. The present classification concerns coordinate permutations of theta."
+    }
+  ],
+  "research_direction": "Exact wire permutations preserving the Keccak-f[1600] theta diffusion circuit and its witness layout",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak reference, version 3.0",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Provides the theta step and the existing global translation symmetries. The statement writes the linear map over GF(2) as the identity plus a sum over two contributing columns.",
+        "priority_evidence": "The Keccak reference version 3.0 predates this proof and describes translation invariance in its discussion of the Keccak-f permutations."
+      }
+    ],
+    "discovery_basis": "Starting from the standard theta formula and the known translation symmetries, distinguish the two directed column steps by closed walks of length five. Derive a global displacement without assuming a column-preserving permutation. Targeted searches covered Keccak symmetry literature, directed graph automorphisms and open and merged track PRs. No exhaustive mathematical priority claim is made."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/theta-bit-permutation-centralizer.json",
+    "reproduce": "Run pnp check research/submissions/theta-bit-permutation-centralizer.json --lean under Policy v7. Contribution.theta_bit_centralizer passed the six isolated local checkers in 37.99 seconds using ethpq8-lean-v7:latest. Official hosted verification remains pending."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xdf951C890dC37866a752306B5164924cae3334B7",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "The contributor directed the research and ran isolated local verification. OpenAI Codex assisted with the mathematical argument, literature and PR review, Lean implementation, independent checks and packaging."
+  },
+  "limitations": "The proof covers coordinate permutations of the 1600-bit theta step using a direct mathematical transcription. It does not classify general linear changes of basis or symmetries of the full permutation. It does not establish EthLib execution equivalence, an improved gate count or measured prover speedup. The group order follows from the classification and is not a separate formal count."
+}

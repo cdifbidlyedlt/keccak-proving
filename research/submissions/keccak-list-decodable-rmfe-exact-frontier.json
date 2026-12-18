@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact list-decodable binary RMFE frontier: width d forces list 2^(k-d), extremal lists partition the cube",
+  "claim": "Channels are Boolean lists and the product is pointwise AND. For every channel count k and width d, an arbitrary (not assumed linear) encoder into d bits together with an arbitrary list decoder that always contains the exact k-channel product of two operands among at most L candidates exists if and only if 2^(k-d) <= L. The bound is attained at every k,d by the projection encoder with the extension-list decoder (padded identity above width k). At equality with d <= k the extremal structure is rigid: the encoder sends the all-ones operand to all-ones, the map x |-> enc(x) AND enc(1) is surjective onto all d-bit words, and each decoder list is exactly one fiber of this map, so the lists partition the k-cube into equal fibers of size 2^(k-d). For the 1600 AND products of a Keccak chi layer, packing at width d therefore forces list ambiguity at least 2^(1600-d): one saved width bit exactly doubles the candidate list, with no encoder/decoder cleverness able to beat the curve. For EthLib's Keccak chi step, the first lane row (a0..a4) is unchanged if and only if its five AND terms (~~~a1 &&& a2), (~~~a2 &&& a3), (~~~a3 &&& a4), (~~~a4 &&& a0), (~~~a0 &&& a1) all vanish, tying the channel ANDs to the EthLib.Cryptography.Hash.Keccak.chi lanes whose 1600 products the frontier prices.",
+  "novelty": "Credited RMFE frontier work prices unique decoding (exact widths), scalar readouts, the diagonal same-operand law, and approximate decoding with e wrong channels. This is the list-decoding regime, which none of those states: the exact product must appear in a candidate list, and width trades against list size on the exact curve L = 2^(k-d) at every k and d, against arbitrary encoder and arbitrary list decoder, with a rigid extremal classification (all-ones preservation, surjectivity, decoder lists equal to equal-size fibers partitioning the cube). The chi-layer consequence prices ambiguity for packing all 1600 chi products below width 1600.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1135",
+      "relationship": "Credited approximate RMFE width floor 2^k <= 2^d * V(k,e) tolerating e wrong output channels, arbitrary encoder/decoder. Approximate single answer; it does not state the exact-product list-size curve or the extremal fiber partition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1090",
+      "relationship": "Open erasure-resilient RMFE width k+t for t erased product coordinates with known erasure positions. Erasure model with unique recovery; distinct from list ambiguity with no erasures."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1202",
+      "relationship": "Open joint erasure+error RMFE frontier 2^k <= 2^(d-t) * V(k,e). Combines known-position erasures with wrong channels; does not price exact-product candidate lists or classify extremizers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/985",
+      "relationship": "Credited diagonal RMFE width exactly k for same-operand square recovery, arbitrary encoder/decoder. Diagonal unique decoding; the present result is the two-operand list-decoding tradeoff at every width."
+    }
+  ],
+  "research_direction": "Exact list-decodable binary channel packing for Keccak chi AND products: width versus list ambiguity, extremal fibers.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1135",
+        "title": "Approximate RMFE width floor: tolerating e wrong output channels still forces 2^k <= 2^d * V(k,e) against arbitrary encoder and decoder",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Closest credited decoding-regime frontier; extended here from approximate single answers to exact-product list decoding with extremal classification.",
+        "priority_evidence": "Merged credited contribution predating this submission."
+      }
+    ],
+    "discovery_basis": "Searched keccak-proving on 2026-12-14: all 423 research-branch submission slugs, the 370-entry bricks index for the track, and 1269 open+closed PR titles (511 open). No list-decodable / list-decoder RMFE result found; nearest are approximate decoding (#1135, credited), erasure decoding (#1090, #1202, open), and diagonal unique decoding (#985, credited)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-list-decodable-rmfe-exact-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and imports [EthLib.Cryptography.Hash.Keccak] (pinned Policy v7 stack), lean --trust=0 exit 0; audit ListRMFE.result axioms: propext, Classical.choice, Quot.sound only. No sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4a0bb66e18685edd000d5116a39dcdd7af48d388",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact list-decodable binary RMFE frontier in core Lean: arbitrary-encoder/list-decoder lower bound 2^(k-d) <= L at every k,d, sharp projection/extension-list construction, and extremal classification (all-ones preservation, surjectivity, decoder lists equal to equal fibers partitioning the cube), with the 1600-product Keccak chi packing consequence. Anchored the root statement in EthLib.Cryptography.Hash.Keccak.chi (first-row fixed-point iff vanishing AND terms)."
+  },
+  "limitations": "List decoding only: the decoder returns a candidate list containing the exact product and the ambiguity must be resolved elsewhere, so this does not improve unique-decoding widths d*(k) (e.g. k=32 or k=64 polynomial RMFE). The model is binary channel packing with pointwise AND of encoded vectors, not unreduced polynomial multiplication. Extremal classification is stated at equality for d <= k."
+}

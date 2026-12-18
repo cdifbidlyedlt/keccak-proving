@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Pack 62 binary products in 110 coefficients, attaining the unrestricted width floor",
+  "claim": "Over every characteristic-two field, there are additive shared encoding and decoding maps recovering all 62 coordinate products from the ordinary product of polynomials of degree below 110. At GF(2), this meets the credited lower bound of #741, giving d*(62) = 110.",
+  "novelty": "Enlarge the degree-five place 0x26 by the unused quadratic 0x7. The resulting degree-seven quotient 0xf2 supports four channels instead of three. Choose the four local directions in the annihilator of the three global high-coefficient relations, then correct their high terms with the ten septic kernel directions. Multiplying all unaffected columns by 0x7 preserves the other readers up to rescaling. This changes channel count by one rather than three.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving #731",
+      "relationship": "Uses the 61-channel starting columns and coupled septic idea. Its family adds triples and skips 62. The new local replacement, lift and Lean certificate establish the missing width."
+    },
+    {
+      "reference": "keccak-proving #140 and #741",
+      "relationship": "The previous upper bound is 111. The independently credited lower bound is 110; only the new upper bound is proved here."
+    }
+  ],
+  "research_direction": "Binary polynomial RMFE width for packed Keccak chi products",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Computed the simultaneous residue annihilator of the #731 data, searched compatible rank-one forms on an enlarged place, and independently verified the lifted columns by residue identities and bilinearity."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rmfe-62-width-110.json",
+    "reproduce": "Replay Main.pack on the pinned Lean verifier; all column divisions and small local product tables are checked in the kernel."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted search, construction and Lean certification of the 62-channel lift."
+  },
+  "limitations": "The lower bound is prior work, not a conclusion of Main.pack. No prescribed unit or optimality over larger fields is asserted."
+}

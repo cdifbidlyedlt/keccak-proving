@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Chi and its inverse together: exactly ten AND gates per row, 3,200 for the full 320-row Keccak chi layer, at depth two",
+  "claim": "Contribution.result proves the exact joint AND complexity of Keccak chi and its inverse. For n disjoint five-bit chi rows placed injectively at input positions p r 0..p r 4 (the deployed chi layer is n = 320 rows tiling the 1,600-bit state), with the forward row chi_i = y_i xor ((not y_{i+1}) and y_{i+2}) exactly as in the pinned EthLib EthLib.Cryptography.Hash.Keccak.chi (the theorem restates the a0, a1 and a5 lane formulas) and the inverse row inv_i = y_i xor g_i xor g_{i+2} xor (y_{i+1} and g_{i+2}), where g_i = (not y_{i+1}) and y_{i+2} (proved to be the two-sided inverse of chi on every row), a circuit with m AND gates computes all 5n forward and all 5n inverse outputs if and only if 10n <= m: exactly ten AND gates per row and 3,200 for the full 320-row layer. The model is unrestricted XOR-AND: every gate is the AND of two wires in the XOR-span of the affine wires and the strictly earlier gates, with XOR, NOT, constants, fanout, arbitrary depth, arbitrary sharing and cross-row mixing free, so no sharing saving across rows is possible. The bound is attained at depth exactly two by the 5n forward monomials g_i (first layer) and the 5n second-layer gates y_{i+1} and g_{i+2}, and depth one is impossible however many gates are spent. The lower bound is a span-dimension argument: the second finite differences at the chi monomials y_{i+1} y_{i+2} and the third finite differences at the private inverse cubic monomials y_{i+1} y_{i+3} y_{i+4} are 10n functionals vanishing on affine wires whose matrix on the 10n outputs is triangular with ones on the diagonal (the only off-diagonal entries are the known quadratic coefficients of the inverse), so the outputs are linearly independent modulo affine wires and each AND gate, adding at most one dimension over the affine wires, accounts for at most one output.",
+  "novelty": "Exact AND costs are credited for chi alone (five per row, and 3/4/5 under one known linear relation per row), for the inverse chi alone under three-input AND fan-in (six AND3 gates per row), and an open submission prices the full chi orbit {chi, chi^2, chi^3} jointly at ten per row. Since chi^{-1} = chi^3, that orbit result gives the attainment half here, but its lower bound is for three iterates jointly and does not imply any lower bound for the pair {chi, chi^{-1}} alone: a priori dropping the chi^2 outputs could have saved gates. This result shows it cannot: the forward/inverse pair already saturates the ten-per-row bound, the chi^2 outputs come for free once chi and chi^{-1} are computed, and the exact joint bidirectional price is ten per row, 3,200 per layer, at depth exactly two, with no cross-row sharing saving. The mechanism is the private cubic monomial y_{i+1} y_{i+3} y_{i+4} in each inverse output paired with the chi quadratic monomials, giving a triangular functional matrix on the pair of directions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1514",
+      "relationship": "Open submission pricing the three chi iterates jointly at ten ANDs per row at depth two. Since chi^{-1} = chi^3 it gives the attainment half of the present pair result, but its lower bound needs all three iterates and does not imply the pair {chi, chi^{-1}} alone costs ten; that saturation is proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1470",
+      "relationship": "Credited exact price of inverse chi alone under three-input AND fan-in (six AND3 per row). The present result is binary AND gates, forward and inverse jointly, exactly ten per row with no cross-row sharing saving."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1013",
+      "relationship": "Credited exact AND cost of forward chi alone under one known linear relation per row. The present result has no relation hypothesis and prices forward and inverse outputs jointly at ten per row."
+    },
+    {
+      "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+      "relationship": "Defines the chi step mapping whose forward and inverse row outputs are costed jointly here."
+    }
+  ],
+  "research_direction": "keccak: chi and chi inverse jointly, exact AND cost ten per row, 3200 per 320-row layer, depth two, span-dimension bound",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash",
+        "title": "EthLib Cryptography Hash Keccak (pinned 212d502f)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned chi lane formula a_i xor ((not a_{i+1}) and a_{i+2}) whose row outputs and row inverse are costed; the theorem restates the a0, a1 and a5 lane formulas and proves the inverse row formula is the two-sided inverse of chi.",
+        "priority_evidence": "Source inspected at the pinned revision named in the reference; the formal statement is pinned to that source."
+      }
+    ],
+    "discovery_basis": "Direct inspection of the pinned track sources and credited submission ledger, followed by exact formalisation of the stated joint AND-cost law in Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-chi-inverse-joint-exact-and-cost.json",
+    "reproduce": "pnp check research/submissions/ethlib-keccak-chi-inverse-joint-exact-and-cost.json --lean under Policy v7; locally Lean 4.36.0 --trust=0 -DwarningAsError=true on the artifact source with EthLib.Cryptography.Hash.Keccak imported, canonical size 17,177 of 32,768 bytes, axioms propext, Classical.choice, Quot.sound only, compiles in about 6 s locally"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9f18ef7f6f7b7823785deAe710E4ac303e525ddb",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of 600 recent keccak-proving PRs (numbers 1386-1985) found the joint forward-plus-inverse chi price unoccupied, with the chi-orbit, inverse-AND3 and forward-chi neighbours disclosed as prior art; the span-dimension lower bound via second and third finite differences and the depth-two attainment were verified computationally (rank 16 per row, no cross-row sharing) and formalised in Lean."
+  },
+  "limitations": "Scope is the XOR/affine-free AND-counting model for disjoint chi rows with an injective placement: XOR, NOT, constants and fanout are uncounted, and models counting XOR gates, OR gates, three-input AND fan-in, or total gate count are not covered. The exact frontier is for computing all forward and all inverse outputs of every row jointly; selected-output subsets, rows with known linear relations, chi composed with theta-rho-pi or further rounds, and the depth-versus-count tradeoff above depth two are not priced. The inverse is the row inverse chi^{-1} = chi^3; no claim is made about inverting full Keccak rounds or the sponge."
+}

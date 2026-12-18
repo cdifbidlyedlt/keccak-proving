@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact 128-bit threshold for EthLib spongeIndiffBound: bound at most 2^-128 iff query cost N < 2^192",
+  "claim": "Contribution.result proves, for every cost N, EthLib.Cryptography.Sponge.spongeIndiffBound (2^1600) (2^512) N <= ((2:ENNReal)^128)^-1 if and only if N < 2^192. This is the exact 128-bit query threshold for the bound appearing in EthLib keccak256_indifferentiable: at N=2^192-1 the capacity term (N^2+N)/2^512 equals 2^-128-2^-320 and the choose term is below 2^-1217, while at N=2^192 the capacity term alone exceeds 2^-128. It improves the upstream sufficient condition spongeIndiffBound_le (N <= 2^129 for 128 bits) by 63 bits of query budget, and the threshold is sharp with no gap.",
+  "novelty": "Merged tight Bertoni indifferentiability (#411) proves the bound itself and upstream spongeIndiffBound_le gives only the sufficient N <= 2^129 condition for 128-bit security. No neighbour computes the exact iff threshold N < 2^192 for spongeIndiffBound (2^1600) (2^512); searches for spongeIndiffBound, indifferentiability threshold, 128-bit sponge and query budget found no such frontier. The proof clears denominators exactly (multiply by 2^1600) and shows the resulting integer inequality holds iff N < 2^192.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #411: Keccak-256 sponge indifferentiability with the tight Bertoni et al. bound",
+      "relationship": "Proves the indifferentiability bound. Here the exact cost threshold at which that EthLib spongeIndiffBound term crosses 2^-128 is computed as an iff, N < 2^192, improving the upstream sufficient 2^129 condition by 63 bits."
+    }
+  ],
+  "research_direction": "keccak: exact 128-bit threshold spongeIndiffBound (2^1600) (2^512) N <= 2^-128 iff N < 2^192",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1007/978-3-540-78967-3_9",
+        "title": "On the Indifferentiability of the Sponge Construction",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Sponge indifferentiability bound whose EthLib form spongeIndiffBound (2^1600) (2^512) N has its exact 128-bit cost threshold computed here.",
+        "priority_evidence": "Published at EUROCRYPT 2008."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-256 sponge parameters (state 1600, capacity 512) entering spongeIndiffBound.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "Multiply the ENNReal bound by 2^1600: spongeIndiffBound (2^1600) (2^512) N * 2^1600 = N.choose 2 + (N*N+N)*2^1088 exactly, and ((2^128)^-1)*2^1600 = 2^1472. The integer inequality choose+(N^2+N)*2^1088 <= 2^1472 holds iff N < 2^192: for N >= 2^192 the capacity part alone is at least 2^1472+2^1280, and for N < 2^192, N^2+N <= 2^384-2^192 and choose 2 <= 2^384 <= 2^1280. Root theorem literally references EthLib.Cryptography.Sponge.spongeIndiffBound; no sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-sponge-indiff-bound-exact-128bit-threshold-192.json",
+    "reproduce": "pnp check research/submissions/keccak256-sponge-indiff-bound-exact-128bit-threshold-192.json --lean; locally compiled with Lean 4.36.0 against pinned EthLib 212d502f4cdecf59985e427a7c31e5a623be5416, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan, exact threshold arithmetic, Lean formalization, submission drafting."
+  },
+  "limitations": "Threshold is for the EthLib spongeIndiffBound closed form (choose term plus capacity term), not for the tighter Bertoni Lemma-5 exact product or for a simulator advantage beyond this bound; cost N is the total permutation-query cost in the indifferentiability game."
+}

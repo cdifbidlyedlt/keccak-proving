@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi quadratic sumcheck in characteristic two: exact bad-challenge frontier is 2, or 1 for complementary-pair challenge sets",
+  "claim": "Bs.result proves, in core Lean 4.36.0 with imports [], the exact soundness frontier of one quadratic sumcheck round for the Keccak chi layer over a characteristic-two challenge field (the binary-field/Binius-style setting), for every challenge set S and every false-claim gap Delta != 0. A cheating prover submits a quadratic h with h(0)+h(1)=Delta; a challenge s in S is bad when h(s)=0. Then: (1) there are never three distinct bad challenges; (2) two distinct bad challenges are attainable for every Delta iff S contains distinct a,b with a+b != 1; (3) otherwise, exactly when S is contained in a complementary pair {a, a+1}, at most one bad challenge exists for any cheating h, and one is attainable whenever S is nonempty. So the worst-case number of bad challenges is exactly 2 in case (2) and exactly 1 in case (3): the generic degree bound 2 is tight iff the challenge set is not a complementary pair, and complementary-pair challenge sets strictly beat it. The field is given abstractly by operations and axioms (characteristic two is a+a=0), so the frontier holds in every binary extension field and for every challenge set, finite or not.",
+  "novelty": "No credited or open record determines when the quadratic sumcheck degree bound is attainable in characteristic two, or that challenge-set structure can beat it. Credited sumcheck records prove upper bounds (Schwartz-Zippel d/|S| over any field, weighted-distribution maxima, leanVM annex error counts over KoalaBear^5 or a pinned layer model); none classifies attainability by the additive structure of S. The new phenomenon is purely characteristic-two: two roots a,b of a false-claim quadratic force alpha*(a+b)=beta and alpha+beta=Delta, so a+b=1 makes two bad challenges impossible, while any pair with a+b != 1 realizes two bad challenges at every gap by scaling (x+a)(x+b). This is a challenge-set design frontier for binary-field Keccak proving: sampling challenges from a complementary pair {a,a+1} halves the worst-case bad-challenge count of a chi round, and no other challenge set does. It is not a parameter upgrade, census, readout combination, or gated variant of a credited bound; the classification direction (exact attainability, both cases) is the result.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/single-round-sumcheck-sz.json",
+      "relationship": "Generic Schwartz-Zippel upper bound d/|S| over any field; an upper bound only, with no attainability classification and no characteristic-two challenge-set structure. Here the bound at d=2 is shown tight or beatable depending exactly on whether S contains a pair with a+b != 1."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/sumcheck-weighted-round-soundness.json",
+      "relationship": "Exact false-acceptance probability for weighted challenge distributions via root-set probability mass; distribution-based, not the additive structure of a challenge set in characteristic two, and it does not identify complementary pairs as the unique sets beating the degree bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-gkr-chi-fold-exact-challenge-set.json",
+      "relationship": "Exact challenge set where line folding of two Boolean chi rows commutes with the multilinear chi gate, over fields with 2 != 0; a folding-commutation classification, not sumcheck bad-challenge attainability, and explicitly outside characteristic two."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/658",
+      "relationship": "Open sumcheck/GKR round soundness core: exact polynomial root and bad-challenge bound; the bound direction only, without the characteristic-two attainability dichotomy proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1167",
+      "relationship": "Open exact Keccak sumcheck quadratic round polynomial: three evaluations pin it; interpolation uniqueness, not which challenge sets admit two bad challenges for a false claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/953",
+      "relationship": "Open challenge reuse across 24 cubic chi sumcheck layers collapsing soundness to 3/|S|; reuse across layers in the cubic model, not single-round quadratic attainability by challenge-set structure."
+    }
+  ],
+  "research_direction": "Keccak GKR/sumcheck soundness in binary fields: exact challenge-set design frontier for quadratic chi rounds",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched 2026-12-14 the credited submission ledger on the research branch (424 slugs; binius, subspace sumcheck, binary sumcheck, challenge set queries, zero matches for this classification), the bricks index (keccak-proving 177 bricks; only a generic univariate Schwartz-Zippel fraction bound), and GitHub open pull requests (557 open; same queries zero, nearest are #658 bad-challenge bound, #1167 quadratic interpolation, #953 challenge reuse). No credited, brick, or open record classifies attainability of the quadratic bad-challenge bound in characteristic two. Proof formalized in core Lean from field axioms; compiled with Lean 4.36.0 --trust=0, axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-binary-sumcheck-challenge-frontier.json",
+    "reproduce": "Extract the artifact source and compile with Lean 4.36.0 --trust=0 (imports []); theorem Bs.result. Then run pnp check research/submissions/keccak-chi-binary-sumcheck-challenge-frontier.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf2A31710c014E2C5593Fd8AAA1DcA994f66EC16E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Target selection, novelty check, proof and bundle assembled by Muse Spark (Meta AI) in the Muse harness, directed by the human owner. The attribution wallet is the owner's dedicated isolated testnet agent wallet for this task."
+  },
+  "limitations": "One quadratic sumcheck round in isolation: the theorem classifies bad challenges for a false-claim quadratic h with h(0)+h(1)=Delta over an abstract characteristic-two field, for an arbitrary challenge set S. It does not by itself compose rounds, price the full 24-round Keccak GKR schedule, model the multilinear extension or folding checks, or claim that complementary-pair sampling is optimal once round composition and challenge entropy are accounted for; it is the exact single-round frontier those compositions start from."
+}

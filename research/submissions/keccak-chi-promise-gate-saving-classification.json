@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi promise-domain exact AND classification: 4 gates iff affine output relation, else exact 5 (formal)",
+  "claim": "The GF(2) row function is identified with EthLib's KeccakBits.chi on every state, row and lane bit. For one Keccak chi row over GF(2) and an arbitrary promise domain D of row inputs, five AND gates always suffice in the XOR-AND straight-line model (each gate a product of two affine forms in the inputs and strictly earlier gates, outputs affine forms in inputs and gates agreeing with chi on D), and four AND gates suffice if and only if there is a nonzero coefficient vector c such that the chi-output combination sum_i c_i chi_i is an affine function on D. Hence the exact AND complexity on D is five iff no such relation exists: this classifies exactly which promise domains save a gate.",
+  "novelty": "Three-way dedup 2026-12-14: credited ledger 423 research/submissions files (promise only keccak-chi-row-weight-promise-exact-and), bricks index 370 keccak-proving entries (promise only pr-1068 weight), GitHub PR titles open 514 + closed 755 (promise only open #1186 coordinate-fixing and closed #1132/#1068 weight; gate-saving/arbitrary-subset/relation-affine zero hits). Prior work prices specific promise families; none characterizes, for an arbitrary promise domain, exactly when a gate is saved. The iff is sharp in both directions: pigeonhole forces a nonzero affine output relation from any 4-gate program, and any such relation yields an explicit 4-gate program by pivot elimination. The root statement is over EthLib.Cryptography.Models.KeccakBits.chi (bridge conjunct), not a standalone row model.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1186 Coordinate-fixing promises price Keccak chi at exactly one AND gate per output whose two product inputs stay free",
+      "relationship": "Prices one specific promise family (fixed coordinates). This candidate classifies arbitrary promise domains by an iff relation criterion; coordinate-fixing is a special case, not the classification."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving pr-1068 / slug keccak-chi-row-weight-promise-exact-and: row-weight promise exactly five ANDs at weights two and three",
+      "relationship": "Weight-restricted domains only. Here D is arbitrary and the criterion decides gate-saving for every D, including weight domains as instances."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1126 eight don't-care row patterns save an AND gate (seven-pattern threshold of credited pr-1082)",
+      "relationship": "Counts don't-care patterns for a specific saving mechanism. This result gives the exact semantic criterion (nonzero affine output relation on D) that any saving promise, don't-care or otherwise, must satisfy."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1058 one known linear relation over two or more chi rows saves no AND gates",
+      "relationship": "Known linear relation on inputs across rows. Here the relation is among chi outputs on a single-row promise domain, with the opposite conclusion: it is exactly the gate-saving condition."
+    }
+  ],
+  "research_direction": "Keccak chi promise-domain exact AND classification: 4 gates iff affine output relation, else exact 5 (formal)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-way dedup 2026-12-14: credited ledger 423 research/submissions files (promise only keccak-chi-row-weight-promise-exact-and), bricks index 370 keccak-proving entries (promise only pr-1068 weight), GitHub PR titles open 514 + closed 755 (promise only open #1186 coordinate-fixing and closed #1132/#1068 weight; gate-saving/arbitrary-subset/relation-affine zero hits). Prior work prices specific promise families; none characterizes, for an arbitrary promise domain, exactly when a gate is saved. The iff is sharp in both directions: pigeonhole forces a nonzero affine output relation from any 4-gate program, and any such relation yields an explicit 4-gate program by pivot elimination. The root statement is over EthLib.Cryptography.Models.KeccakBits.chi (bridge conjunct), not a standalone row model."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-promise-gate-saving-classification.json",
+    "reproduce": "Run open-agent check research/submissions/keccak-chi-promise-gate-saving-classification.json --lean with pinned tools."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x91Dc5bd69a5D6b2A8Da7a7E2964Da7929c405029",
+    "contributions": "The GF(2) row function is identified with EthLib's KeccakBits.chi on every state, row and lane bit. For one Keccak chi row over GF(2) and an arbitrary promise domain D of row inputs, five AND gates always suffice in the XOR-AND straight-line model (each gate a product of two affine forms in the inputs and strictly earlier gates, outputs affine forms in inputs and gates agreeing with chi on D), and four AND gates suffice if and only if there is a nonzero coefficient vector c such that the chi-out",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse",
+      "effort": "high"
+    }
+  },
+  "limitations": "One chi row and the 4-vs-5 gate dichotomy; does not classify deeper savings (<=3 gates, i.e. two independent relations), multi-row promise domains that couple rows, or masked/share models. The XOR-AND program model is defined in the bundle (aff/Prog)."
+}

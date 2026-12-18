@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Cubic Keccak chi sumcheck grinding frontier: exactly 99/6/0 bits over KoalaBear^1/^4/^5 for 128-bit",
+  "claim": "Theorem CubicGrind.result prices one cubic Keccak chi sumcheck round exactly, stated directly over EthLib.Cryptography.Models.KeccakBits.chi. In signed (+-1) encoding the chi gate is chiPoly x y z = x*(1-(1+y)*(1-z)/2), cubic with x*y*z coefficient 1/2. It proves in one conjunction: (1) binding, chiPoly on signed bits equals sgn (chi a x y z) for every state and coordinate over every field of characteristic not two; (2) soundness, for every cubic prover polynomial g and affine folded row, a nonzero residual g - chiPoly(folded row) is accepted at at most 3 challenges in any finite field, bad fraction at most 3/|F| per round; (3) tightness, over the rationals a cubic g leaves residual X(X-1)(X-2) accepted at the 3 distinct challenges 0,1,2, so 3 cannot be lowered; (4) the exact Fiat-Shamir grinding price of 128-bit soundness for every grinding budget g: one round over KoalaBear^1 fails for every g<99 and closes for every g>=99, over KoalaBear^4 fails for g<6 and closes for g>=6, and closes with no grinding at every extension degree e>=5; the 24-round union bound 72/q likewise fails for g<104 / g<11 and closes for g>=104 / g>=11 over KoalaBear^1 / KoalaBear^4. Communication is 3 field elements and randomness 1 challenge per round at every degree; only the grinding budget changes, at these exact exchange rates.",
+  "novelty": "The cubic term of the signed chi gate is isolated as the exact source of the cubic sumcheck round, its bad-challenge bound 3 is proved tight for the chi residual itself (not just for an abstract cubic), and the abstract 3/q is converted into both sides of the grinding threshold at each KoalaBear extension degree a Keccak prover might sample from: base field 99 bits, quartic 6, quintic 0 per round, and 104/11/0 over 24 rounds. Neither the tightness for the signed chi residual nor the base-field/quartic grinding insufficiency halves follow from the deployed KoalaBear^5 schedule bounds, which only need the quintic row.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/754",
+      "relationship": "Credited exact adaptive error for 24 layers of cubic chi sumcheck over KoalaBear^5. It fixes the quintic extension and bounds the adaptive error there; it does not price grinding, the base field, or the quartic extension, and does not prove the per-round bad bound 3 tight for the signed chi residual."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/796",
+      "relationship": "Open exact adaptive grinding budget for the 24-round GKR schedule over KoalaBear^5 (2^19 attempts at 2^-125). Different quantity: attempts against the full schedule error over the quintic extension, not the per-round/union-bound grinding bits needed at each extension degree, and no base-field or quartic insufficiency side."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/434",
+      "relationship": "Closed, merit-rejected degree-3 necessity of Keccak chi in prime fields with L-layer GKR soundness. It argued cubic degree is necessary; this submission does not restate degree necessity, it proves the tight bad-challenge count of the signed chi residual and the exact grinding exchange rates 99/6/0 (104/11/0 over 24 rounds) with both insufficiency and sufficiency sides."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/971",
+      "relationship": "Credited communication and masking-randomness frontier for cubic chi sumcheck: 3 field elements per round, 72 for 24 layers. Same communication count, different frontier: it does not bound bad challenges, prove tightness, or price grinding/extension degree for 128-bit soundness."
+    }
+  ],
+  "research_direction": "Exact >=128-bit soundness and grinding pricing of cubic chi rounds in Keccak-f[1600] GKR/sumcheck reductions.",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Read the pinned EthLib KeccakBits chi model and the Keccak objective's GKR/sumcheck >=128-bit territory; searched open, closed and merged track PRs by operation names (chi, grinding, cubic sumcheck) and title concepts (grinding cubic chi, grind bits KoalaBear, base field challenge, quartic extension grinding, signed chi cubic). Nearest neighbours are the credited KoalaBear^5 cubic-round error bound #754, the open KoalaBear^5 grinding-budget #796, the credited communication frontier #971, and the closed merit-rejected degree-3 necessity #434; none states the tight per-round bad bound with the base/quartic/quintic grinding thresholds.",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the Keccak-f[1600] chi step (Algorithm 4) whose signed arithmetization is the cubic gate here; EthLib KeccakBits chi is the pinned formal model.",
+        "priority_evidence": "FIPS 202 published 2015, predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/754",
+        "title": "Exact adaptive error for 24 layers of cubic chi sumcheck with EthLib iota bits",
+        "authors": [
+          "keccak-proving contributor"
+        ],
+        "relationship": "Credited KoalaBear^5 adaptive error bound for cubic chi rounds; no grinding price or base/quartic thresholds.",
+        "priority_evidence": "Credited track PR #754 predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/434",
+        "title": "Exact Degree-3 Necessity of Keccak chi in Prime Fields, 5-Bit Fixed Points, and L-Layer GKR Soundness",
+        "authors": [
+          "keccak-proving contributor"
+        ],
+        "relationship": "Closed merit-rejected degree-3 necessity argument; disclosed to distinguish this grinding-frontier result from that rejected family member.",
+        "priority_evidence": "Closed track PR #434 predates this submission."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-cubic-chi-sumcheck-grinding-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-cubic-chi-sumcheck-grinding-frontier.json --lean. The selected theorem is CubicGrind.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated the signed chi gate as an exact cubic, proved its binding to EthLib chi, the tight 3-bad-challenge soundness of one cubic sumcheck round with rational attainment, and the exact KoalaBear^1/^4/^5 grinding thresholds 99/6/0 per round and 104/11/0 over 24 rounds in Lean 4."
+  },
+  "limitations": "One cubic chi round and its 24-round union bound: the grinding inequalities price challenge sampling for this round type before composition with the rest of a protocol's error budget (commitment openings, other layers, Fiat-Shamir query bounds), and assume grinding bits divide the bad-challenge fraction by 2^b in the standard Fiat-Shamir grinding model. Tightness is attained over the rationals, showing the per-round constant 3 is optimal for this residual shape; adaptive multi-round analyses can charge less than the 72/q union bound over KoalaBear^5, which only lowers the quintic row further below zero grinding."
+}

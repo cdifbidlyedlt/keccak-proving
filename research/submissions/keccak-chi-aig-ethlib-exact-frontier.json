@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact AND-inverter-graph frontier of EthLib Keccak chi: coordinate size four and depth three, row depth three (formal)",
+  "claim": "Anchored to the pinned upstream EthLib (Policy v7, EthLib@212d502f): the root theorem first proves that for every EthLib.Cryptography.Hash.Keccak.State A and every bit z<64, bit z of lane a0 of EthLib.Cryptography.Hash.Keccak.chi A equals bit x0+2*x1+4*x2 of the 32-bit truth-table mask 0x9a9a9a9a, where xi is bit z of lane ai of A -- so the mask priced below is exactly the EthLib chi coordinate x0 xor ((not x1) and x2), not a self-defined copy. In the AND-inverter-graph (AIG) basis -- AND gates with free inverters on every edge and free output polarity, but no free XOR -- that coordinate has exact size four AND gates and exact depth three: a four-gate depth-three AIG attains it, and every AIG node computing the coordinate or its complement sits in a circuit of at least four gates at depth at least three. The full five-output chi row is realised at depth three with twenty gates (four per output, masks listed in the theorem), so the chi layer AIG depth is exactly three. Contribution.aig_chi_ethlib_exact proves all parts over an explicit DAG circuit model (nodes are truth-table masks with depths, gates AND two earlier nodes with optional complementation, sharing unrestricted).",
+  "novelty": "Same new structural family as our earlier reserve PR #1498 (keccak-chi-aig-exact-frontier, auto-closed by the open-submission cap, never judged/credited), resubmitted in anchored form after PR #1323 was rejected under the target rule for a core-only root statement that referenced no upstream declaration: this root statement references EthLib.Cryptography.Hash.Keccak.chi and .State and proves the mask 0x9a9a9a9a is bit-for-bit that upstream chi coordinate for arbitrary states and bit positions. This is not a split or a second helping of #1498 -- it replaces it, and only one of the two should ever be claimed. Substantively it remains the first exact frontier for Keccak chi in the AND-inverter-graph basis, a gate basis disjoint from every prior card on the track: credited and open work prices chi with XOR free (multiplicative complexity five per row), with ternary/k-ary/MOD gates, in monotone dual-rail form, or by formula fan-out, but no credited slug, open or merged PR, or brick treats AIG size or depth (sweep below; re-checked 2026-12-15 for the ethlib slug: zero hits). Removing free XOR is a structural change, not a parameter variant: the coordinate optimum jumps from one AND (XOR-free basis) to exactly four ANDs, and depth from one to exactly three, because the XOR x0 xor p must itself be synthesised from ANDs and inverters. The lower bounds are exact and sharing-proof: size three is excluded by a finite reflection over all three-gate AIGs projected to the low byte, depth two by reflection over all depth-one node masks.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1498 (own reserve, keccak-chi-aig-exact-frontier, auto-closed by open-submission cap, unjudged)",
+      "relationship": "Identical AIG frontier, but core-only (imports []) with no upstream reference in the root statement. This submission supersedes it with the EthLib chi anchor proved inside the root theorem; the two must not both be claimed -- this is a replacement, not a split."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1323 (own, rejected): exact formula fan-out-one AND frontier of chi^2, two per output",
+      "relationship": "Different family (formula fan-out for chi^2, XOR-free basis) and rejected under the target rule because its core-only root statement referenced no upstream module declaration. That rejection is why this root statement is anchored to EthLib.Cryptography.Hash.Keccak.chi; the AIG result itself (no free XOR, size four/depth three for one chi coordinate) is disjoint from the chi^2 formula count."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving credited keccak-chi-field-multiplicative-complexity-exact-five-per-row and optimal depth-one chi circuits (open PR #1351): five ANDs per row, depth one, XOR free",
+      "relationship": "Those results count ANDs with XOR gates free, so each chi output costs one AND at depth one. Here XOR is not a gate at all: only AND plus inverters, and the exact coordinate optimum is four ANDs at depth three. The basis change, not a parameter change, drives the frontier."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #1457 (ternary gates price chi and chi^2 by degree), #1415 (k-ary gate-basis frontier), #1411 (MOD-q gate frontier)",
+      "relationship": "Alternative gate bases with wider or modular gates; none is the binary AND-inverter basis, and none gives an AIG size or depth optimum for the chi coordinate or row."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #1409: exact monotone dual-rail frontier of Keccak chi, five AND/OR gates per bit",
+      "relationship": "Monotone dual-rail circuits carry both polarities as separate wires with AND/OR gates and no inverters; AIG is the dual restriction (inverters free, OR and XOR absent), with a different exact optimum (four per coordinate, depth three)."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #1472: exact wiring frontier of chi row, twenty wires in depth-one AND model",
+      "relationship": "Wire count in the depth-one XOR-free model; it does not synthesise XOR from ANDs and gives no AIG size or depth bound."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] circuit bounds: exact AND frontiers under gate-basis restrictions (AND-inverter graphs).",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept all 427 credited research slugs, 1,475 open+closed PR titles, and the bricks index for keccak-proving (queries aig / AND-inverter / inverter: zero credited slugs, zero PR titles, zero bricks); re-swept 2026-12-15 for keccak-chi-aig-ethlib (zero hits in credited ledger, PR list, and GitHub search). Selected the AIG basis as a new structural family with an exact frontier, proved by finite reflection over three-gate and depth-two AIGs; anchored the priced mask to pinned EthLib chi after the #1323 target-rule rejection."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-aig-ethlib-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak] (Policy v7 pinned EthLib@212d502f; local EthLib checkout's chi/State definitions are identical -- lane a0 of chi A is A.a0 xor ((not A.a1) and A.a2)): run lean --trust=0 with EthLib on LEAN_PATH on the artifact source; it compiles in about 29 s (two decide reflections) with axioms propext/Classical.choice/Quot.sound only. The anchor clause is not closed by rfl/simp/grind alone (checked locally)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8cF6Aae069f861a1D4F2eAdE2f72297aA6c3B217",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the AND-inverter-graph basis after a three-way sweep (credited slugs, bricks, open+merged PRs), stated and proved the exact coordinate size-four/depth-three frontier and row depth-three realisation by finite reflection in Lean 4.36.0, anchored the priced mask to pinned EthLib.Cryptography.Hash.Keccak.chi inside the root theorem after the #1323 target-rule rejection, and verified locally (lean --trust=0). AI-assisted (Muse)."
+  },
+  "limitations": "Coordinate size and depth are exact and row depth is exact; the joint row AIG size optimum (sharing across the five outputs) is not settled here -- twenty gates is an upper bound, and the coordinate lower bound does not sum over outputs. AIG model only: inverters and output polarity are free, XOR/OR are not gates. The EthLib anchor identifies the priced mask with lane a0 of upstream chi (all rows share the same coordinate function); the AIG model itself is a truth-table-mask DAG, as stated."
+}

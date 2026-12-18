@@ -1,0 +1,32 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "One GF(256) product per Keccak chi row and exactly 7,680 disjoint full Frobenius orbits",
+  "claim": "Octet.optimal packs the five adjacent products of a chi row into one GF(256) product with additive readout. It replaces 38,400 bit products by 7,680 variable field products per permutation, proving both EthLib keccakF and all-message keccak256 equality. On independent round cuts with one fixed word read per row, even arbitrary global word functions and nonlinear local decoders need 7,680 distinct words. All 61,440 conjugate functions are distinct.",
+  "novelty": "The asymmetric supports {0,1,3} and {0,3,2} isolate edge coefficients 0,1,4,6,2. Seventeen distinguishable outputs exceed every proper subfield, and two independent rows require 289 values, exceeding the entire field. This simultaneously excludes short orbits and conjugate sharing across rows or rounds.",
+  "prior_art": [
+    {
+      "reference": "Keccak-proving #585, two GF(16) products per chi row",
+      "relationship": "Different field and resource: one octet product with additive decoding, plus orbit separation for arbitrary single-read codes rather than witness storage."
+    }
+  ],
+  "research_direction": "Binius-style binary field packing for Keccak chi",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched bounded monomial supports and enumerated five-bit cycle outputs. Compared against the supplied Keccak digest, not an exhaustive literature search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/octet-orbit-chi.json",
+    "reproduce": "Replay Octet.optimal with the pinned full Lean verifier and its independent kernel checks."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "contributions": "Constructed the encoder, proved orbit separation and connected the packed computation to the complete sponge in Lean.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Counts variable products, not CPU time or bit complexity. Fixed linear packing and decoding are free. Lower bounds concern independent cuts and single-word recovery of the edge vector without side information, not unrestricted circuits or reachable traces."
+}

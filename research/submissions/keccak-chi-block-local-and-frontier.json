@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Block-local AND circuits for the Keccak chi layer: exact dichotomy by partition, 5n gates iff row-respecting, impossible otherwise",
+  "claim": "Contribution.result: exact frontier for block-local AND circuits computing the Keccak chi layer. Bits are Fin n x ZMod 5 (n chi rows of five bits; the deployed Keccak-f[1600] chi layer is n = 320, output (r,i) maps to x + (1 + x_{i+1}) x_{i+2} over ZMod 2). For any partition of the bits into blocks (any block type, any assignment), a circuit of m AND gates -- each gate a product of two affine combinations of input bits and strictly earlier gates, each gate function depending only on input bits inside a single block, every chi output an affine combination of input bits and gate values (XOR/NOT/constants/fanout free) -- exists if and only if the partition is row-respecting (every chi row lies inside one block) and 5n <= m. For the 320-row layer: exactly 1600 gates under slice (z) or plane (y) locality, and no gate count at all under lane (x,y) or column (x) locality. The impossibility direction uses only gate locality, so it holds even for arbitrary block-local gate functions, not just ANDs; the construction uses genuine AND gates (1 + x_{i+1}) x_{i+2}, one per output. The root statement also anchors the priced chi row to the pinned EthLib layer: for every EthLib.Cryptography.Hash.Keccak.State A and x y : Fin 5, z : Fin 64, the (x,y,z) bit of EthLib chi A over ZMod 2 equals A[x,y,z] + (1 + A[x+1,y,z]) * A[x+2,y,z].",
+  "novelty": "Checked 2026-12-14 against the 423 credited keccak-proving research-branch slugs, 513 open and 755 closed PRs (titles and bodies), and fresh GitHub phrase search: 'row-respecting' 0 hits; 'block-local' hits are an RMFE public-operand frontier and sponge absorb, neither about gate locality for chi. The closest open work, PR #1297 (S-local multiplier operand), restricts one operand of each AND to a single global set S and classifies S by a vertex-cover condition, with the other operand and the gate function unrestricted; here locality is per gate over an arbitrary partition of all bits, both operands and the whole gate function are confined to one block, and the classification is over partitions themselves, with impossibility at every gate count for transverse partitions (lanes, columns) and the exact 5n frontier for row-respecting ones (slices, planes). Credited chi exact frontiers (gate-basis, field MC, known-linear-relation, joint forward-inverse) fix the gate model and vary the target or basis; none imposes a spatial locality constraint on gates or classifies which partitions admit the layer at all.",
+  "prior_art": [
+    {
+      "reference": "Open PR #1297, Keccak chi with S-local multiplier operand (keccak-proving)",
+      "relationship": "Closest neighbour: one AND operand restricted to a global set S, classified by neighbour-pair vertex cover. This result instead confines each whole gate function to one block of an arbitrary bit partition and classifies the partitions, with impossibility for transverse partitions at any gate count."
+    },
+    {
+      "reference": "Credited keccak-chi-binary-gate-basis-exact-frontier (keccak-proving research branch)",
+      "relationship": "Classifies gate bases for the chi layer without any spatial locality constraint on gates; the block-locality restriction and partition dichotomy here are orthogonal and new."
+    },
+    {
+      "reference": "Credited chi-known-linear-relation-cost (keccak-proving research branch)",
+      "relationship": "Exact cost when one linear relation per row is known; a knowledge/promise restriction, not a gate-locality restriction, and it never yields impossibility at arbitrary gate count."
+    },
+    {
+      "reference": "Credited chi-layer-exact-and-bijective (keccak-proving research branch)",
+      "relationship": "Unrestricted exact AND count 5 per row / 1600 per layer, recovered here as the row-respecting case; the new content is the partition classification and the transverse impossibility."
+    }
+  ],
+  "research_direction": "Exact AND frontiers for Keccak chi under structural gate constraints (locality, sharing, depth)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-14: 423 credited research-branch slugs, 513 open and 755 closed keccak-proving PRs by title/body keywords (exact, chi, local, locality, partition, lane, slice, frontier), plus fresh GitHub phrase search for block-local, lane-local, row-respecting, gate locality. Closest item is open PR #1297 (S-local operand), distinguished in novelty. Credited ledger on Studio was unreachable from this environment, so the research-branch slug list stands in for it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-block-local-and-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-chi-block-local-and-frontier.json --lean. Locally verified Lean 4.36.0 --trust=0 -DwarningAsError=true exit 0; axioms propext, Classical.choice, Quot.sound. Resubmissions 2026-12-15 after invalid verdicts (merit not judged): (1) canonical size over 32768 B, definitions rewritten with wrapper operators A2/M2/S, pp.all about 15 KB; (2) intake-target, root used no upstream declaration, root now also states the pinned EthLib chi bit formula over EthLib.Cryptography.Hash.Keccak.State/chi. Dichotomy otherwise unchanged."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC876657D963977b91d48E5da391020466A650a54",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Chose the block-local partition dichotomy target after collision scans, designed the second-difference probe argument, and wrote and locally verified the Lean proof."
+  },
+  "limitations": "The model is one chi layer over n abstract rows with affine readout; theta/rho/pi/iota and multi-round composition are outside scope, and block locality is a constraint on gate functions, not on wiring cost or depth. The 5n lower bound is the unrestricted optimum, so row-respecting locality is free, but nothing is claimed about intermediate locality notions (e.g. gates local to unions of two blocks) or about XOR-gate counts. This advances the chi AND-frontier map under structural constraints; it does not move the 24-round multiplicative-complexity lower bound directly."
+}

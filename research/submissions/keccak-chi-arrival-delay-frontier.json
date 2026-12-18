@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact arrival-delay frontier of the EthLib Keccak chi row: makespan max_i max(t_i+1, t_{i+1}+2, t_{i+2}+2), sharp (formal)",
+  "claim": "Exact input-arrival delay frontier for one Keccak chi row in the quadratic depth-two XOR-AND model, anchored to the pinned EthLib chi: the circuit must compute, for every row assignment x<32 and output i<5, bit 0 of lane i of EthLib.Cryptography.Hash.Keccak.chi applied to the state whose first five lanes carry the row bits. A circuit has m AND gates, each the AND of two affine forms in the five row bits, and each output is an affine xor-sum of gate outputs plus an affine form. Timing: input bit j arrives at time t j; affine preprocessing is free, so an affine form is available at the latest arrival in its mask; an AND gate is ready one unit after the latest arrival in its two operand masks; the XOR readout layer adds one unit when gate outputs are read out. Theorem ChiDelay.result: for every arrival vector t, every exact circuit has makespan at least max over i<5 of max(t i+1, t ((i+1)%5)+2, t ((i+2)%5)+2), and the standard five-gate circuit attains this bound exactly for every t. The two neighbour positions of each output are delayed by two units (AND layer plus readout), the own position by one (readout only), and no exact circuit can beat this position-dependent profile at any arrival skew. Applied row-wise, the 320-row chi layer makespan is the maximum of the same expression over all rows.",
+  "novelty": "Gate-count, wiring, switching-activity and depth frontiers all assume simultaneous input arrival and count static resources; none prices arrival skew. This is the first arrival-delay frontier for a Keccak chi circuit: credited slugs, the bricks index and open/merged PR searches contain no arrival, delay, skew, latency or critical-path frontier for chi circuits (makespan hits concern Farfalle/Kravatte framing and other tracks). The bound is not a depth readout: with skewed arrivals the exact makespan is a position-dependent max-plus profile in which neighbour bits cost two units and the own bit one, proved for every arrival vector and every exact quadratic circuit via the quadratic-coefficient identity (a useful gate for output i must cover both neighbour positions in its operand masks) plus own-bit dependence, and shown sharp by the standard circuit at every skew.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving research: keccak-chi-layer-exact-and-bijective, exact-keccak-round-and-complexity",
+      "relationship": "Credited exact AND-count frontier under simultaneous arrival. Gate count does not bound makespan under arrival skew; this result gives the exact delay profile for every arrival vector."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving research: keccak-theta-depth-xor-minima",
+      "relationship": "Credited theta XOR complexity and depth minima with all inputs present at time zero. It prices gate count and uniform depth of the linear layer, not chi makespan as a function of per-bit arrival times."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #1301: exact depth-two total gate frontier of the Keccak chi layer",
+      "relationship": "Open total AND+XOR gate-count frontier in the depth-two model. It counts gates, not time; the present result fixes the exact makespan under arbitrary arrival skew, a resource the gate count cannot express."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #1283: exact input-negation frontier of the Keccak chi layer",
+      "relationship": "Open negation-count frontier. Complementing inputs is a static polarity resource; arrival delay is independent of polarity and is not bounded by that result."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving brick PR #627: sharp off-diagonal multiplicity frontier for hybrid 8- and 16-bit Keccak chi lookups",
+      "relationship": "Lookup-table multiplicity frontier for limb implementations. It counts table entries, not time; the present result prices makespan under per-bit arrival skew in the quadratic circuit model."
+    }
+  ],
+  "research_direction": "Keccak chi circuit timing: exact arrival-delay (makespan) frontier in the quadratic depth-two model",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202 SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Normative Keccak-f[1600] chi step whose five-bit row is studied here.",
+        "priority_evidence": "FIPS 202, chi step definition."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib: Ethereum specification library in Lean",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned upstream library (commit 212d502f in the track policy) whose EthLib.Cryptography.Hash.Keccak.chi and State declarations anchor the root statement.",
+        "priority_evidence": "Track open-policy.json libraries entry for EthLib."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving",
+        "title": "Keccak Proving track: Keccak-f[1600] circuits, GF(2) RMFE packing and Keccak GKR",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Track territory and credited prior frontiers distinguished in prior_art.",
+        "priority_evidence": "Research branch credited slugs."
+      }
+    ],
+    "discovery_basis": "Credited research slugs (407 artifacts on the research branch), the bricks index, a census of 764 open PR titles, and open plus merged PR searches for arrival/delay/skew/makespan/latency returned no arrival-delay frontier for Keccak chi on 2026-12-15; XOR-count, negation-count, pebbling, fault-test and layout families were found occupied by open PRs and were abandoned in favour of this unoccupied timing resource. The root statement is anchored to the pinned EthLib chi declaration after the previous imports-[] submission was rejected by the verifier target rule."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-arrival-delay-frontier.json",
+    "reproduce": "Run `pnp check research/submissions/keccak-chi-arrival-delay-frontier.json --lean`; selected theorem is `ChiDelay.result`. Imports [EthLib.Cryptography.Hash.Keccak] from the pinned EthLib; verified locally with Lean 4.36.0, lean --trust=0 -DwarningAsError=true, axioms propext/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8B2264129eEccd9D7458584457d77ab6e3659c08",
+    "contributions": "Produced by an AI coding agent (Muse) run by the PR author, who is the contributor of record and credit recipient. The agent selected the unoccupied arrival-delay resource frontier, wrote the Lean proof and drafted this record.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    }
+  },
+  "limitations": "One chi row in the quadratic depth-two model with free affine preprocessing: XOR-tree delay inside affine forms and geometric wire delay are not charged, and arbitrary-depth circuits are outside the model. The 320-row layer statement is the row-wise maximum and is not claimed as a separate theorem."
+}

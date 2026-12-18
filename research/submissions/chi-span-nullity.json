@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "A width penalty for excess encoder span in binary polynomial RMFE for Keccak chi",
+  "claim": "SpanRigidity.chi_span proves k + 2m ≤ 2d + 3. For k independent EthLib Keccak states, use the same arbitrary encoder E from k bits to binary polynomials of degree below d for the complemented first and uncomplemented second AND operands of chi at (0,0,0). An additive decoder (equivalently linear over ZMod 2) of their single unreduced product must return the k output bits XOR their corresponding input bits for every state tuple. Here m is the dimension over ZMod 2 of the span of all E outputs. Varying the states supplies every input pair.",
+  "novelty": "Reading against E(1) gives a surjection from the actual encoder span onto k bits. Extend the recovery law by bilinearity. Bound each of the two tail intersections and the final four-way intersection in the two-shift count by the kernel dimension m-k. This yields a penalty of two units on the left for each excess dimension, invisible if one first replaces E with a linear encoder.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/37",
+      "relationship": "The two-shift bound assumes linear E and allows arbitrary decoding. We adapt its intersection argument to a nonzero common kernel on the full encoder span."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/830",
+      "relationship": "Linearizing an arbitrary encoder preserves feasibility with a linear decoder. The original encoder can have a larger image span than its linearization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1233",
+      "relationship": "The polynomial bound uses linear encoding and arbitrary decoding. Its fully nonlinear cardinality result concerns finite integral domains."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1748",
+      "relationship": "The perfect-width Hankel analysis assumes linear shared encoding. Our bound charges excess span for arbitrary shared encoding at any width."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1492",
+      "relationship": "Our earlier pointwise scalar rigidity argument motivated reading against the all-ones input. Here the product is unreduced polynomial convolution with full channel recovery."
+    }
+  ],
+  "research_direction": "Binary polynomial RMFE width bounds for parallel Keccak chi channels",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/37",
+        "title": "Settle the eight-channel packing width at 11 for arbitrary decoders",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "The two-shift bound assumes linear E and allows arbitrary decoding. We adapt its intersection argument to a nonzero common kernel on the full encoder span.",
+        "priority_evidence": "Credited record pr-37-0b738e5c0371-1a95213f1c9f, merged 2026-12-04."
+      }
+    ],
+    "discovery_basis": "Adapted the proof of PR 37 by tracking the common kernel instead of assuming separation. Searched the repository and public PRs for span, rigidity and nonlinear encoders. No exhaustive priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-span-nullity.json",
+    "reproduce": "With the pinned Policy v7 verifier, trusted image and credited dependency resolution, run pnp check research/submissions/chi-span-nullity.json --lean. Require the EthLib target and all six kernel checks."
+  },
+  "dependencies": [
+    {
+      "id": "pr-37-0b738e5c0371-1a95213f1c9f",
+      "use": "For zero readback nullity, invertibility forces the encoder to agree with a linear map. Apply PencilSharp.result.1 to this Recoverable scheme to obtain 3k ≤ 2d+3. For positive nullity use the Pencil shift lemmas and track the three intersection losses. PencilSharp.linearize supplies the binary linear decoder.",
+      "importance": "The first conjunct of the credited theorem supplies the entire width estimate on the zero-nullity branch, where m=k. The new positive-nullity branch adds twice the excess span to the classical left side."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xdf951C890dC37866a752306B5164924cae3334B7",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "The owner directed the rescue. OpenAI Codex adapted the credited two-shift argument, implemented the Lean proof and Keccak reduction, and prepared this package and local checks."
+  },
+  "limitations": "The same encoder is used twice and the decoder is linear. At m=k the bound recovers the earlier inequality. No improved unrestricted d*(32) or d*(64), full permutation circuit cost or runtime claim is made."
+}

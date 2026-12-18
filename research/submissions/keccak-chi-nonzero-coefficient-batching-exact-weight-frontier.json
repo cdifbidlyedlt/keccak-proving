@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EthLib Keccak chi nonzero-coefficient batching: exact weight spectrum, worst 1/(q-1) at weight two, 128-bit iff q > 2^128",
+  "claim": "Contribution.result proves the exact soundness spectrum of batching the 1600 output-bit residuals of the pinned EthLib Keccak chi layer (EthLib.Cryptography.Hash.Keccak.chi on EthLib.Cryptography.Hash.Keccak.State, bits read by State.bit) with independent coefficients drawn uniformly from the nonzero elements of a finite field K of size q, so no residual is ever dropped by a zero coefficient. For a claimed output B against input A, let w be the Hamming weight of the residual (the number of bits where B differs from chi A) and acc the number of accepting coefficient tuples. Then exactly q * acc = (q-1)^(1600-w) * ((q-1)^w + (-1)^w (q-1)): a weight-one residual is never accepted, a weight-two residual is accepted with probability exactly 1/(q-1), and every nonzero residual satisfies acc * (q-1) <= (q-1)^1600 with equality, for q > 2, if and only if w = 2. Hence the batched chi check has soundness error at most 2^-128 for every wrong claimed output if and only if q > 2^128, one field element more than the usual q >= 2^128 rule for coefficients allowed to be zero; the extremal error pattern is exactly a two-bit residual, realized by chi 0 = 0 against the state with lane 0 equal to 3.",
+  "novelty": "Nearest neighbours: parity batching of all 38400 chi AND constraints over GF(2) with exact error 2^-k (binary coefficients, zero allowed, flat in the error weight), sparse-coefficient batching with weight-one coefficient alphabet {0} union {x^j} in GF(2)^w, coefficient-alphabet caps for digest-claim batching (an upper bound |S|^(M-1) for an arbitrary alphabet, no exact count and no chi residual), and power-RLC batched GKR sumcheck (one geometric challenge, polynomial discrepancies). New step: coefficients restricted to K nonzero, the exact accepting count as a function of the EthLib chi residual Hamming weight, the weight-one impossibility, equality exactly at weight two, and the sharp 128-bit field-size threshold q > 2^128.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #990: Exact parity-batching soundness for all 38,400 Keccak chi AND constraints: error exactly 2^(-k)",
+      "relationship": "Batches chi AND constraints with k independent binary parity checks; error 2^-k is flat over nonzero error patterns and coefficients may be zero. Here coefficients are independent nonzero field elements, the count is exact by residual Hamming weight, weight one is impossible to accept, and the worst case 1/(q-1) is attained exactly at weight two."
+    },
+    {
+      "reference": "keccak-proving: Coefficient alphabet caps Keccak digest-claim batching: exact 1/|S| worst case, base-field coefficients at 31 bits, adaptivity collapses",
+      "relationship": "Bounds accepting coefficient tuples from an arbitrary alphabet S by |S|^(M-1) for digest-claim differences, with attainability of the bound. Here S is the nonzero field elements, the object is the EthLib chi output residual, and the accepting count itself is computed exactly for every Hamming weight, giving the equality classification and the q > 2^128 threshold."
+    },
+    {
+      "reference": "keccak-proving: Exact sparse-coefficient batching frontier for Keccak chi constraints: weight-one coefficients accept at most 1/(w+1), equality iff at most two violations",
+      "relationship": "Coefficients are sparse shifts in GF(2)^w including zero, capped by RMFE width. Here coefficients are dense independent nonzero field elements; the spectrum is governed by the residual weight through (q-1)^w + (-1)^w (q-1), not by coefficient sparsity."
+    }
+  ],
+  "research_direction": "keccak: GKR zerocheck batching of EthLib chi residuals with nonzero field coefficients, exact weight spectrum and 128-bit threshold",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines the Keccak-f[1600] chi step mapping whose 1600 output-bit residuals are batched here, as implemented by pinned EthLib chi on State.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2019/1390",
+        "title": "Aurora: Transparent Succinct Arguments for R1CS",
+        "authors": [
+          "Eli Ben-Sasson",
+          "Alessandro Chiesa",
+          "Michael Riabzev",
+          "Nicholas Spooner",
+          "Madars Virza",
+          "Nicholas P. Ward"
+        ],
+        "relationship": "Random linear combination batching of constraint residuals is the standard zerocheck/GKR soundness step priced exactly here for the chi layer with nonzero coefficients.",
+        "priority_evidence": "Published at EUROCRYPT 2019."
+      }
+    ],
+    "discovery_basis": "Peel one coefficient at a time. For a residual vector e of Hamming weight w over a field of size q, with coefficients uniform on the nonzero elements: if the first residual is zero its coefficient is free (factor q-1, weight unchanged); if it is nonzero, exactly one nonzero coefficient value accepts for each tail tuple with nonzero tail sum and none for tail sum zero, so accepting tuples are the complement of the tail accepting tuples. This recurrence solves to q * acc = (q-1)^(n-w) * ((q-1)^w + (-1)^w (q-1)) at n = 1600, instantiated at the EthLib chi residual e_i = 1 exactly where B differs from chi A in State.bit i. Multiplying by (q-1) gives q * acc * (q-1) = (q-1)^1601 + (-1)^w (q-1)^(1602-w) against q * (q-1)^1600 = (q-1)^1601 + (q-1)^1600, so the worst case is weight two and 128-bit soundness for all wrong outputs is equivalent to q > 2^128, sharp on chi 0 = 0 versus lane 0 equal to 3. Root theorem Contribution.result literally references EthLib.Cryptography.Hash.Keccak.chi, State and State.bit; no sorry or native_decide, no credited dependencies. Duplication checked against open, closed and merged PRs for nonzero coefficient batching, chi residual batching, weight spectrum, parity batching, sparse coefficients, coefficient alphabet and power-RLC formulations; none computes this spectrum."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-nonzero-coefficient-batching-exact-weight-frontier.json",
+    "reproduce": "pnp check research/submissions/keccak-chi-nonzero-coefficient-batching-exact-weight-frontier.json --lean; compiled with Lean 4.36.0 against pinned EthLib 212d502f4cdecf59985e427a7c31e5a623be5416 (imports EthLib.Cryptography.Hash.Keccak.State, EthLib.Cryptography.Proofs.Hash.Keccak.State, Mathlib.Tactic.Ring, Mathlib.Tactic.Linarith, Mathlib.Tactic.FieldSimp, Mathlib.Tactic.IntervalCases, Mathlib.Tactic.LinearCombination, Mathlib.Algebra.BigOperators.Fin, Mathlib.Data.Fintype.Card, Mathlib.SetTheory.Cardinal.Finite), theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of PRs, coefficient-peeling recurrence, Lean formalization, submission record drafting."
+  },
+  "limitations": "Scope is one chi layer (1600 residuals) with independent uniform nonzero coefficients; deriving coefficients from a short seed, Fiat-Shamir grinding, the other Keccak step mappings, and multi-round composition are not priced here. The count is over coefficient tuples, so the probability reading is acc/(q-1)^1600 for uniform independent nonzero coefficients."
+}

@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact comparator-network frontier of pinned EthLib Keccak chi: five compare-exchange gates per bit, all six dual-rail literals essential",
+  "claim": "In the dual-rail comparator-network model (six wires initially a, not a, b, not b, c, not c; a comparator replaces two wires by their AND and OR; cost is the number of comparators), any wire that computes bit z of lane 0 of the pinned EthLib Keccak chi step, (chi A).a0, from bit z of A.a0, A.a1, A.a2 for every state A and every z < 64 requires at least five comparators and depends on all six dual-rail literals, and five comparators suffice for every A and z: compare (not b,c) and (b,not c) to get u=(not b) and c and v=b or not c, compare (a,v) and (not a,u), and the maximum of the last comparison is the chi bit. The lower bound uses the invariant that after t comparators the dependency union of any l wires has at most t+l literals, plus monotonicity forced by each missing literal, applied to the pinned chi lane formula a0 xor ((not a1) and a2) read bit by bit.",
+  "novelty": "First exact comparator-network (sorting-network/compare-exchange) frontier for Keccak chi, stated directly on the pinned EthLib chi step (comparator/sorting/min-max/median: 0 credited slugs among 442, 0 keccak bricks among 178, 0 of 763 open + 517 merged titles except the sorted-pair hash construction #808; code search for comparator-network is empty): although a comparator emits an AND/OR pair at once, chi still costs exactly five comparators per bit with all six dual-rail literals essential, so paired min/max outputs buy nothing over monotone AND/OR gates.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1409 monotone dual-rail frontier (open, unclaimed)",
+      "relationship": "AND/OR gates priced separately, 5 gates per bit. This submission uses comparator (sorting-network) semantics: one comparator replaces two wires by their AND and OR pair, wire count conserved, and proves paired min/max outputs buy nothing - still exactly five comparators per bit - with the root theorem anchored on the pinned EthLib chi step and the lower bound via a dependency-union invariant (any l wires depend on at most t+l literals after t comparators), not a gate-count argument."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1304 majority-gate frontier (closed, target-rule terminal)",
+      "relationship": "Majority/threshold gate basis, two gates per bit. This submission is the comparator basis at five comparators per bit; gate basis and cost unit differ, and this is not a retry or renaming of #1304."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #808 commutative sorted-pair Keccak-256 (open)",
+      "relationship": "Uses comparator ideas to sort input pairs and counts 37,824 AND gates for a whole-hash circuit construction. This submission proves an exact comparator-network lower bound plus construction for one pinned EthLib chi output bit; it does not sort inputs or count AND gates."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1099 every binary gate basis (merged)",
+      "relationship": "A single binary gate g with free affine readout gives exactly five gates per chi row. Here there is no free affine readout: a comparator acts only on existing wires and writes both outputs back; the model and pricing differ, and five here is per bit with no affine help."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1457 ternary gate basis (open)",
+      "relationship": "Ternary gate basis, chi exactly five gates. A comparator is a two-wire compare-exchange with two outputs written back to the wires, not a ternary single-output gate."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1240 unateness frontier (open)",
+      "relationship": "Proves no essential input is unate and no polarity makes the output monotone. This submission turns missing-literal monotonicity into all six dual-rail literals being essential for a comparator wire and an exact comparator count; #1240 gives no circuit count."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1283 input-negation frontier (open)",
+      "relationship": "Proves every coordinate must be complemented and one internal NOT cannot help. Here complemented dual-rail inputs are given free and the result is a comparator-count lower bound; negation demand is not the conclusion."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1074 De Morgan formula size (open)",
+      "relationship": "Formula (fan-out-one) leaf count 9,600 at depth three. This submission uses circuit/network semantics (wires reusable, comparator dual outputs written back) and counts comparators, not formula leaves."
+    }
+  ],
+  "research_direction": "Keccak chi circuit bounds in new gate families: exact comparator-network frontier over pinned EthLib chi",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1007/978-3-642-40350-3_1",
+        "title": "The Keccak reference / Keccak-f[1600] chi step definition",
+        "relationship": "Defines the chi step whose lane formula a0 xor ((not a1) and a2) is analyzed here.",
+        "priority_evidence": "Keccak reference defines chi as the only nonlinear step of Keccak-f[1600].",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michael Peeters",
+          "Gilles Van Assche"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "Pinned EthLib Keccak chi and State declarations",
+        "relationship": "Root theorem quantifies the pinned chi/State declarations (chi at Keccak.lean:353, State at :51); lower-bound hypothesis and construction conclusion are equalities for pinned chi output bits.",
+        "priority_evidence": "Pinned version from keccak open-policy.json; lane formula A'[x,y] = A[x,y] xor ((not A[(x+1)%5,y]) and A[(x+2)%5,y]).",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Three-way rescan on 2026-12-15: 442 credited research-branch slugs, 178 keccak-proving bricks, and 763 open + 517 merged PR titles contain no comparator/sorting-network chi result (only #808 sorted-pair hash construction); code search for comparator-network and sorting-network empty; brief title rescan repeated before submission with same result. Comparator model boundary: six dual-rail wires, compare-exchange replaces two wires by (AND,OR), cost is comparator count, no constants or affine readout."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-chi-comparator-network-frontier.json",
+    "reproduce": "Local true-pinned check: compiled pinned EthLib closure (EthLib/Cryptography/Hash/Keccak.lean + EthLib/Base/Bytes.lean at 212d502f) to oleans, then ELAN_HOME=~/workspace/ethpq/.elan flock state/lean.lock env LEAN_PATH=<pinned-src> lean --trust=0 proofs/ethlib-keccak-chi-comparator-network-frontier.lean exits 0 (Lean 4.36.0), axioms only propext, Classical.choice, Quot.sound; pnp check syntax-pass, estimatedStatementBytes 10930."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x065C68ad5d9265A53d6C6F41588B9571AAF8dE35",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the comparator-network family after three-way collision rescan, found the five-comparator construction and the dependency-union plus missing-literal monotonicity lower bound, anchored the root theorem on pinned EthLib chi/State, and wrote the self-contained Lean proof."
+  },
+  "limitations": "Per-output-bit exact count for lane 0 of the pinned EthLib chi step in the six-wire dual-rail comparator model with free complemented inputs and no constants or affine readout; other lanes have the identical lane formula but are not separately formalized, and row/layer counts with comparators shared across bits or rows are not claimed exact (five disjoint bit networks give a 25-comparator row construction). Depth three is the parallel schedule of the construction, not a formalized depth lower bound."
+}

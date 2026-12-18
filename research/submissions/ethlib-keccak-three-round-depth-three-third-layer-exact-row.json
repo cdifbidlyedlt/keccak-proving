@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three full Keccak rounds at depth three: exactly one third-layer AND per selected row output, five for the row",
+  "claim": "Contribution.result proves the exact third-layer AND budget at multiplicative depth three for selected outputs of three full Keccak rounds. The output bits are the row y = 0, z = 0 after three rounds of theta-rho-pi-chi read bit by bit from the pinned EthLib EthLib.Cryptography.Hash.Keccak round iota (chi (pi (rho (theta A)))) (iota is an affine constant XOR into lane (0,0) and does not affect the AND budget; the theorem restates the pinned round, chi, theta, rho and pi lane formulas). For every injective selection of k distinct row outputs, every depth-three XOR-AND circuit computing those outputs -- any first-layer AND gates (products of affine wires), any second-layer AND gates (products of wires in the XOR-span of affine wires and first-layer gates) and b third-layer AND gates (products of depth-two wires), with XOR, NOT, constants, fanout, arbitrary sharing and cross-output mixing free -- satisfies k <= b, however many first- and second-layer gates are spent. The bound is attained with b = k third-layer gates, one third-round chi monomial per selected output, over the 1,600 first-round and 1,600 second-round chi monomials. In particular the full row is computable with third-layer budget K if and only if 5 <= K, and depth two (b = 0) is impossible for every nonempty selection. The lower bound is a fifth-finite-difference argument: for each row output there is a quintuple of input bits whose degree-five monomial occurs in that output and in no other row output, so the fifth difference in those directions is the identity matrix on the row, vanishes on every depth-two wire (affine, first-layer and second-layer gates are respectively affine, quadratic and quartic, proved by finite-difference degree classes), and therefore factors through the third-layer gates; fewer than k of them would give a nonzero kernel vector. The five direction quintuples and the identity matrix are checked by kernel evaluation of the pinned EthLib lane round on the cube inputs, after a symbolic proof that the bit formulas agree with the lane round on every state bit.",
+  "novelty": "Credited exact layer frontiers cover the second chi iterate chi^2 at depth two (exactly 1,600 second-layer gates for the full layer, three first-layer and five second-layer gates per row) and two full rounds at depth two (exactly one second-layer gate per selected row output), while two full rounds also have credited total-AND lower bounds (1,669 unrestricted, 2,400 at depth two) with no exact layer frontier beyond the second layer. This result is the first exact third-layer frontier: for three full rounds with theta-rho-pi mixing between every pair of chi layers, exactly one third-layer gate per selected row output is necessary however many first- and second-layer gates are spent, and one suffices. The mechanism is a private degree-five monomial per row output whose fifth finite difference is invisible to every depth-two wire and is the identity on the row, so no lower-layer spending, sharing or mixing can substitute for a third-layer gate; depth two is impossible for every nonempty row selection.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1200",
+      "relationship": "Credited exact second-layer frontier for two full rounds by a third-finite-difference argument; this result prices the third layer for three full rounds by the fifth-difference analogue, with depth-two wires proved quartic."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/899",
+      "relationship": "Credited exact second-layer count for chi^2 without inter-round mixing; this result is a third-layer frontier for three full rounds with theta-rho-pi between the chi layers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/866",
+      "relationship": "Credited per-row depth-two frontier for chi^2; this result isolates the third layer alone for three full rounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/125",
+      "relationship": "Credited total-AND lower bound at depth two for two rounds; this result gives an exact third-layer frontier for selected three-round row outputs rather than a total bound."
+    },
+    {
+      "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+      "relationship": "Defines the theta, rho, pi, chi and iota step mappings whose three-round row outputs are costed here."
+    }
+  ],
+  "research_direction": "keccak: three full rounds depth-three third-layer frontier, exactly k for selected row outputs, five for the row, fifth-difference bound",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash",
+        "title": "EthLib Cryptography Hash Keccak (pinned 212d502f)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned round iota (chi (pi (rho (theta A)))) whose theta-rho-pi-chi bit formulas, rho offsets and chi lane formula define the three-round row outputs costed; the theorem restates the round, chi, theta, rho and pi lane formulas, and the fifth-difference identity is checked against the pinned lane round.",
+        "priority_evidence": "Source inspected at the pinned revision named in the reference; the formal statement is pinned to that source."
+      }
+    ],
+    "discovery_basis": "Direct inspection of the pinned track sources and credited submission ledger, followed by exact formalisation of the stated lifecycle/spectrum law in Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-three-round-depth-three-third-layer-exact-row.json",
+    "reproduce": "pnp check research/submissions/ethlib-keccak-three-round-depth-three-third-layer-exact-row.json --lean under Policy v7; locally Lean 4.36.0 --trust=0 -DwarningAsError=true on the artifact source with EthLib.Cryptography.Hash.Keccak imported, canonical size 16,264 of 32,768 bytes, axioms propext, Classical.choice, Quot.sound only; the D5 identity is a kernel decide evaluation of the pinned lane round on cube inputs (about 45 s locally)"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9f18ef7f6f7b7823785deAe710E4ac303e525ddb",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of 599 recent keccak-proving PR titles (numbers 838-1436, all states, via list_pull_requests) found credited chi^2 and two-round second-layer frontiers and two-round total-AND lower bounds but no third-layer frontier for three full rounds; private degree-five monomials per row output found by finite-difference search, fifth-finite-difference lower bound with explicit attainment formalised in Lean."
+  },
+  "limitations": "Scope is the depth-three XOR/affine-free model for one row (y = 0, z = 0) of three full rounds: XOR, NOT, constants and fanout are uncounted, first-layer gates are products of affine wires, second-layer gates products of their XOR-span wires and third-layer gates products of depth-two wires, and iota constants are affine. The exact frontier proved is for the third-layer budget of selected row outputs; the first- and second-layer budgets in the attainment (the 1,600 first-round and 1,600 second-round monomials) are not claimed optimal, and the full 1,600-output three-round third-layer frontier, other rows and slices, depth four or more, and models counting XOR are not covered."
+}

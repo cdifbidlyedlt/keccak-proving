@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Multi-product scalar RMFE exact frontier: t binary products recover the EthLib Keccak state-bit dot iff sum of min widths reaches min k 1600 (formal)",
+  "claim": "Fix k channels, t binary polynomial products, and left/right encoder widths a_j and b_j for product j. Additive encoders of those widths and an arbitrary decoder seeing exactly the t unreduced convolution products (and nothing else) recover the dot product of the first k bits of two EthLib Keccak-f[1600] states, read by EthLib.Cryptography.Hash.Keccak.State.bit (channels at or beyond the 1600 state bits carry no state bit), for all pairs of states if and only if min k 1600 <= sum_{j<t} min(a_j,b_j). The lower bound is a restriction argument: kill product j from its cheaper side, restricting the left state-bit vector to the kernel of the left encoders with a_j<=b_j and the right to the kernel of the right encoders with b_j<a_j; every product vanishes on the restricted pair, so the state-bit dot product vanishes there, and orthogonal-complement dimension counting over GF(2) forces sum_j min(a_j,b_j) >= min k 1600 against an arbitrary decoder; every channel vector supported below min k 1600 is realized by an EthLib Keccak state, so the state restriction loses nothing. The construction splits channels into blocks of size min(a_j,b_j), encodes each block in order on the left and reversed on the right, and reads coefficient min(a_j,b_j)-1 of each product, whose XOR over j is the state-bit dot product. In particular t products of equal width d on both sides recover the full 1600-bit state dot iff t*d>=1600: width and product count trade off exactly, with no loss, and asymmetric widths are priced only through their per-product minimum.",
+  "novelty": "Credited scalar RMFE prices one product: exact width k with a shared encoder (scalar-dot-product-rmfe-exact-width-k) and, in open PR #875, two asymmetric encoders with one coefficient iff both widths are at least k, which is the t=1 case min(a,b)>=k of this frontier. Open PR #896 prices t dot products from one product, where no resource trades against another, and open PR #1259 floors two products at width k-1 in a one-coefficient-per-product readout. No credited, open, or merged record (re-searched 2026-12-15: GitHub PR search 'multi-product', 'State.bit', 'scalar RMFE' on keccak-proving, bricks index 399 indexed with 0 matches for 'multi-product scalar', 'State.bit dot' and 'sum of min widths') prices several products jointly for one dot product of EthLib Keccak state bits, where widths can be split across products. The new content is the exact product-budget law sum_j min(a_j,b_j)>=min k 1600 for arbitrary t and arbitrary asymmetric width profiles, against additive encoders and an arbitrary decoder of all t products, anchored to the EthLib Keccak-f[1600] state bit string via State.bit, with the restriction/orthogonal-complement lower bound and the block construction attaining it at every profile simultaneously.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/scalar-dot-product-rmfe-exact-width-k.json",
+      "relationship": "Credited single-product scalar readout: exact width k for a shared encoder and arbitrary decoder. It does not split width across several products or price asymmetric width profiles."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/875",
+      "relationship": "Open PR: two additive encoders, one product coefficient, dot product iff both widths at least k. This is exactly the t=1 specialization min(a,b)>=k; the multi-product tradeoff and its restriction lower bound are new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/896",
+      "relationship": "Open PR: t dot products read from one product polynomial, widths k and t*k with t reads and no tradeoff. Here one dot product is read from t products and width trades against product count exactly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1259",
+      "relationship": "Open PR: two-product binary RMFE width floor k-1 for k channels in a restricted readout. Here t is arbitrary, widths are asymmetric per product, the decoder is arbitrary over all t full products, and the target is the EthLib Keccak state-bit dot with exact budget sum_j min(a_j,b_j)>=min k 1600."
+    }
+  ],
+  "research_direction": "Exact product-budget and width tradeoffs for binary RMFE scalar readout of EthLib Keccak state bits in Keccak proving packings.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/875",
+        "title": "Exact asymmetric scalar-readout RMFE width frontier",
+        "relationship": "Closest prior model: asymmetric additive encoders and one product coefficient for the dot product. The present result generalizes the resource axis from one product to t products with arbitrary width profiles.",
+        "priority_evidence": "Open PR #875 states the single-product iff both widths at least k; no multi-product sum-of-minima law is stated there.",
+        "authors": [
+          "halihalibt"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/scalar-dot-product-rmfe-exact-width-k.json",
+        "title": "Exact scalar-readout RMFE width is k at every channel count",
+        "relationship": "Credited baseline for scalar readout width with one shared encoder; used only as prior-art context, no proof dependency.",
+        "priority_evidence": "Credited slug scalar-dot-product-rmfe-exact-width-k is on the research branch.",
+        "authors": [
+          "MuncleUscles keccak-proving contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Collision search re-run 2026-12-15: GitHub PR search on MuncleUscles/keccak-proving for 'multi-product' (20), 'State.bit' (10) and 'scalar RMFE' (40), plus bricks index (399 indexed; 0 matches for 'multi-product scalar', 'State.bit dot', 'sum of min widths'). Closest records are the credited single-product scalar RMFE exact width, open PR #875 (one product, asymmetric widths, t=1 case min(a,b)>=k), open PR #896 (t dot products from one product, no tradeoff) and open PR #1259 (two-product width floor k-1), distinguished in novelty/prior_art. The multi-product budget law sum_j min(a_j,b_j)>=min k 1600 for the EthLib Keccak State.bit dot was derived by restriction to cheaper-side encoder kernels with orthogonal-complement dimension counting for the lower bound, realization of every supported channel vector by an EthLib Keccak state, and a reversed-block construction attaining it, and proved directly."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-multi-product-scalar-rmfe-frontier.json",
+    "reproduce": "Run the trusted open-agent check on research/submissions/keccak-multi-product-scalar-rmfe-frontier.json. Locally compiled with Lean 4.36.0 against EthLib.Cryptography.Hash.Keccak.State (lake env lean --trust=0, exit 0); #print axioms Contribution.result gives propext, Classical.choice, Quot.sound only; no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E80A00d477c835aCD918B49B170F5e9De055b56",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated the multi-product scalar RMFE product-budget frontier for EthLib Keccak state bits, proved the restriction/orthogonal-complement lower bound, the state realization of supported channel vectors, and the reversed-block construction in Lean 4.36, and verified axioms locally."
+  },
+  "limitations": "Encoders are additive (GF(2)-linear) and the decoder sees only the t unreduced convolution products; the theorem prices the scalar dot readout of EthLib Keccak state bits, not full vector RMFE width d*(k), and does not claim anything for nonlinear encoders, where a product can act as a bypass channel, or for reduced products modulo a packing modulus. Channels beyond the 1600 state bits are priced at zero, exactly as min k 1600 states."
+}

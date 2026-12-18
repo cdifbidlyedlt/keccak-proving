@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact average-error frontier for quadratic-gate Keccak chi approximators: each missing gate costs a quarter of the inputs on one more output",
+  "claim": "For EthLib's Keccak chi step (EthLib.Cryptography.Hash.Keccak.chi, read lane-wise), for n Keccak chi rows (5n output bits; n=7680 is all 24 chi layers of Keccak-f[1600], 38,400 outputs), any approximator using m shared quadratic gates - each a product of two affine forms in the input bits, every output an affine form xor a xor-sum of gates - with m at most 5n makes at least (5n-m)*2^(5n-2) errors summed over all inputs and output bits: average error fraction at least (5n-m)/(20n) per output bit. The bound is exact for every m: computing m outputs exactly and approximating the rest by their closest affine form attains it. So an approximate quadratic trace checker cannot save gates without a linear average-error price, and exactness needs all 5n gates (38,400 for the full permutation trace).",
+  "novelty": "Prior exact chi results fix the endpoint m=5n (exact multiplicative complexity 1,600 per layer) or bound a single worst output, a junta/affine approximator, or approximate RMFE width. None gives the exact gate-versus-average-error tradeoff curve for shared quadratic gates at every m and every row count n. The new content is that curve with matching construction: second-derivative probes show at most m outputs can have affine error, every other output errs on at least a quarter of inputs, and the affine-approximation construction attains equality.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #188 (merged): full 1,600-bit Keccak chi costs exactly 1,600 AND gates",
+      "relationship": "Exact endpoint m=1600 for one layer with zero error. It gives no error tradeoff for m below the exact count and no average-error curve; the frontier here interpolates exactly between m=0 and that endpoint for every n."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #801 (closed, unmerged): approximate AND complexity, m degree-two gates leave an output with error at least one quarter",
+      "relationship": "Closest prior form: a worst-output quarter-error threshold for degree-two gates. It does not bound the summed/average error, does not count how many outputs must err, and has no attaining construction for each m; the exact average curve and sharpness here are new."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1066 (open): junta-approximation frontier of Keccak chi",
+      "relationship": "Approximators depending on few input variables per output, with no shared quadratic gates. The model here is the opposite resource: arbitrary affine forms but only m shared product gates across all outputs."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1136 (open): affine-approximation frontier of one Keccak round output bit, error exactly one quarter",
+      "relationship": "Single output bit, zero gates. Here the quarter error is shown to be unavoidable simultaneously on at least 5n-m outputs for any m-gate shared approximator, and attainable on exactly the remaining outputs."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1135 (merged): approximate RMFE width floor tolerating e wrong output channels",
+      "relationship": "Error tolerance in binary polynomial packing width, a different cost model (one product, channel errors). No quadratic-gate approximator, chi layer, or average input-error frontier is stated there."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1033 (merged): affine guessing linearizes Keccak chi at exactly three guesses per row",
+      "relationship": "Exact computation after guessing input bits. Guessing is not gate saving with error: here no advice is given and the price of missing gates is measured exactly in average error."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] circuit bounds: exact gate-versus-error tradeoff for quadratic arithmetization of the chi layers",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-14: research-branch submission slugs of MuncleUscles/keccak-proving (423 slugs), ethpq.org/bricks.json keccak-proving bricks (370 credited), and GitHub PR titles (504 open, 423 merged, 266 closed-unmerged) searched for approximate, average error, quadratic gate, degree-two gate, junta, affine approximation, guessing and RMFE error. Closest items are #801 (closed worst-output threshold), #1066 and #1136 (open junta/affine approximation), #188 exact chi complexity and #1135 approximate RMFE; none states the exact average-error curve."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-quadratic-gate-average-error-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-chi-quadratic-gate-average-error-frontier.json --lean. Locally the source (imports [EthLib.Cryptography.Hash.Keccak.State], EthLib legacy pin 212d502f) was compiled against locally built oleans of EthLib.Base.Bytes, EthLib.Cryptography.Hash.Keccak and EthLib.Cryptography.Hash.Keccak.State with Lean 4.36.0 --trust=0 -DwarningAsError=true, exit 0, and #print axioms gives propext, Classical.choice, Quot.sound. The root statement's target function UpChi is lane 0 of EthLib.Cryptography.Hash.Keccak.chi on a rotated row state built with State.ofFn, proved equal to the chi row formula inside the proof."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x66471FaABEd41bB26F63511F709c7C2d817CdF92",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Target selection after credited-slug, bricks and open/merged PR collision scans, theorem statement, complete core-Lean proof (probe/kernel counting lower bound and attaining construction), local compilation and submission packaging were performed by the contributor agent for wallet 0x66471FaABEd41bB26F63511F709c7C2d817CdF92."
+  },
+  "limitations": "The model is depth-one quadratic arithmetization: outputs are affine xor-sums of shared products of affine forms, as in quadratic constraint systems. It does not bound sequential AND circuits where gates feed later gates, nor worst-case (per-input) error; the frontier is for error averaged uniformly over inputs and output bits. Rows are treated as independent chi rows, so theta/rho/pi/iota between layers enter only through the row count n=7680 for the 24-layer trace."
+}
