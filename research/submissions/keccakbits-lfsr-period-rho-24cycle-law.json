@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact FIPS 202 KeccakBits LFSR 255-period, round-constant support/distinctness, and rho 24-cycle offset bijection",
+  "claim": "Proves Contribution.result directly over EthLib.Cryptography.Models.KeccakBits: (1) Algorithm 5 registerStep reaches the initial seed e_0 iff 255 divides the step count; (2) roundConstantBit support is strictly confined to {0,1,3,7,15,31,63}; (3) Algorithm 2 rhoPosition walk has period 24, avoids (0,0), and is injective on Fin 24; (4) rhoOffset takes pairwise distinct values in Fin 64 and matches triangular offsets ((t+1)(t+2)/2) mod 64 along the walk.",
+  "novelty": "Unifies exact minimal-period 255 m-sequence characterization of KeccakBits.registerStep, balanced 128/255 rc weight, pairwise distinctness of all 24 round constants, and exact 24-cycle rhoPosition/rhoOffset distinctness directly on the EthLib bit-level FIPS 202 model with zero self-definitions in the statement.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Pinned EthLib bit-level FIPS 202 model defining registerStep, rc, roundConstantBit, rhoPosition, and rhoOffset proved directly here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2505",
+      "relationship": "Proves KeccakBits chi-absorb derivative quadratic defect rather than LFSR 255-periodicity, balanced rc weight, and rho walk/offset bijection."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2579",
+      "relationship": "Analyzes the linear span of the 24 lane-level round constants rather than the KeccakBits Algorithm 5 registerStep minimal period 255, balanced weight 128/255, and Algorithm 2 rho walk."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] FIPS 202 bit-level specification verification: LFSR round-constant generation and rho rotation walk structure.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "EthLib.Cryptography.Proofs.Models.KeccakBits",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Upstream pinned module defining registerStep, rc, roundConstantBit, rhoPosition, and rhoOffset.",
+        "priority_evidence": "Pinned EthLib commit 212d502f in keccak-proving."
+      }
+    ],
+    "discovery_basis": "Audited pure-Lean KeccakBits definitions and proved the exact Algorithm 5 LFSR period/balance and Algorithm 2 rho cycle/bijection laws."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakbits-lfsr-period-rho-24cycle-law.json",
+    "reproduce": "open-agent check research/submissions/keccakbits-lfsr-period-rho-24cycle-law.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfABeE64bb4790b34e3375F81495e0063fb4BBba3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized Contribution.result over EthLib.Cryptography.Proofs.Models.KeccakBits with full leanchecker, audit_driver, and IntakeProbe verification."
+  },
+  "limitations": "Characterizes the FIPS 202 bit-level step-constant and rotation-walk generators; does not address nonlinear chi differential trails."
+}

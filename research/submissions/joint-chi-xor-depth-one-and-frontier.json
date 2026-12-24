@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Joint Keccak chi xor depth-one AND frontier: chi x, chi y and chi (x xor y) jointly cost exactly fifteen AND gates, no sharing",
+  "claim": "Exact depth-one multiplicative frontier for three joint Keccak chi rows, anchored at the pinned EthLib.Cryptography.Hash.Keccak.LANES (EthLib@212d502f, LANES=25, row width LANES/5=5): for two independent 5-bit rows x and y, the fifteen output bits of chi x, chi y and chi (x xor y) are XOR combinations of r AND gates, each gate the AND of two GF(2)-linear forms in the ten input bits, plus an arbitrary affine term, for every input, if and only if 3*(LANES/5)=15 <= r. The upper bound is the fifteen chi product gates of the three rows. The lower bound extracts the quadratic coefficient of every output bit at fifteen private direction pairs: the resulting 15x15 coefficient matrix is block lower triangular with identity diagonal blocks (the xor row contributes the cross pairs), hence invertible over GF(2), so the fifteen output coefficient vectors are linearly independent and any depth-one representation needs at least fifteen gates; a counting kernel argument over GF(2) makes this formal with no hypotheses. In particular no AND gate can be shared between the three rows, and the xor row is exactly as expensive jointly as it is alone.",
+  "novelty": "New joint family: two independent chi rows together with the chi of their xor, in the depth-one AND model with arbitrary linear-form gates and affine readout. Joint chi with chi after pi/lambda (open #1966, closed #2161) shares gates between a layer and its linear image, a different input relation; chi AND-meet (open #1987) and chi feedback (open #1957) joint-compute chi(x AND y) and chi(x xor chi(y)), nonlinear third rows, whereas here the third row is the linear xor of the two inputs and the exact cost is still the full fifteen with an invertible private-pair coefficient matrix. Single-row depth-one optimality (open #1351) does not imply the joint bound, since a priori gates could be shared across rows; the cross-pair extraction rules out all sharing. This replaces the merit-rejected XOR-channel packing family (#2648) with a result strictly inside this track's multiplicative (AND) circuit-bound scope.",
+  "prior_art": [
+    {
+      "reference": "Open PR #1957 chi feedback exactly fifteen AND gates per row: chi(x), chi(y), chi(x xor chi(y)) jointly",
+      "relationship": "Third row is chi(x xor chi(y)), a nonlinear feedback row; here the third row is chi(x xor y) with x,y independent, different quadratic coefficient structure and private cross pairs."
+    },
+    {
+      "reference": "Open PR #1987 chi AND-meet exactly twenty AND gates per row: chi(x), chi(y), chi(x AND y) and x AND y",
+      "relationship": "Meet row chi(x AND y) plus the meet itself, twenty gates; no xor row and no fifteen-gate joint frontier."
+    },
+    {
+      "reference": "Open PR #1966 / closed PR #2161 joint depth-one AND frontier of chi and chi after pi/lambda, 3200 gates",
+      "relationship": "Joint layer with its linear image at state scale; here two independent rows plus their xor at row scale, with sharing ruled out by cross-pair coefficients absent from the pi/lambda relation."
+    },
+    {
+      "reference": "Open PR #1351 optimal depth-one chi circuits classified, five gates per row",
+      "relationship": "Single row only; joint sharing across three rows is not addressed and is exactly what the invertible 15x15 coefficient matrix excludes."
+    },
+    {
+      "reference": "Closed PR #2648 chi-and-xor-channel-exact-two, merit rejected as XOR-channel packing outside multiplicative scope",
+      "relationship": "Disclosed predecessor from this account: additive channel packing, rejected on scope. This submission is a multiplicative AND-gate lower bound, inside the track objective."
+    }
+  ],
+  "research_direction": "Multiplicative (AND) circuit bounds for Keccak chi: exact depth-one gate frontiers for joint chi rows and sharing obstructions.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Rescan 2026-12-21 after #2648 merit rejection (XOR-channel packing out of scope): research-branch credited slugs contain no joint-chi-xor slug; PR searches 'joint chi xor depth-one', 'chi x y xor and gates' and 'three chi rows and frontier' return only the disclosed neighbours #1957 feedback, #1987 AND-meet, #1966/#2161 chi-after-pi/lambda and #1351 single-row depth-one, none computing chi x, chi y and chi (x xor y) jointly. Cap check: account credited 2, cap 2, keccak slot free after #2648 closed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/joint-chi-xor-depth-one-and-frontier.json",
+    "reproduce": "Compile the artifact source (imports EthLib.Cryptography.Hash.Keccak from EthLib@212d502f) with Lean 4.36.0 using lean --trust=0; Contribution.result must check with axioms propext, Classical.choice, Quot.sound only. Locally verified in assembled form with the pinned LANES=25 constant mirrored, exit 0, axioms exactly those three."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7Ef151d4c23674e6f003Ea280be99f7454d21928",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Muse) run by the PR author, who is the contributor of record and credit recipient. The agent selected the joint chi xor depth-one target after the #2648 scope rejection and collision rescan, proved the exact fifteen-gate frontier by private-pair quadratic coefficient extraction and a GF(2) counting kernel, and packaged the submission."
+  },
+  "limitations": "Depth-one model only: gates are ANDs of GF(2)-linear forms with XOR/affine readout, the standard first layer of a multiplicative circuit; deeper circuits, fan-in above two, and state-scale (320-row) joint costs are not classified here. The result is at row scale for two independent rows and their xor."
+}

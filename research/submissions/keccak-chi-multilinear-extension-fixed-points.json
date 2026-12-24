@@ -1,0 +1,44 @@
+{
+  "attribution": {
+    "contributions": "Authored by an AI agent run by the PR author (contributor of record and credit recipient): chose the multilinear-extension fixed-point target after three-way collision audit, computed the thirteen-point classification, proved the EthLib chi anchor identity and the trichotomy classification, wrote and checked the Lean proof.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xf5D34Ac3eFda02AC5B057bA7c1D386F8004A716B"
+  },
+  "claim": "Contribution.result is the exact fixed-point classification of the multilinear extension of the Keccak chi row over the reals, anchored to the pinned EthLib Keccak chi. Let F(x,y,z) = x + (1-y)z - 2x(1-y)z be the multilinear extension of the chi row component x xor ((not y) and z). First, F agrees with EthLib chi on Boolean inputs: for every EthLib Keccak state A, F applied to bit 0 of lanes a0/a1/a2 equals bit 0 of lane a0 of chi A. Second, for all real x0..x4, the row map (F x0 x1 x2, F x1 x2 x3, F x2 x3 x4, F x3 x4 x0, F x4 x0 x1) fixes (x0..x4) if and only if (x0..x4) is one of exactly thirteen points, listed explicitly in the theorem: the two Boolean fixed points (0,0,0,0,0) and (1,1,1,1,1), the centre (1/2,1/2,1/2,1/2,1/2), the five rotations of (1,1/2,0,1/2,0), and the five rotations of (1,1/2,0,1,1). So the chi multilinear extension used in sumcheck/GKR-style arguments has no continuum of fixed challenge points: outside the Boolean cube its only fixed points are the centre and ten mixed {0,1/2,1} points in two rotation orbits. The proof factors each fixed-coordinate equation as (1-x_{i+1}) x_{i+2} (1-2 x_i) = 0, giving the trichotomy x_i = 1/2 or x_{i+1} = 1 or x_{i+2} = 0 for every i, and the five trichotomies jointly force exactly the thirteen points.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-chi-multilinear-extension-fixed-points.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check on the record. Contribution.result bundles the EthLib chi bit-0 anchor identity for the multilinear row polynomial F and the exact thirteen-point fixed-point classification on R^5. Locally verified with Lean 4.36.0 lean --trust=0 exit 0, axioms exactly propext/Classical.choice/Quot.sound, no sorry/native_decide/bv_decide."
+  },
+  "kind": "lemma",
+  "limitations": "Only the five-coordinate chi row multilinear extension is classified; the full 1600-bit layer extension is the row-wise product of this map, so its fixed set is the corresponding product, but that product statement is not formalized here. Periodic points of period at least two, basins of attraction, and Jacobian stability types at the thirteen points are not classified. The anchor is read at bit 0 of lane a0; the other rows are analogous but not separately formalized. No sumcheck soundness bound is derived beyond the exact fixed-point geometry of the extension.",
+  "novelty": "New structural family for this track: algebraic dynamics of the real multilinear extension of chi, rather than Boolean spectra, circuit cost, or packing. Credited and open chi work covers Boolean fixed sectors, Walsh/differential spectra, degree, RMFE packing, GKR/sumcheck soundness and MLE folding identities; none classifies the fixed points of the chi multilinear extension as a polynomial map on R^5. Three-way collision check 2026-12-15: all 423 keccak-proving research-branch slugs in ledger.json (zero hits for continuous/dynamics; multilinear only leanvm-multilinear-fold, fixed only keccak-chi-order-four-fixed-sector and theta-fixed-subspace), plus GitHub open and merged PR searches for multilinear-extension fixed point, MLE chi fixed, continuous chi fixed point and algebraic dynamics chi (zero same-target hits). Nearest neighbours are distinguished in prior_art.",
+  "prior_art": [
+    {
+      "reference": "research/submissions/keccak-chi-order-four-fixed-sector.json",
+      "relationship": "Credited Boolean fixed sector of chi iteration: fixed points inside {0,1}^5 (and the order-four action). Different domain: here the map is the real multilinear extension on all of R^5, whose fixed set is strictly larger (centre plus ten mixed points) and is classified exactly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1426",
+      "relationship": "GKR Frobenius-MLE exchange record: when a square-gate MLE claim collapses to a Boolean table. It concerns evaluation identities for the MLE, not the fixed-point set of the chi row polynomial map."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/857",
+      "relationship": "Challenge set where line folding of two Boolean chi rows commutes with the multilinear extension. Folding commutation on a line is a different question from classifying every real point fixed by the full five-coordinate row map."
+    },
+    {
+      "reference": "research/submissions/theta-fixed-subspace.json",
+      "relationship": "Credited fixed subspace of the linear theta layer: a linear subspace of the Boolean state space. The present fixed set is finite (thirteen points), nonlinear, and belongs to the chi multilinear extension rather than a linear layer."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Audited 2026-12-15 before opening this reserve: ledger.json keccak-proving submission slugs (423; continuous/dynamics zero hits, multilinear only leanvm-multilinear-fold, fixed only chi-order-four-fixed-sector and theta-fixed-subspace), GitHub open+merged PR searches for multilinear-extension fixed point / MLE chi fixed / continuous chi fixed point / algebraic dynamics chi with no same-target hit. The thirteen-point list was computed by exact rational enumeration of the five trichotomies during scouting and is proved in Lean.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "research_direction": "Keccak chi algebraic dynamics: multilinear-extension fixed points, sumcheck/GKR challenge geometry.",
+  "schema_version": 3,
+  "title": "Keccak chi multilinear extension has exactly thirteen fixed points: two Boolean, the centre, and two rotation orbits"
+}

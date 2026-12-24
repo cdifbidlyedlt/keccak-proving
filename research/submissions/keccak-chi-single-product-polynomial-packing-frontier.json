@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact single-product binary polynomial packing frontier and multi-row CRT packing for EthLib Keccak chi",
+  "claim": "KeccakChiPolyPack.keccak_chi_single_product_packing_frontier establishes the exact single-product unreduced binary polynomial packing theory for n parallel Keccak-chi rows, anchored directly on EthLib.Cryptography.Hash.Keccak.chi. (1) Exact n-row C5-isotropic subspace bound: every XOR-closed C5-isotropic subspace W in GF(2)^(5n) satisfies |W| <= 2^(2n), attained at 2^(2n) for every n. (2) Universal n-row operand-width lower bounds (all n >= 1): arbitrary affine bypass requires d1 >= 3n and d2 >= 3n; bypass-free affine chi requires d1 >= 3n + 1 and d2 >= 3n + 1 with sharp zero-image dichotomy (0 in im(P) forces d1 >= 5n, and symmetrically for Q); bypass-free homogeneous linear chi requires d1 >= 5n and d2 >= 5n; same-encoder packing (P = Q) is impossible at every width d. (3) Exact single-row (n = 1) Pareto iff frontier: both bypass-allowed chi and bypass-free affine pure-Q_chi (all five adjacent ANDs) are achievable iff 3 <= d1, 3 <= d2, and 7 <= d1 + d2, with tight (3, 4) zero-bypass attainment using a single constant bit (6 product coefficients, deg <= 5 < 6). (4) Exact single-row homogeneous linear pure-Q_chi iff frontier: achievable iff 3 <= d1, 3 <= d2, and 8 <= d1 + d2 (proving (3, 4) linear impossibility purely algebraically and establishing a strict 1-bit constant-offset separation that breaks standard bilinear RMFE affine invariance). (5) Bypass-free single-row chi attainment witnesses at (4, 6), (5, 5) affine and (6, 6) linear. (6) Multi-row CRT packings over pairwise-coprime GF(2)[X] moduli of degree >= 6 recovering all 5n exact adjacent ANDs with zero linear bypass: 11 rows (55 channels) in width 66 (1.20 bits/channel), 32 rows (160 channels) in width 216 (1.35 bits/channel), and 64 rows (320 channels) in width 476 (1.4875 bits/channel), each strictly beating standard bilinear polynomial RMFE. (7)-(8) Direct EthLib.Cryptography.Hash.Keccak.chi bridge: one width-476 polynomial product recovers an entire 64-bit lane-row (320 bits) of EthLib.Cryptography.Hash.Keccak.chi A for every y in Fin 5, while full 1,600-bit EthLib chi requires d1, d2 >= 960 with bypass, >= 961 bypass-free affine (1,600 if 0 in im), >= 1,600 bypass-free linear, and forbids P = Q.",
+  "novelty": "Prior one-product row packing (chi-one-product-field-thresholds, PR #680) studied homogeneous linear maps over a single binary field GF(2^d), proving d >= 6 with bypass and d >= 7 without bypass; affine-rmfe-zero-width-gain (PR #802) proved constant offsets never save width for bilinear RMFE. Here we move to unreduced asymmetric binary polynomials GF(2)[X]_{<d1} x GF(2)[X]_{<d2} across arbitrary n >= 1 parallel rows and show that Keccak-chi breaks bilinear RMFE affine invariance: a single constant bit unlocks a zero-bypass (3, 4) affine pure-Q_chi gadget (6 product bits, deg <= 5, hence zero wrap-around modulo any degree-6 modulus) while homogeneous linear pure-Q_chi is algebraically impossible at (3, 4) via kernel-dimension bounds and integral-domain cancellation in GF(2)[X]. Lifting the (3, 4) gadget via Chinese Remainder Theorem over 11, 32, and 64 pairwise-coprime GF(2)[X] moduli of degree 6..9 beats standard bilinear polynomial RMFE (crt-rmfe-32-53) by exploiting the C5-cyclic structure of chi, packing a full 64-bit EthLib lane-row (320 bits) into one width-476 product. On the lower-bound side, polarizing any n-row packing reduces operand kernels to XOR-closed C5-isotropic subspaces of GF(2)^(5n), whose sharp 2^(2n) size bound yields universal 3n / 3n+1 / 5n operand floors for all n >= 1 and directly for 1,600-bit EthLib.Cryptography.Hash.Keccak.chi.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/680",
+      "relationship": "chi-one-product-field-thresholds proved single-row homogeneous linear binary-field thresholds d >= 6 (with bypass) and d >= 7 (without bypass). Our (3, 4) affine gadget recovers all five adjacent ANDs in 6 unreduced polynomial product coefficients (deg <= 5 < 6) with zero bypass, and we determine exact asymmetric (d1, d2) Pareto iff frontiers for both affine and homogeneous linear encoders plus universal n-row lower bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/802",
+      "relationship": "affine-rmfe-zero-width-gain proved constant offsets gain zero width for bilinear RMFE on two independent inputs. Our single-row pure-Q_chi frontiers (d1 + d2 >= 7 affine vs d1 + d2 >= 8 linear) and bypass-free n-row chi floors (3n + 1 affine vs 5n linear) establish a strict separation showing affine offsets do save width for single-input quadratic Keccak-chi packing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/126",
+      "relationship": "packed-keccak-polynomial-products lifted standard bilinear RMFE to polynomial products over independent channels. Our multi-row CRT constructions exploit the C5 row structure of Keccak-chi via the (3, 4) affine gadget to achieve 1.20 / 1.35 / 1.4875 bits per channel at 55 / 160 / 320 channels with zero linear bypass."
+    }
+  ],
+  "research_direction": "Establish exact single-product binary polynomial packing limits and sub-RMFE multi-row CRT constructions for parallel Keccak-chi layers in EthLib.",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Surveyed merged and open keccak-proving submissions on single-product chi packing, affine RMFE invariance, and CRT polynomial RMFE (PRs #680, #802, #126, and crt-rmfe-32-53). No prior submission established the asymmetric unreduced polynomial (d1, d2) iff frontiers, the strict affine-vs-linear constant-offset separation for Q_chi, the universal n-row C5-isotropic 2^(2n) subspace and 3n/3n+1/5n width floors, or the sub-RMFE 11/32/64-row CRT packings of EthLib chi.",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/680",
+        "title": "One field product per Keccak chi row needs exactly six bits with a linear bypass, seven without",
+        "authors": [
+          "playfaculty"
+        ],
+        "relationship": "Single-row GF(2^d) homogeneous linear thresholds; extended here to asymmetric unreduced polynomials, affine vs linear separation, and multi-row n >= 1 theory.",
+        "priority_evidence": "Merged keccak-proving PR #680 (commit 105774624) predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/802",
+        "title": "Affine RMFE packings gain exactly zero width: constant offsets normalize to additive packings at every k and d",
+        "authors": [
+          "argia04"
+        ],
+        "relationship": "Establishes affine invariance for two-input bilinear RMFE; contrasted here with strict affine width savings for single-input Keccak-chi polynomial packing.",
+        "priority_evidence": "Merged keccak-proving PR #802 (commit 61fdcea77) predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/126",
+        "title": "Packed Keccak polynomial products",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Earlier polynomial-product RMFE packing for Keccak; surpassed in bits/channel here by C5-aware multi-row CRT packing.",
+        "priority_evidence": "Merged keccak-proving PR #126 (commit 42e920d96) predates this submission."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-single-product-polynomial-packing-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-chi-single-product-polynomial-packing-frontier.json --lean under Policy v7 to verify KeccakChiPolyPack.keccak_chi_single_product_packing_frontier across all six independent kernels."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived the n-row C5-isotropic subspace bound, universal operand-width floors, algebraic (3,3) and (3,4) impossibilities, affine/linear single-row witnesses, multi-row CRT packings (11/32/64 rows), and formalized the complete EthLib.Cryptography.Hash.Keccak.chi proof in Lean 4.36.0."
+  },
+  "limitations": "Results govern single-product unreduced binary polynomial packing of one chi layer (n parallel 5-bit rows) with affine/linear encoders and linear decoders. They do not establish lower bounds for multi-product schemes, non-affine encoders, or full 24-round multi-round XOR-AND circuit complexity; the bypass-free single-row chi witnesses (4, 6), (5, 5), (6, 6) are upper bounds above the 4-bit (affine) and 5-bit (linear) single-operand floors, not an exact bypass-free chi Pareto iff."
+}

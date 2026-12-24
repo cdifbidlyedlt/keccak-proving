@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Keccak-256 duplex indifferentiability bound frontier: nontrivial, 2^-128 and 2^-256 query iff thresholds, sharp",
+  "claim": "Exact query-budget frontier of the pinned EthLib Keccak-256 duplex indifferentiability bound duplexIndiffBound (2^1600) (2^512) N, the bound charged in EthLib's keccak256_prEvent_duplexGame_le / duplexRealRun / duplexIdealRun theorems for games that hash with keccak256 and make duplexing calls (IsDuplexCall256). Jointly for every cost N: (1) the bound equals ((2N^2+N)*2^1089 + N(N-1))/2^1601 exactly; (2) it is nontrivial (<1) iff N <= 81877371507464127617551201542979628307507432471243237061821853600756754782485; (3) it is at most 2^-128 iff N <= 4438581203289767414339175591698529914022621046959442208844 (about 2^191.5); (4) it is at most 2^-256 iff N <= 240615969168004511545033772477625056926 (about 2^127.5); (5) for N>=1 it lies strictly above N^2/2^511, at most 3N^2/2^512, and strictly below the upstream headline N^2/2^510 of duplexIndiffBound_keccak256_le, so that headline overstates the exact bound by a factor approaching 2; (6) for N>=1 it lies strictly between spongeIndiffBound (2^1600) (2^512) N and twice it, so duplexing calls cost less than a factor 2 over the plain sponge bound; (7) it is strictly increasing in N. Hence the exact largest duplex-game costs at 128-bit and 256-bit security and the exact nontriviality endpoint are pinned, with both directions proved.",
+  "novelty": "New exact frontier for the duplex bound itself. Upstream EthLib proves the duplex game advantage is at most duplexIndiffBound (2^1600) (2^512) N and bounds that by N^2/2^510, but states no threshold, closed form, or comparison. Credited work pins the plain spongeIndiffBound 128-bit threshold (N<2^192, #1656) and the Bertoni spongeBound/spongeExact frontiers (#2209/#2260/#2208); the duplex bound adds the capacity-collision term N^2/2^512, which moves every threshold (128-bit endpoint drops from 2^192 to about 2^191.5) and is not a specialization of those results: deleting the upstream duplex theorems, the exact closed form, the three iff endpoints, the factor-2 slack against the headline bound, and the sandwich against the sponge bound remain. The merged duplex call-set classification (#2264) characterizes admissible calls, not the advantage bound. No open or merged PR mentions duplexIndiffBound.",
+  "prior_art": [
+    {
+      "reference": "Merged PR #1656 exact 128-bit threshold for EthLib spongeIndiffBound: bound at most 2^-128 iff query cost N < 2^192",
+      "relationship": "Plain sponge bound without duplexing calls. This bundle is the duplex bound, which adds N^2/2^512; its 128-bit endpoint is strictly smaller and its closed form, nontriviality and 256-bit endpoints and comparisons are new."
+    },
+    {
+      "reference": "Merged PRs #2209/#2260/#2208 Bertoni spongeBound nontriviality, Lemma 5 spongeExact 128-bit query frontier, and spongeExact saturation",
+      "relationship": "Closed-form and exact Bertoni terms for the plain sponge hypothesis Keccak256Indifferentiable. Different bound (duplexIndiffBound for games with duplexing calls), different thresholds; no duplex call term there."
+    },
+    {
+      "reference": "Merged PR #2264 exact classification of the EthLib Keccak-256 duplex call set (IsDuplexCall256 cardinality and growth)",
+      "relationship": "Classifies which next duplex calls are admissible after a history. This bundle classifies the advantage bound charged for such games as a function of cost; no call-set claim."
+    },
+    {
+      "reference": "Open PR #2430 Keccak-256 exact permutation-call budget frontier (keccak256Cost, mentions spongeIndiffBound) and open PR #2458 one-block collision/preimage 128-bit query frontier",
+      "relationship": "Cost accounting for hash calls and one-block random-permutation games respectively. Neither states any duplexIndiffBound threshold or comparison; disclosed to distinguish query-budget neighbours."
+    },
+    {
+      "reference": "EthLib upstream Proofs.Hash.Keccak.Duplex: duplexIndiffBound_keccak256_le (bound <= N^2/2^510), keccak256_prEvent_duplexRealRun_le/IdealRun_le/Game_le; Proofs.Sponge.Duplex.Indifferentiability duplexIndiffBound and Proofs.Sponge.Indifferentiability spongeIndiffBound definitions",
+      "relationship": "Upstream proves the game bound and the headline N^2/2^510 estimate. The contribution adds the exact closed form, all three iff endpoints, strict improvement of the headline, the sponge sandwich, and strict monotonicity."
+    },
+    {
+      "reference": "Our closed PR #2406 keccak-spongepad-block-image-unpad-frontier-exact (jury merit-rejected 2026-12-20) and closed #1942 round-component degree two",
+      "relationship": "Disclosed own work. Unrelated objects (padding image, round components); this bundle is the duplex indifferentiability security bound frontier."
+    }
+  ],
+  "research_direction": "Keccak-256 duplex indifferentiability exact query-budget frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Policy v7 EthLib pin 212d502f predates this contribution.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned declarations duplexIndiffBound, spongeIndiffBound, IsDuplexCall256, duplexIndiffBound_keccak256_le and keccak256_prEvent_duplexGame_le that the theorem is stated over and whose bound it classifies.",
+        "title": "EthLib Proofs.Hash.Keccak.Duplex and Proofs.Sponge.Duplex.Indifferentiability (pinned Policy v7 stack)"
+      },
+      {
+        "authors": [
+          "Bertoni",
+          "Daemen",
+          "Peeters",
+          "Van Assche"
+        ],
+        "priority_evidence": "Public specification predates this contribution.",
+        "reference": "https://keccak.team/files/SpongeDuplex.pdf",
+        "relationship": "Source of duplexing/overwrite mode and the capacity-collision advantage term classified here.",
+        "title": "Duplexing the sponge (Bertoni, Daemen, Peeters, Van Assche)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks on 2026-12-20. (1) Credited keccak-proving slugs (423 in state/credited-keccak-slugs.txt): no duplexIndiffBound or duplex-bound slug. (2) Bricks index (pnp-tools-e6e2db8 public/open/bricks.json): duplexIndiffBound 0 hits, spongeIndiffBound 0 hits, IsDuplexCall256 0 hits. (3) GitHub search in MuncleUscles/keccak-proving (open and closed): duplexIndiffBound 0 hits; spongeIndiffBound 7 hits, nearest merged #1656 (plain sponge 128-bit threshold), open #2430 (cost budget), closed #2037/#2285; IsDuplexCall256 only merged #2264 (call set). No open or merged PR states a duplex bound threshold."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-duplex-indiff-bound-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak256-duplex-indiff-bound-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact closed form, nontriviality/128-bit/256-bit iff endpoints, headline-bound slack, sponge sandwich and strict monotonicity for the pinned duplexIndiffBound, anchored to EthLib Duplex/Sponge indifferentiability declarations; local lean --trust=0 verified, axioms propext/Classical.choice/Quot.sound, triviality probe 0/7 parts closed by fixed tactics."
+  },
+  "limitations": "Classifies the EthLib duplex advantage bound as a function of total cost N at the Keccak-256 parameters (state 2^1600, capacity 2^512) only; it does not improve the underlying simulator proof, does not treat other rates/capacities, and the thresholds are for this bound, not a lower bound on duplex distinguishing advantage."
+}

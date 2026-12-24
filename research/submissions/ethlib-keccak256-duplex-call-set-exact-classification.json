@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact classification of the EthLib Keccak-256 duplex call set",
+  "claim": "For the pinned EthLib Keccak-256 duplexing predicate IsDuplexCall256 (EthLib 212d502f), the set of admissible next duplex calls after a history hist is exactly a disjoint union of 2^1024-element subcubes, one for each distinct kept suffix (lanes 16-24) of the zero state or an earlier answer: its cardinality is 2^1024 times the number of distinct suffixes; appending one answer grows it by exactly 2^1024 iff that answer's suffix is new and by 0 otherwise; two histories admit exactly the same duplex calls iff their suffix sets are equal; and the cardinality lies between 2^1024 and 2^1024*(length hist+1), attaining the upper end iff all suffixes are distinct and the lower end iff every answer already has zero lanes 16-24.",
+  "novelty": "Upstream EthLib defines IsDuplexCall256 and characterizes a single call by its kept lanes 16-24 (isDuplexCall256_iff), then uses the predicate only as a hypothesis of the duplex indifferentiability bound. It does not classify the call set itself: the exact cardinality as 2^1024 times the distinct-suffix count, the exact append increment dichotomy, the iff classification of histories by suffix set, and the sharp two-sided bounds with equality cases are not stated upstream. Credited/open duplex results concern overwrite fibers for a fixed state, the 16-vs-17 lane pad threshold, and duplex geometry of other modes; none concerns the history-indexed call set of IsDuplexCall256.",
+  "prior_art": [
+    {
+      "reference": "EthLib Proofs/Hash/Keccak/Duplex.lean IsDuplexCall256, isDuplexCall256_iff, IsDuplexCall256.of_subset, duplexIndiffBound_keccak256_le (EthLib 212d502f)",
+      "relationship": "Upstream single-call suffix characterization and the indifferentiability bound that assumes the predicate; this result classifies the history-indexed call set itself (exact cardinality, append dichotomy, history equivalence iff, sharp bounds), which none of those state."
+    },
+    {
+      "reference": "EthLib Proofs/Hash/Keccak/Overwrite.lean State.get_overwrite, spongeEquiv_overwrite, rateLastBit_overwriteBlock, pad_ne_append_overwriteBlock (EthLib 212d502f)",
+      "relationship": "Upstream overwrite-as-absorb equations and pad separation for one overwrite; this result counts and classifies all admissible duplex calls over a history, a different quantity."
+    },
+    {
+      "reference": "Credited/closed duplex-overwrite frontier #906 (fiber 2^(64 min k 25), image, capacity iff k<=17) and duplex absorb entropy-erasure #905",
+      "relationship": "Fibers of overwriting a fixed state at a fixed width k; this result is over the union across a whole history at the duplex width 16, where collisions between answers' suffixes are exactly what the formula measures."
+    },
+    {
+      "reference": "Closed duplex-overwrite pad threshold #1582 (16 lanes cannot absorb a final pad block, 17 can); open lane/bit change budget #1734",
+      "relationship": "Pad-threshold and per-overwrite change counts; this result is the exact size and history-dependence of the admissible call set, not a threshold or a change budget."
+    },
+    {
+      "reference": "Open extractor key256 fiber frontier #1934; closed MonkeyDuplex/SpongeWrap/Subterranean duplex geometry cards",
+      "relationship": "Extractor key fibers and duplex geometry of other modes/rates; none concerns IsDuplexCall256 histories at Keccak-256 rate."
+    }
+  ],
+  "research_direction": "Keccak-256 sponge duplexing: exact classification of the admissible duplex call set",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-gate search 2026-12-16: research tree 946 paths / 469 submission slugs, duplex/brick/IsDuplex path hits 0; evidence branch index.json 1523 entries, credited-ish 468, full-text IsDuplexCall256 0 and duplex-call 0, duplex entries only the overwrite frontier, absorb entropy-erasure and a GKR verifier cost card (all distinguished); no bricks paths in main (22 paths), research or evidence trees; GitHub PR search repo:MuncleUscles/keccak-proving type:pr IsDuplexCall256/duplex-call-set total 0, duplex total 24 with closest #906/#905/#1582/#1734 distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak256-duplex-call-set-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-keccak256-duplex-call-set-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD56F4FF59aDc02f38B6C28fA769EDBbc23607D37",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the duplex call-set family after the three-gate check showed IsDuplexCall256 unoccupied in credited, evidence and PR records while overwrite fibers, duplex pad threshold and extractor fibers are taken, formulated the anchored exact classification with zero self-defined types in the root statement, and proved the cardinality formula, append dichotomy, history-equivalence iff and sharp bounds from the public upstream suffix characterization. AI assistance used for search, drafting and proof repair; machine-checked anchored proof."
+  },
+  "limitations": "The classification is about the admissible call set IsDuplexCall256 hist as a set of states for a fixed history; it does not bound distinguishing advantage (upstream duplexIndiffBound does), does not model which answers a permutation actually returns, and counts distinct suffixes rather than distinct answers. Anchored proof compiled locally against EthLib oleans (lean --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound, 2026-12-16); hosted Lean remains the decisive check."
+}

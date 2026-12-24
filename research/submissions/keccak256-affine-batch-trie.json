@@ -1,0 +1,107 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "One EthLib Keccak-256 circuit for variable-length batches with shared prefixes and masked sibling blocks",
+  "claim": "For any finite family of affine bit encodings of a common n-byte input into messages of individually fixed lengths, one chronological XOR/AND circuit produces every EthLib KeccakBits.keccak256 digest. Take the trie of distinct nonempty prefixes of padded 1088-bit block functions. Let I count nodes with children, L count pure leaves, and C count distinct pairs of parent path and block function normalized by XOR with its value on any fixed reference input. A sufficient AND count is the smaller of 36,800 I + 35,392 L + 1,600 C and the sum of the independent #784 costs including its short-message refinement. A digest at an internal node needs no extra products. The equality tests concern functions over all inputs and are outside the circuit.",
+  "novelty": "The fixed-extension note #206 and permutation cache #163 leave open how to price a variable batch in one acyclic circuit. Normalizing by a reference input groups siblings that vary together up to fixed XOR masks. Each group needs one layer of 1,600 products. The proof retains this layer and all earlier wires while compiling nodes in parent-first order, then uses the #784 slice decoder only at pure leaves. Each independent #784 circuit can alternatively be appended by translating its affine inputs into the common bank. For three 200-byte jobs with one shared 136-byte variable prefix and three different fixed masks on a common variable suffix, I=1, L=3, C=2 yield 146,176 ANDs versus 226,176 independently. Of the saving, 3,200 comes from sibling sharing beyond prefix reuse.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/784",
+      "relationship": "Direct dependency. Main.cost supplies the independent circuit after affine input substitution. Main.batch, Main.pre, Main.decoder and Main.spongeEq support a bank-preserving extension that keeps sibling products and completed outputs accessible."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/206",
+      "relationship": "Closest trie cost analysis. The note handles fixed non-root extensions. Here sibling blocks can share any variable template up to a constant mask. Multiple unrelated templates under one parent are priced separately. The leaf charge after the shared layer drops from 35,456 to 35,392."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/163",
+      "relationship": "Establishes prefix reuse for padded streams at permutation granularity. The new construction uses equality of entire input functions, carries chronological wires through branching and returns pinned EthLib digests."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/284",
+      "relationship": "The 24-product slice decoder behind the leaf cost is due to this contribution, as incorporated in #784. The bank-preserving variant here retains earlier wires during this reduction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/133",
+      "relationship": "Fixed two-block suffix sharing motivates reuse across siblings. The bound here applies at all depths, even for nonconstant extensions that vary together."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/533",
+      "relationship": "Jointly affine tags support further sharing across rounds of one permutation. Here the group key includes the parent state path and a normalized message block. There is no requirement of a full tag cube or a common length."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/424",
+      "relationship": "The earlier two-output construction treats a special shared prefix. This schedule accepts arbitrary finite job sets and keeps full states for terminal nodes with descendants."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2304",
+      "relationship": "The native batch replay work considers permutation reuse and live cache size. The present cost is the number of chronological binary products in one fixed circuit for all inputs."
+    }
+  ],
+  "research_direction": "I-B multi-block pad10*1 Keccak-256 multiplicative cost in simultaneous Ethereum hash circuits",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/784",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "title": "EthLib Keccak-256 at every byte length: 38,400 B minus 1,408 ANDs with a short-input refinement",
+        "relationship": "Direct dependency. Main.cost supplies the independent circuit after affine input substitution. Main.batch, Main.pre, Main.decoder and Main.spongeEq support a bank-preserving extension that keeps sibling products and completed outputs accessible.",
+        "priority_evidence": "Public PR 784 opened on 2026-12-13."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/206",
+        "authors": [
+          "zuotu295"
+        ],
+        "title": "Research note: exact AND-gate cost bounds for arbitrary-depth Keccak-256 prefix tries",
+        "relationship": "Closest trie cost analysis. The note handles fixed non-root extensions. Here sibling blocks can share any variable template up to a constant mask. Multiple unrelated templates under one parent are priced separately. The leaf charge after the shared layer drops from 35,456 to 35,392.",
+        "priority_evidence": "Public PR 206 opened on 2026-12-06."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/163",
+        "authors": [
+          "halihalibt"
+        ],
+        "title": "Formal lemma: exact prefix-cache scheduling for Keccak-256 batches",
+        "relationship": "Establishes prefix reuse for padded streams at permutation granularity. The new construction uses equality of entire input functions, carries chronological wires through branching and returns pinned EthLib digests.",
+        "priority_evidence": "Public PR 163 opened on 2026-12-06."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/284",
+        "authors": [
+          "instasamer"
+        ],
+        "title": "The round before the last needs 24 AND gates per slice, not 25: the last two rounds read through 256 bits cost 1,792 gates, 64 fewer",
+        "relationship": "The 24-product slice decoder behind the leaf cost is due to this contribution, as incorporated in #784. The bank-preserving variant here retains earlier wires during this reduction.",
+        "priority_evidence": "Public PR 284 opened on 2026-12-07."
+      }
+    ],
+    "discovery_basis": "Compared the Keccak Proving proof index and merged research tree with open and recent PRs on prefix caching, tagged families, shared gates and multi-block cost. The fixed-extension trie note is the closest schedule found. Search coverage is limited by indexing and terminology."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-affine-batch-trie.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-affine-batch-trie.json --lean under the Keccak Proving Policy v7. The root theorem is SharedSponge.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-784-cc82163f63ca-8139f0869faf",
+      "use": "Append the single-message circuit from Main.cost after an arbitrary existing bank via affine input substitution. Reuse the same bank model, decoder and padding simulation in the trie proof.",
+      "importance": "The prior result gives the independent upper bound including short inputs. The new normalized sibling construction shares the first product layer and preserves outputs across an arbitrary forest."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex developed the normalized block schedule, bank extension and input substitution proofs, proved simultaneous EthLib digest correctness and compared finite examples with an independent Keccak implementation."
+  },
+  "limitations": "An upper bound for XOR/AND circuits with free affine operations and public message lengths. The construction uses classical equality of finite functions. It establishes circuit existence without an efficient equality algorithm, a minimality result or a gas or wall-clock prediction. The numerical example illustrates the theorem and is not a separate Lean specialization."
+}

@@ -1,0 +1,100 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak GKR instance weights and polynomial evaluation in 63 products at depth six, both tight for coefficient-linear circuits",
+  "claim": "At the point s sampled by leanVM d3228718, InstanceEval.result computes all 16 values of RMFE_EMBED at s and the value of any 47-coefficient product polynomial at s. It holds for every commutative ring of characteristic two. The theorem also proves the weighted chi identity at each bit of each state in an arbitrary pack of 16 EthLib states. The decoder acts on the carryless product of the two embedded neighbour vectors. Starting from 1 and s, a straight-line program uses exactly 17 multiplications and 65 additions to produce all weights. Every binary addition and multiplication program computing these weights uniformly requires at least 17 multiplications. Adding the 47 coefficients to the live wires, the second program uses another 46 multiplications and 100 additions. Lean evaluates the gate counts and the maximum multiplication depth of six on these same programs. Together they use 63 products and 165 additions. Six multiplication layers are necessary even without coefficient linearity. In the two-program model the 63 products are necessary when the second program stays linear in the coefficients. Syntactic degree starts at 1 for the coefficients and 0 for every weight wire. Addition takes the maximum and multiplication adds degrees. The two pinned routines use 23+47 products and 183+47 additions, counting the initial products by one and zero and all folds from zero. Removing these two products and the initial zero terms gives 68 products and 213 additions. The earlier 79-addition network in #2546 plus the power chain and Horner with trivial operations removed uses 68 products and 125 additions. The shared schedule trades additions for fewer multiplications against that benchmark.",
+  "novelty": "The sixteen masks project onto all fourteen coefficient positions from 10 through 23 over F2. A product can add at most one dimension to that image. The first three products have degree at most eight, so they add none. Explicit preimages and the straight-line trace prove the bound even with cancellation and unlimited reuse. The matching circuit generates a basis for the required space instead of all powers. Its products are checked at full width before reusing the resulting polynomials. For the second program, specialize to 47 binary coefficients at the formal indeterminate. Impose a homogeneous linear equation for the coefficient-dependent operand of each product. On their common kernel every product agrees with its value on zero coefficients. One more equation fixes the output. Since the output polynomial recovers all 47 inputs, these equations must have rank 47. This forces 46 products even with arbitrary point-only preprocessing. Degree 46 also forces depth six. The circuit exposes s, s², s⁴, u=s⁸+s⁶ and v=s¹⁶+s⁸. For i<47 the new basis element is s^(i mod 8) u^(floor(i/8) mod 2) v^floor(i/16). The leading term is s^i. In characteristic two v²=s³²+s¹⁶. Three descending passes change basis in 15+16+23 additions. The proof checks every column against the original monomial, then proves a duality invariant for pair reductions. The reductions use 23, 12, 6 and 3 products. The last three entries use two successive products by v. Combining with the weight program yields widths 24, 13, 7, 5, 8 and 6.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2546",
+      "relationship": "Closest result on the embedding weights. It proves minimum addition depth for independent powers and supplies a 79-addition network. Here the input is one challenge. The lower bound and circuit concern actual multiplication gates, with joint evaluation of the product polynomial."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/273",
+      "relationship": "The credited basis masks supply the target polynomials. The proof also applies the certified decoder to packed Keccak chi and uses the bit-polynomial identities to certify the new program."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/177",
+      "relationship": "The earlier prover-side submission discusses the evaluation of binary mask polynomials at one point. Its evaluation identities do not give a circuit or a lower bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/182",
+      "relationship": "Relates the prover product polynomial to the skip claim. The current result computes the value and all new weights at the sampled point with a shared straight-line program."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/246",
+      "relationship": "Verifies the experimental prover byte routines in the power basis. The verifier here uses a different additive basis whose five scales are intermediate weight wires."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/673",
+      "relationship": "Rewrites the projection check that consumes the previous weights. The calculation here begins after the new point has been sampled."
+    }
+  ],
+  "research_direction": "I-D • Reduce the arithmetic of step 2 in the pinned Keccak GKR verifier while preserving every weight and the polynomial claim.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L16-L159",
+        "title": "Pinned Keccak weights and step 2",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Lines 16–51 fix the 16 embedding masks of width 24 and 47-bit project masks in #273. Lines 110–120 sum the selected powers. Lines 153–159 evaluate those weights and the claim at the same point.",
+        "priority_evidence": "The track pins this code at d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/multilinear.rs#L109-L112",
+        "title": "Pinned polynomial evaluation",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Reverse Horner starts from zero on constant-first coefficients. The theorem states the equivalent sum of monomials.",
+        "priority_evidence": "The track pins this code at d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/field.rs#L125-L127",
+        "title": "Binary extension sum",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Every selected power is added into an accumulator initialized to zero.",
+        "priority_evidence": "The track pins this code at d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L74-L76",
+        "title": "EthLib chi",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The proof compares the packed computation with chi at each bit position.",
+        "priority_evidence": "The Keccak track pins EthLib at 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "I checked credited results, reusable proofs and open pull requests for the embedding, verifier weights and polynomial evaluation. I searched binary polynomial spaces for a circuit attaining the projected dimension bound, shared common sums, and used the early products as a triangular basis for the verifier polynomial."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-instance-eval.json",
+    "reproduce": "Run pnp check research/submissions/keccak-gkr-instance-eval.json --lean with the pinned verifier and the credited #273 bundle."
+  },
+  "dependencies": [
+    {
+      "id": "pr-273-c45483b3c4b4-d7b87b5e047d",
+      "use": "Use the certified embedding masks for the exact 16 verifier weights and the pinned decoding theorem to connect the same weights to a pack of Keccak chi states.",
+      "importance": "The embedding fixes all sixteen polynomials and their valid bit widths. The weight schedule and its count depend on the actual masks."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex",
+      "model": "gpt-6.3-astra",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, derived the two dimension bounds and the depth bound, synthesized the gate lists, proved the shared evaluation and weighted chi identities in Lean, and compared the outputs and arithmetic counts to the pinned Rust routines."
+  },
+  "limitations": "The bounds concern uniform programs on 1 and s with binary addition and multiplication, with constant zero available. A first program produces all weights from the point. Its wires and the 47 coefficients are the inputs of the second program. The 63-product minimum is for this model with syntactic degree at most one in the coefficients. It does not address field-specific shortcuts or unrestricted nonlinear coefficient circuits. Squaring costs one multiplication. Addition, copying and routing do not increase multiplication depth. The counts exclude kappa, decoding, transcript operations and other layer steps. The comparison with the Rust loops counts source-level ring operations. There is no wall-time claim, addition minimum, protocol soundness result or production deployment."
+}

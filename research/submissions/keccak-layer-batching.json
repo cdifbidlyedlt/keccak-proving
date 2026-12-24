@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact one-message Chi handoff on EthLib Keccak lane states",
+  "claim": "At each Boolean coordinate of a genuine EthLib Keccak lane state, let x, y, z be the characteristic-two field embeddings of the three Chi input bits and let T be the weighted Chi output. The prover sends the first neighboring opening m before a fresh challenge b. The next layer checks w*x + b*y + w*(1+m)*z = c+b*m for an incoming claim c. The selected theorem proves that m=y accepts the honest claim c=T for every b. For any false c, a dishonest m≠y admits exactly one accepting b; an honest m=y admits none. In the general packed terminal equation, the separate residual theorem handles an arbitrary embedded unit u. The source also formalizes the weighted carry, adaptive counting and the affine alphabet lower bound. These give the change from three sent openings to one at a packed handoff, subject to the original Annex C interface assumptions.",
+  "novelty": "The current three-opening interface batches its correctness test as a quadratic in beta. The new interface first fixes one neighbor and checks both the terminal scalar and the neighbor with a single linear challenge. The exported theorem applies to the actual EthLib lane-level Chi via its bit refinement. It proves the exact singleton result rather than only an upper bound, including when the public position weight is zero. The independent packed theorem in the source handles a general embedded unit. The revision directly addresses the closed review of #1129 and replaces that attempt.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsPermutation.lean",
+      "relationship": "The pinned chi_ofLanes lemma connects the lane implementation and bit-level Chi. The new theorem proves correctness and the exact bad-challenge count when the one-message interface is applied at those bit coordinates."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex#L65-L80",
+      "relationship": "Source of the three shifted openings, terminal equation, and original degree-two batching rule. Lines 110–115 give the round interface and lines 128–156 the paired schedule and its error accounting."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/142",
+      "relationship": "The existing beta analysis bounds roots when checking three sent values. This proof changes what is sent and how the next claim is formed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/190",
+      "relationship": "Proves two-challenge soundness for the existing next_weights loop. The proposed coefficients apply to the same three inverse shifts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/481",
+      "relationship": "Exact layer error includes the old factor q−2. I analyze only the changed terminal transition and compose the new local bound across histories."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/565",
+      "relationship": "Reduces the cost of materializing weights for the existing three openings. My theorem changes the transcript and the coefficients."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/96",
+      "relationship": "Tightens the normalized pack charge in the paired schedule. The beta charge addressed here is separate."
+    }
+  ],
+  "research_direction": "Challenge I-D — one-message Keccak GKR terminal reduction with exact challenge counts on actual Keccak lane states",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I checked the pinned Annex C, open PRs, the track board and GitHub searches for GKR, terminal openings, batching, beta, one scalar and linearization. I derived the handoff by keeping the symbolic linear constraint after exposing one chi neighbor, then proved the diagonal obstruction. Random linear combinations and affine interpolation are standard. Originality is claimed for this interface reduction and matching alphabet argument subject to the limits of the search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-layer-batching.json",
+    "reproduce": "Use pnp check research/submissions/keccak-layer-batching.json --lean with the pinned verifier. The selected theorem ChiHandoff.upstreamHandoff uses EthLib's chi and chi_ofLanes. ChiHandoff.residual separately proves the packed terminal recovery equation over an arbitrary field."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x22e76E791C964748EF1ce679205aB6eDC8f0d02A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex derived and formalized the one-message handoff and its bounds, tested the algebra on small fields, and proved the lane-level statement using the pinned EthLib bit refinement."
+  },
+  "limitations": "The selected theorem concerns Boolean terminal coordinates in the EthLib lane implementation. It does not identify multilinear-extension evaluations at arbitrary points with an ordinary Chi bit. The separate general packed theorem assumes the algebraic terminal scalar specified by Annex C. This contribution does not verify RMFE, padding, the entire GKR transcript, Fiat–Shamir or PCS security. The adaptive result covers this handoff only. The interface change requires coordinated prover and verifier updates."
+}

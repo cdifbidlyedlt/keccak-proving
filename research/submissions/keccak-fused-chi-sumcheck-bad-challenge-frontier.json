@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact bad-challenge frontier for arbitrary-degree characteristic-two Keccak chi sumcheck rounds, anchored on the pinned fused double-chi cubic",
+  "claim": "Anchored on the pinned EthLib KeccakBits chi (Policy v7 EthLib@212d502f): the fused double-chi layer has the exact ANF chi(chi a) x y z = a x y z xor ((not a (x+1) y z) and (not a (x+3) y z) and a (x+4) y z)), a single cubic monomial, so a fused double-chi sumcheck round polynomial has degree at most three with the cubic term genuinely present. For every characteristic-two field E, every degree bound d, every finite challenge set T and every nonzero residual gap Delta, there exists a residual polynomial r of degree at most d with r(0)+r(1)=Delta vanishing on all of T if and only if |T| <= d, the sub-maximal case |T| < d excludes T containing both Boolean points 0 and 1, and the maximal case |T| = d satisfies (prod_{a in T} a) + (prod_{a in T} (1+a)) != 0. At d=3 this gives the exact fused double-chi frontier: three bad challenges a,b,c are attainable iff 1+(a+b+c)+(ab+ac+bc) != 0, so complementary pairs no longer protect the challenge set as they do for the quadratic single-chi round.",
+  "novelty": "First exact bad-challenge frontier for characteristic-two Keccak sumcheck rounds of arbitrary degree d, aimed at the track GKR/sumcheck soundness ladder: fusing chi layers raises the round degree (pinned double-chi is exactly cubic, proved in the root statement over EthLib KeccakBits chi/xy), and this settles, for every d simultaneously, exactly which prescribed challenge sets a cheating prover can force a false residual to vanish on. The maximal case is governed by the endpoint product prod a + prod (1+a), the sub-maximal case only by exclusion of the Boolean pair {0,1}; both directions are proved (root factorisation and explicit scaled root-product / linear-factor constructions). Triple dedup 2026-12-16: 468 credited research slugs contain no bad-challenge/chi2-sumcheck card; 431 keccak bricks contain no bad-challenge entry; 2005 open+closed base=research PR titles contain no chi2/chi-squared/arbitrary-degree sumcheck result (nearest: quadratic char-2 frontier #1367, cubic KoalaBear grinding #1648/#1758, multivariate folding #1709, open complementary-pair adaptive tape #1904, all distinguished in prior_art).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1367",
+      "relationship": "Credited exact bad-challenge frontier for one quadratic (single-chi, d=2) sumcheck round in characteristic two, where complementary challenge pairs a+b=1 are protected. Here the frontier is proved for every degree d simultaneously, anchored on the pinned fused double-chi cubic ANF; at d=3 complementary pairs lose that protection, and the maximal case is the endpoint-product condition, not the quadratic complementary-pair condition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1648",
+      "relationship": "Credited cubic Keccak chi sumcheck grinding frontier over KoalaBear (odd characteristic), pricing 128-bit security. This result is characteristic two (binary-field sumcheck), arbitrary degree, and characterises exactly which challenge sets are attainable rather than a grinding bit count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1709",
+      "relationship": "Multivariate sumcheck folding rounds-degree Pareto frontier with a tight bad-challenge bound. That bound is an upper bound for a folding schedule; this is the exact attainability iff for a prescribed challenge set in one round of arbitrary degree, including the endpoint-product obstruction at |T|=d and explicit attaining residuals."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1904",
+      "relationship": "Open complementary-pair multiround adaptive tape bound. Different object: adaptive multi-round tapes, not the single-round arbitrary-degree attainability frontier; no overlap in statement (this theorem has no adaptivity and no tape count)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/791",
+      "relationship": "Exact cubic-gate complexity of the fused double-chi layer (1,600 degree-three gates, no degree-two representation). That is circuit complexity; here the pinned double-chi ANF is used to fix the sumcheck round degree and the content is the exact soundness frontier of that round in characteristic two."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Pinned KeccakBits State/xy/chi definitions the root statement is anchored on; upstream covers the permutation and sponge, not sumcheck bad-challenge frontiers."
+    }
+  ],
+  "research_direction": "Keccak-specific GKR/sumcheck soundness: exact characteristic-two bad-challenge frontiers for fused chi layers of arbitrary round degree",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "EthLib KeccakBits model (pinned Policy v7)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned chi/xy/State definitions; the double-chi cubic ANF and the arbitrary-degree frontier statement and proof are new.",
+        "priority_evidence": "Policy v7 pin EthLib@212d502f in track open-policy.json; dedup searches 2026-12-16 (468 slugs, 431 bricks, 2005 PR titles) return no chi2/arbitrary-degree sumcheck frontier."
+      }
+    ],
+    "discovery_basis": "Fusing two pinned chi layers gives a single cubic monomial, so binary-field GKR sumcheck rounds for fused chi have degree three and higher fusions higher degree; derived the exact attainability condition for a prescribed bad-challenge set at arbitrary degree in characteristic two (endpoint product at maximal size, Boolean-pair exclusion below it) and proved both directions in Lean over Mathlib polynomials."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-fused-chi-sumcheck-bad-challenge-frontier.json",
+    "reproduce": "lean --trust=0 (Lean 4.36.0) on a module wrapper public-importing EthLib.Cryptography.Proofs.Models.KeccakBits (EthLib@212d502f), Mathlib.Algebra.Polynomial.Roots, Mathlib.Algebra.Polynomial.BigOperators, Mathlib.Algebra.CharP.Two and Mathlib.Tactic.FieldSimp plus the bundle source: exits 0; #print axioms Contribution.result gives propext, Classical.choice, Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x228cB5c79Ec05a39590f0B3Db097EB365a0373ae",
+    "contributions": "AI-assisted theorem design, Lean formalization and proof checking.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Settles exact attainability of a prescribed finite bad-challenge set for one characteristic-two sumcheck round of arbitrary degree d with nonzero residual gap, anchored on the pinned fused double-chi cubic ANF. It does not price adaptive multi-round grinding, odd-characteristic (KoalaBear) rounds, or the full 24-round GKR composition; those compose this per-round frontier but are not proved here."
+}

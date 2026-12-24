@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact saturation frontier of the Bertoni Lemma-5 term for EthLib Keccak-256: spongeExact 1088 512 N = 1 iff N >= 2^512",
+  "claim": "For the pinned EthLib exact sponge term at the Keccak-256 parameters rate 1088 and capacity 512, spongeExact 1088 512 N equals 1 if and only if the cost N is at least 2^512. Below that cost every factor of the Lemma-5 product is positive, so the exact term is strictly below 1; at cost 2^512 the factor indexed by 2^512 - 1 vanishes, and it stays vanished for every larger cost. This pins the exact cost at which the tight indifferentiability term for pad10*1 keccak256 becomes trivial.",
+  "novelty": "The tight Bertoni et al. bound and the closed-form charge are already formalized upstream and in credited work; what is not pinned there is the exact saturation cost of the Lemma-5 exact term itself at the Keccak-256 parameters. The characterization is two-sided: strict nontriviality below 2^512 from positivity of every product factor, and exact saturation from 2^512 on from the single vanishing factor.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/411",
+      "relationship": "Credited tight Bertoni et al. indifferentiability bound for Keccak-256. Different statement: the bound itself, not the exact cost at which the Lemma-5 exact term saturates at 1."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/839",
+      "relationship": "Credited Lemma-5 product sandwich against the closed-form charge. Different statement: a deficit sandwich, not the iff saturation frontier at cost 2^512."
+    }
+  ],
+  "research_direction": "Exact saturation cost of the Lemma-5 sponge term at Keccak-256 rate and capacity, over pinned EthLib",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600], its step mappings, sponge rate and padding used here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "Anchored in the pinned EthLib Keccak definitions and their proved lemmas; composed into an exact frontier with both directions or exact attainment. Compared against credited and open track titles for the same resource; the nearest neighbours are listed in prior_art and differ in resource, width, or interface."
+  },
+  "attribution": {
+    "contributions": "Formalized the stated exact frontier over the pinned EthLib Keccak definitions in Lean 4.36.0, composing the upstream proved lemmas with the sharpness/attainment argument.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope is the pinned EthLib spongeExact term at rate 1088 and capacity 512 as a function of cost N. It does not reprove indifferentiability, does not bound the advantage below saturation, and says nothing about other rates or capacities.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-exact-saturation-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib stack and audit the stated theorem."
+  },
+  "dependencies": []
+}

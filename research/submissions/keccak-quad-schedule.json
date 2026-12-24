@@ -1,0 +1,108 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Pair every full Keccak GKR quad without the zero-coordinate reread",
+  "claim": "Consider a complete group of four consecutive rows for each tail index. Fix arbitrary weights, kappa and tail point over a characteristic-two field with some z² ≠ z. The post-skip prover can always obtain both consecutive normalized round messages from the incoming claim, three corner scores and the five existing horizontal, vertical and double difference scores. The first message is available before either challenge. For every first challenge, the second message has exactly the reference coefficient list, using no more table data. Omit the corner whose bits are [r ≠ 0, s ≠ 0], in low-variable-first order. Its coefficient is invertible even when either or both coordinates vanish.\n\nMore generally, holding the five difference scores fixed, an arbitrary set of retained corner scores determines the twice-folded claim for all weights and all inputs iff it omits at most one corner and every omitted corner has nonzero incoming weight. Thus three labeled corner scores are necessary in this interface. This removes the additional high-row scan and blocked fusion caused by zero coordinates on full quads.",
+  "novelty": "The pinned quad kernel always omits corner 11. That choice cannot universally recover the second round at a zero coordinate. The two Boolean coordinate reflections send any chosen corner to 11 and only permute the two pairs of curvature scores. I give an exact replacement rule, prove both three-coefficient messages by direct reuse of the accepted tail theorem, and prove necessity even for a decoder which can read the five curvature sums. A single weighted Keccak position with both neighbors zero realizes arbitrary corner values with all five sums zero. Two omitted corners then allow ambiguity under one linear constraint. This goes beyond simplifying the repeated pair calculation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/keccak_gkr/src/power.rs#L264-L280",
+      "relationship": "The three F scores and five Q differences before the proposed corner relabeling."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/keccak_gkr/src/prover.rs#L815-L841",
+      "relationship": "The zero-coordinate one-value reread and the guard on consuming Quad.at are the work being removed on full groups."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/experimental_prover/keccak_gkr/src/prover.rs#L813-L850",
+      "relationship": "The track revision uses the same exceptional branch and coordinate order."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L32-L39",
+      "relationship": "Every quadratic score uses the imported cyclic column coordinate on five lanes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+      "relationship": "Direct import of the normalized single-round prover semantics and its honest-round theorem. I derive both messages from a single group of eight scores."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/685",
+      "relationship": "Hoists constants and simplifies the diagonal high-row fallback. Here all high-row fallback reads go away for a full quad."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/551",
+      "relationship": "Caches low rows across the first challenge in the stable prover. The new claim concerns which measurements make the next two rounds available."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/715",
+      "relationship": "Joint arithmetic cost of two fixed-weight sums. The new theorem changes which rows contribute corner scores and proves exact transcript preservation."
+    }
+  ],
+  "research_direction": "Keccak GKR prover optimization. Uniform two-round fusion in the field-table pass, including zero claim coordinates.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/keccak_gkr/src/power.rs#L264-L280",
+        "title": "Eight products of quad_terms",
+        "relationship": "The three F scores and five Q differences before the proposed corner relabeling.",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Code at leanVM revision ce9d18fe2679781bd3e575182234dc4372b176ea."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/keccak_gkr/src/prover.rs#L815-L841",
+        "title": "192-bit post-skip tail",
+        "relationship": "The zero-coordinate one-value reread and the guard on consuming Quad.at are the work being removed on full groups.",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Code at leanVM revision ce9d18fe2679781bd3e575182234dc4372b176ea."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/experimental_prover/keccak_gkr/src/prover.rs#L813-L850",
+        "title": "128-bit post-skip tail",
+        "relationship": "The track revision uses the same exceptional branch and coordinate order.",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Code at leanVM revision d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L32-L39",
+        "title": "Keccak bit coordinates",
+        "relationship": "Every quadratic score uses the imported cyclic column coordinate on five lanes.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "EthLib KeccakBits at 212d502f."
+      }
+    ],
+    "discovery_basis": "Compared both versions of Round.pass, value_at_one, quad_terms, Quad.at and the existing tail proofs. Derived the choice of the omitted corner from its coefficient and tested necessity on single-column inputs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-quad-schedule.json",
+    "reproduce": "Run pnp check research/submissions/keccak-quad-schedule.json --lean with the pinned Keccak Proving verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-166-6d46411fcb61-b88c467a78ba",
+      "use": "Kt.tail_rounds identifies the evaluations of the actual normalized three-coefficient messages on both rounds. I prove the recovered polynomials have these evaluations at every challenge and then identify the coefficient lists.",
+      "importance": "The dependency fixes claimv, sent and fold including the separate high-row case at zero. It links the new decoder to that established transcript rather than just to another proposed evaluator."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "Using Codex, derived and formalized the pivot rule, the reconstruction of both coefficient lists, and a sharp criterion on the permitted subsets using reachable weighted Keccak rows."
+  },
+  "limitations": "The result concerns two adjacent rounds within full quads, including repeated and padding rows when supplied as rows. It does not change segment boundaries or the lone-pair path. The criterion fixes the five difference scores and a labeled subset of corner scores. It is not a bound for arbitrary encodings or a global multiplication lower bound. Comparisons to Rust and counts of avoided high-row visits are at source level. The proof covers the field equations, not the compiler, SIMD packing, wall time, or the whole protocol. For typical nonzero coordinates the existing kernel already shares these rounds."
+}

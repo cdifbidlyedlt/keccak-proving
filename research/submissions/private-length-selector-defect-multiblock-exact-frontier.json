@@ -1,0 +1,44 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "AI-assisted: limitation census of merged keccak-proving records, anti-duplication search across MuncleUscles/keccak-proving (open and merged), reading of the credited one-block selector-defect classification and the pinned EthLib KeccakBits padded model, exhaustive Python witness (threshold selectors at every actual length for B=1,2,3 plus 9,000 random selectors), Lean formalization compiled with --trust=0 on GitHub Actions, and this record. The proof was written for this bundle; no other contributor's code was copied.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x8D008a725A3201F19CE5Cd45cFD9B30DB6e3A71f"
+  },
+  "claim": "Multi-block private-length pad10*1 selector defect has an exact block-boundary dichotomy, closing the multi-block limitation of merged keccak-proving PR #829 (limitation verbatim: 'One-block private length at the Keccak-256 rate (135 selector positions); multi-block private-length absorption is not analyzed.'). Contribution.result proves, with the statement written strictly over the pinned EthLib KeccakBits model (padded 1088, byteBits) and no candidate-defined names in the statement: for every block count B >= 1, every unary selector t on the 136*B-1 byte positions of a fixed B-block Keccak-256-rate absorption, every byte register M, and the actual length L (one past the last true selector bit, stated by its characterizing properties), (1) it equals EthLib's pad10*1 padded stream of the actual message (masked bytes below L) iff 136*(B-1) <= L; (2) below that threshold, L < 136*(B-1), the output stream is not the padded stream of any message whatsoever: a fixed B-block absorption whose actual length falls in an earlier block leaves the pad10*1 image entirely, so it is not the absorption of any Keccak-256 input, of any length; (3) selector weight is at most L, with equality iff the selector is a threshold, so every non-threshold selector above the boundary proves the hash of a strictly longer message than its weight claims; (4) the resurrection selector true,false,true,...,true attains actual length 136*B-1 with strictly smaller weight for every B >= 2. The threshold is sharp on both sides by (1) and (2) together: at L = 136*(B-1) the stream enters the pad10*1 image, at L = 136*(B-1)-1 (B >= 2) it is outside the image of every message. B = 1 recovers the one-block classification of #829 (threshold 0, always in the image).",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/private-length-selector-defect-multiblock-exact-frontier.json",
+    "kind": "formal",
+    "reproduce": "Lean: pnp check research/submissions/private-length-selector-defect-multiblock-exact-frontier.json and compile the artifact source with its imports prepended against EthLib 212d502f / Lean 4.36.0 with --trust=0 (GitHub Actions inescz-cyber/ethpq-compile-check run 50639945562, candidate keccak-selector-multiblock, axioms [propext, Classical.choice, Quot.sound], canonical statement bytes replica-measured 20714/32768). Witness witness.py exit 0: threshold selectors at every actual length L for B=1,2,3 and 3,000 random selectors per B (9,816 cases total) confirm output = padded(actual message) iff L >= 136*(B-1), weight <= L with equality iff threshold, and below the threshold the stream differs from the padded stream of every candidate message length in the B-block range."
+  },
+  "kind": "lemma",
+  "limitations": "Byte-oriented unary selector with the Keccak-256 delimited suffix (pad byte 0x01) and a fixed block count B chosen before absorption; bit-oriented selectors and other delimited suffixes are not classified. The identification is at the padded-stream level (EthLib padded 1088); digest equality above the threshold follows by determinism of the sponge absorb/squeeze and is not restated as a separate EthLib keccak256 equation. Bytes of the actual message at false-selector positions below L are forced (0x01 at selector drops, 0x00 in zero runs), so the length extension above the threshold is constrained, not arbitrary. No gate count for enforcing selector monotonicity in the multi-block circuit is claimed. Hosted six-checker preflight still has to pass after the PR opens.",
+  "novelty": "Search-first 2026-12-20, MuncleUscles/keccak-proving live: 'selector defect' open total 0, 'private length selector' open total 0, 'multiblock selector' open total 0; 'private-length' all total 16 and 'selector' all total 28, whose relevant records are merged #829 (one-block defect classification, multi-block explicitly left unanalyzed in its limitations), merged #1036 (multi-block bit-oriented private-length gate pricing given a selector: exact AND cost, no invalid-selector output law, bit-oriented rather than byte-oriented), closed-unmerged #843 (multi-block gate pricing), and merged #813/#820/#968 (one-block pricing and selector derivation). No open or merged record classifies what a multi-block byte-oriented private-length circuit proves when selector validity is not enforced, and none states the block-boundary threshold 136*(B-1) or the below-threshold exit from the pad10*1 image of every message.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/829",
+      "relationship": "Merged one-block private-length selector validity defect classification; its limitations field verbatim leaves multi-block private-length absorption unanalyzed. This result closes exactly that limitation for every block count B, with the new block-boundary dichotomy (in-image iff L >= 136*(B-1), outside the pad10*1 image of every message below it) that has no one-block analogue."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1036",
+      "relationship": "Merged multi-block bit-oriented private-length pad10*1 gate pricing (exact AND cost for general B and delimited suffix). It prices the circuit at valid selector patterns in the bit-oriented model; it does not state the output law for an invalid byte-oriented witness selector or the image-exit dichotomy proved here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Pinned upstream EthLib KeccakBits pad10*1 model (padded, byteBits) used as the statement anchor; the theorem statement is written strictly over this baseline with no candidate-defined names."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Limitation-closure sweep 2026-12-19/20 of merged keccak-proving records (exact-frontier style): #829's limitations sentence names multi-block private-length absorption as unanalyzed. Extending its masking construction to a fixed B-block absorption, the actual-length law gains a block-boundary threshold: the padded stream of the actual message fills B blocks iff L >= 136*(B-1), and below the threshold the fixed-B output stream cannot be the padded stream of any message (its first-pad-bit position is forced false), an image-exit defect with no one-block analogue. Live search returned total 0 on every open selector-defect phrase; an exhaustive Python witness over threshold and random selectors for B=1,2,3 confirmed the dichotomy before formalizing; the proof was compiled --trust=0 on GitHub Actions before submission.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "research_direction": "Keccak-256 pad10*1 private-length proving: multi-block selector validity, length soundness and pad10*1 image membership of masking circuits",
+  "schema_version": 3,
+  "title": "Multi-block private-length selector defect: exact block-boundary dichotomy, below 136(B-1) the stream leaves the pad10*1 image of every message (formal)"
+}

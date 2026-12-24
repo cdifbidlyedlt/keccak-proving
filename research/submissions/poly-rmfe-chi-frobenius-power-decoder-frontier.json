@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "PolyRMFE packing Keccak chi AND gates: Frobenius power decoders always exist, cubic power decoder frontier",
+  "claim": "For a binary polynomial RMFE packing Keccak chi AND gates -- a linear encoder emb : (Fin k -> ZMod 2) -> Polynomial (ZMod 2) whose codewords have all coefficients vanishing in degree >= d, and a linear decoder proj recovering, from the single unreduced binary polynomial product emb u * emb v, the chi AND gate vector chiAnd u v, whose channel i is lane 0 of EthLib Keccak chi on the state with lane 1 = complement of u i and lane 2 = v i (so chiAnd u v = fun i => u i * v i) -- we classify recovery of the channel vector u from a power of a single codeword by a linear decoder. First, a single codeword always determines u linearly: emb is injective, since proj applied to (emb u)^2 recovers chiAnd u u = u. Second, every Frobenius power does too: for every t there is a linear decoder recovering u from (emb u)^(2^t), because the diagonal product (emb u)^2 already recovers u and the Frobenius power map q |-> q^(2^(t-1)) is an injective linear map on binary polynomials, so composing its linear left inverse with proj recovers u. Third, this fails at the cubic power: there is an explicit width-five four-channel chi-packing RMFE (two width-two blocks, the second shifted by X^3) for which no linear decoder recovers u from (emb u)^3 for all u, because the four codewords 1 + X^3, 1, X^4 and X + X^4 have cubes summing to zero while their channel vectors sum to a nonzero vector. So single-codeword power recovery is guaranteed exactly along the Frobenius powers in this classification, and already fails at exponent three.",
+  "novelty": "First Frobenius-power decoder classification for the PolyRMFE encoder on this track: Three-gate duplicate check refreshed 2026-12-20 before submission: live bricks (keccak-proving track, 501 indexed) 'power decoder' / 'Frobenius power' / 'cubic decoder' / theorem name all 0; research-branch tree 1086 paths power-decoder/cubic-decoder/power_decoder/frobenius-power 0 (frobenius slugs are only keccak-octet-frobenius and super-frobenius-truncated-rmfe-universal-bounds-ethlib-chi); GitHub PR search (open+merged) 'Frobenius power decoder RMFE' / 'encoder power recovery RMFE' / 'squared codeword decoder RMFE' / theorem name all 0, 'cubic power decoder' 2 closed unrelated (#227 merged, binary product packing in powers of a nonlinear irreducible; #736 closed unmerged, weighted chi row sum); code search theorem name / powMap / cubeEmb 0. The packed operation is the EthLib chi nonlinear term itself: the recovery target chiAnd u v is defined lane-wise from EthLib.Cryptography.Hash.Keccak.chi in the core RMFE definition, and the Frobenius decoder is forced by the diagonal unreduced product (emb u)^2 recovering chiAnd u u = u. New content: linear recovery of u from (emb u)^(2^t) for every t and every chi-packing RMFE, with an explicit width-five four-channel counterexample showing no linear decoder recovers u from (emb u)^3 in general.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2273, PolyRMFE packing Keccak chi AND gates: encoder code never MDS beyond redundancy one (credited, 150 points)",
+      "relationship": "Same chi-packing PolyRMFE class and chiAnd anchoring, different invariant: minimum distance / Singleton defect of codewords. Power-decoder existence is not determined by minimum distance."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2450, PolyRMFE packing Keccak chi AND gates: product space has dimension at least 2k-1 (credited, 150 points)",
+      "relationship": "Same class, different invariant: dimension of the span of unreduced products of two codewords. Here a single codeword power (emb u)^(2^t) or (emb u)^3 is the input and the question is linear recovery of u itself."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2466, PolyRMFE packing Keccak chi AND gates: common-factor shift costs exactly its degree, trivial stabilizer frontier (closed, merit-rejected, 0 points)",
+      "relationship": "Encoder transformation by multiplying every codeword by a fixed factor. Here the encoder is fixed and the decoder input is a power of one codeword; no encoder transformation is classified."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2675, PolyRMFE packing Keccak chi AND gates: polynomial substitution preserves packing iff nonconstant, exact least-width scaling frontier (open, in flight)",
+      "relationship": "Encoder transformation by composing every codeword with a fixed polynomial. Frobenius powers of a codeword are related to substitution by X^(2^t) on the diagonal, but the statement here is decoder existence for (emb u)^(2^t) versus impossibility at the cubic power for an explicit encoder, not a substitution classification."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving, super-Frobenius truncated RMFE universal bounds (credited, research slug super-frobenius-truncated-rmfe-universal-bounds-ethlib-chi)",
+      "relationship": "Width lower bounds for truncated-polynomial (quotient-ring) RMFE under super-Frobenius maps. Here the product is the unreduced polynomial product, no quotient is taken, and the result is decoder existence/impossibility for codeword powers."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1394, generic packing claim (closed, merit-rejected)",
+      "relationship": "Generic coordinatewise-AND packing with decorative anchoring. Here the recovery target is chiAnd defined from EthLib chi inside the core RMFE definition, and the Frobenius decoder inverts the diagonal unreduced product itself."
+    }
+  ],
+  "research_direction": "GF(2) PolyRMFE single-codeword power recovery for packed Keccak chi AND gates: Frobenius decoders, cubic frontier.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak chi (FIPS 202 Algorithm 4), pinned EthLib 7e6e4b91",
+        "relationship": "Pinned upstream declaration substantively used: chiAnd is defined lane-wise from EthLib.Cryptography.Hash.Keccak.chi, and the RMFE recovery target in the root statement is chiAnd u v.",
+        "priority_evidence": "Three-gate duplicate check refreshed 2026-12-20 before submission: live bricks (keccak-proving track, 501 indexed) 'power decoder' / 'Frobenius power' / 'cubic decoder' / theorem name all 0; research-branch tree 1086 paths power-decoder/cubic-decoder/power_decoder/frobenius-power 0 (frobenius slugs are only keccak-octet-frobenius and super-frobenius-truncated-rmfe-universal-bounds-ethlib-chi); GitHub PR search (open+merged) 'Frobenius power decoder RMFE' / 'encoder power recovery RMFE' / 'squared codeword decoder RMFE' / theorem name all 0, 'cubic power decoder' 2 closed unrelated (#227 merged, binary product packing in powers of a nonlinear irreducible; #736 closed unmerged, weighted chi row sum); code search theorem name / powMap / cubeEmb 0.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2675",
+        "title": "PolyRMFE chi-AND polynomial substitution frontier (in flight)",
+        "relationship": "Closest transformation result; distinguished as encoder substitution, not single-codeword power decoding.",
+        "priority_evidence": "Three-gate duplicate check refreshed 2026-12-20 before submission: live bricks (keccak-proving track, 501 indexed) 'power decoder' / 'Frobenius power' / 'cubic decoder' / theorem name all 0; research-branch tree 1086 paths power-decoder/cubic-decoder/power_decoder/frobenius-power 0 (frobenius slugs are only keccak-octet-frobenius and super-frobenius-truncated-rmfe-universal-bounds-ethlib-chi); GitHub PR search (open+merged) 'Frobenius power decoder RMFE' / 'encoder power recovery RMFE' / 'squared codeword decoder RMFE' / theorem name all 0, 'cubic power decoder' 2 closed unrelated (#227 merged, binary product packing in powers of a nonlinear irreducible; #736 closed unmerged, weighted chi row sum); code search theorem name / powMap / cubeEmb 0.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2450",
+        "title": "PolyRMFE chi-AND product-space dimension frontier (credited, 150 points)",
+        "relationship": "Same-class credited result; distinguished as product-space dimension, not power decoding.",
+        "priority_evidence": "Three-gate duplicate check refreshed 2026-12-20 before submission: live bricks (keccak-proving track, 501 indexed) 'power decoder' / 'Frobenius power' / 'cubic decoder' / theorem name all 0; research-branch tree 1086 paths power-decoder/cubic-decoder/power_decoder/frobenius-power 0 (frobenius slugs are only keccak-octet-frobenius and super-frobenius-truncated-rmfe-universal-bounds-ethlib-chi); GitHub PR search (open+merged) 'Frobenius power decoder RMFE' / 'encoder power recovery RMFE' / 'squared codeword decoder RMFE' / theorem name all 0, 'cubic power decoder' 2 closed unrelated (#227 merged, binary product packing in powers of a nonlinear irreducible; #736 closed unmerged, weighted chi row sum); code search theorem name / powMap / cubeEmb 0.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2466",
+        "title": "PolyRMFE chi-AND common-factor shift/stabilizer frontier (closed, merit-rejected)",
+        "relationship": "Encoder transformation by a fixed factor; distinguished from single-codeword power decoding.",
+        "priority_evidence": "Three-gate duplicate check refreshed 2026-12-20 before submission: live bricks (keccak-proving track, 501 indexed) 'power decoder' / 'Frobenius power' / 'cubic decoder' / theorem name all 0; research-branch tree 1086 paths power-decoder/cubic-decoder/power_decoder/frobenius-power 0 (frobenius slugs are only keccak-octet-frobenius and super-frobenius-truncated-rmfe-universal-bounds-ethlib-chi); GitHub PR search (open+merged) 'Frobenius power decoder RMFE' / 'encoder power recovery RMFE' / 'squared codeword decoder RMFE' / theorem name all 0, 'cubic power decoder' 2 closed unrelated (#227 merged, binary product packing in powers of a nonlinear irreducible; #736 closed unmerged, weighted chi row sum); code search theorem name / powMap / cubeEmb 0.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Single-codeword power-recovery classification for binary PolyRMFE packing chi AND gates: a single codeword and every Frobenius power (emb u)^(2^t) always linearly determine u (diagonal unreduced product (emb u)^2 recovers chiAnd u u = u, Frobenius power map is injective linear), while the cubic power already fails for an explicit width-five four-channel encoder; chiAnd is lane 0 of EthLib chi on the gate state, anchored in the core RMFE definition."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/poly-rmfe-chi-frobenius-power-decoder-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/poly-rmfe-chi-frobenius-power-decoder-frontier.json --lean; locally the source compiles under Lean 4.36.0 with lake env lean --trust=0 -DwarningAsError=true in the EthLib environment, axioms exactly propext, Classical.choice, Quot.sound, passes a local nanoda precheck (11,645 declarations, no typechecker errors), and the canonical theorem-plus-definitions rendering (bundle-wrapped, verifier semantics) measures 11,430 bytes, below the 32,768-byte pilot limit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C06A9ec18D1da05498d669C0394f37f418C132",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the Frobenius power-decoder frontier for chi-packing PolyRMFE encoders with the recovery target anchored in EthLib Keccak chi (chiAnd in the core RMFE definition, following the #2273/#2450 pattern), constructed the explicit cubic counterexample encoder and verified it is a width-five four-channel RMFE, ran the three-gate duplicate check (live bricks, research slugs, open+merged PRs), verified lean --trust=0, axioms, canonical size (11,430 bytes, bundle-wrapped verifier semantics) and nanoda locally, and assembled the local candidate with AI agent assistance."
+  },
+  "limitations": "Linear PolyRMFE encoders/decoders over ZMod 2 packing chi AND gates via the unreduced polynomial product only. Frobenius power recovery is stated for exponents 2^t (including t = 0, a single codeword); cubic impossibility is shown for one explicit width-five four-channel encoder, not for every encoder, and exponents with odd part at least five are not classified. The Frobenius decoder is obtained from a linear left inverse (existence, not a closed-form coefficient formula). The result does not determine the minimum width d*(k) over all encoders."
+}

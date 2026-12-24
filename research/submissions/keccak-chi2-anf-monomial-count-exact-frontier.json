@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact ANF monomial count of EthLib Keccak chi^2 components: 5 to 15 by mask orbit",
+  "claim": "Contribution.result proves, anchored to the pinned EthLib Keccak lane width EthLib.Cryptography.Hash.Keccak.W (import EthLib.Cryptography.Hash.Keccak.State, EthLib@212d502f), the exact algebraic-normal-form monomial count of every component of the second Keccak chi iterate on a chi row: for every row slice (y,z) with z : Fin W and every nonzero output mask m < 32, the Boolean component f_m(x) = parity of the masked bits of chi(chi(x)) on the 5-bit row x has exactly A(m) nonzero ANF coefficients, where A(m) is 5 for singleton masks, 8 for adjacent-pair masks, 10 for cyclic distance-two pair masks, 11 for consecutive-triple masks, 13 for the remaining weight-three masks, 14 for weight-four masks and 15 for the full parity mask 31. The coefficient at monomial s is the Mobius sum of f_m over subcubes x contained in s, so the count is the fixed-coordinate ANF sparsity of the cubic second iterate on every one of the 5*W = 320 rows of Keccak-f[1600]. In particular no chi^2 component is ANF-sparser than 5 monomials in the state coordinates and the parity component is the unique densest at 15 of the 32 possible monomials.",
+  "novelty": "Fixed-coordinate ANF sparsity of chi^2 components is unrecorded: three-gate search 2026-12-20 over 544 credited slugs, 505 live bricks and 2,743 PR titles (328 open, 626 merged) found no credited slug containing 'anf' or 'monomial-count', bricks queries 'ANF monomial' and 'algebraic normal form' matched 0, and ANF PR titles concern the first chi row, one full round output bit, or chi-theta-chi, none the second row iterate by mask. Algebraic thickness of chi^2 (two monomials after an affine change of coordinates, credited) does not determine the count in the fixed state coordinates, which is what monomial-budget algebraic attacks and ANF-based arithmetization on the actual Keccak state see; the 5/8/10/11/13/14/15 orbit classification is new.",
+  "prior_art": [
+    {
+      "reference": "Credited exact algebraic thickness of Keccak chi components: chi and chi-squared two monomials, inverse chi three (research branch)",
+      "relationship": "Thickness minimizes monomial count over affine input transformations; this result counts monomials in the fixed Keccak state coordinates with no change of variables, giving 5 to 15 rather than 2, and classifies by output mask."
+    },
+    {
+      "reference": "Open PR #2343, one-round ANF weight 143 for a Keccak-f[1600] round output bit; open PR #2484, chi-theta-chi ANF weight 1033",
+      "relationship": "Those count monomials of a full round bit over 15 or more input variables after theta diffusion. This is the row-level second chi iterate over 5 variables, all 31 component masks, a different function family."
+    },
+    {
+      "reference": "Credited keccak-chi2-quadratic-approximation-frontier and keccak-chi2-exact-complexity (research branch)",
+      "relationship": "Quadratic approximation distance and AND-gate complexity of chi^2 are circuit measures; ANF monomial count is the algebraic sparsity measure and is not determined by either (singleton and distance-two masks share approximation distance 4 but have counts 5 and 10)."
+    }
+  ],
+  "research_direction": "Keccak chi^2 component algebra: exact fixed-coordinate ANF monomial count by output mask orbit.",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Own prior-art search 2026-12-20: full PR title list of MuncleUscles/keccak-proving (2,743 PRs: 328 open, 626 merged), all 544 research-branch credited slugs via git-trees API (tree not truncated), and the live bricks index (505 keccak-proving bricks). Keywords 'anf', 'monomial count', 'algebraic normal form' matched zero credited slugs and zero bricks; ANF PR titles matched only first-chi-row, one-round and chi-theta-chi counts. Joint chi partner families were excluded after the merit rejections of the lane-adjacent and skew joint frontiers (closed #2467 and #2506); this target is a single-function algebraic frontier, not a joint readout. Closest records are itemised in prior_art.",
+    "sources": [
+      {
+        "authors": [
+          "ethereum EthLib contributors"
+        ],
+        "priority_evidence": "Pinned upstream source checked 2026-12-20; no priority claim over the pinned code itself.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "relationship": "Pinned EthLib module imported by the artifact; the root statement quantifies over row slices (y,z) with z : Fin EthLib.Cryptography.Hash.Keccak.W from the same pin, i.e. all 320 chi rows of Keccak-f[1600].",
+        "title": "EthLib Keccak state by lane and bit index (pinned 212d502f)"
+      }
+    ]
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-chi2-anf-monomial-count-exact-frontier.json",
+    "kind": "formal",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 after importing EthLib.Cryptography.Hash.Keccak.State (EthLib@212d502f); theorem Contribution.result, axioms propext/Classical.choice/Quot.sound only. Then run pnp format on both JSON files and pnp check research/submissions/keccak-chi2-anf-monomial-count-exact-frontier.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x56b98004B7236BF1190D47c1418018283fc2DA09",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after credited-slug, bricks and open/closed PR title searches showed ANF counts recorded only for the first chi row, full round bits and chi-theta-chi, not chi^2 components by mask; computed the exact 5/8/10/11/13/14/15 orbit classification by Mobius inversion over the 32 row inputs; formalized chi, component parity and ANF coefficients in compact Nat encoding anchored to EthLib W row slices, with the classification proved by a finite kernel check over all masks; assembled the bundle. AI assistance was used for search, drafting and checking; the contributor reviewed the statement and limits."
+  },
+  "limitations": "Scope is one chi row (5 input bits, 32 row inputs) and components of chi^2 on that row, at every row slice of the state; the count is in fixed state coordinates without affine change of variables, polarity choice or theta/rho/pi/iota between chi layers. This does not price multi-round Keccak-f ANF weight over the full state or monomial counts after coordinate transformations (algebraic thickness)."
+}

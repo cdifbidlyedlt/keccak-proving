@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact degree frontier for EthLib Keccak theta column-parity GKR constraint: cubic optimal, quadratic impossible away from characteristics 2, 3, 5",
+  "claim": "Over any field in which 30 is nonzero (in particular KoalaBear and its degree-five extension), a polynomial in the five bits of a theta column of the pinned EthLib Keccak-f[1600] state and one parity wire vanishes on Boolean inputs exactly when the wire equals the column parity if and only if its total degree is at least 3. The cubic s(s-2)(s-4), with s the column sum minus the parity wire, attains the bound, and no quadratic constraint exists: character sums of weight at least three force the parity-wire difference of a quadratic to vanish identically. Hence the cubic theta-layer constraint in a GKR/sumcheck reduction over odd characteristic is degree-optimal, and its per-variable degree three is the exact soundness-relevant degree floor for binding the 320 shared column-parity witnesses of each round.",
+  "novelty": "Theta transpose/support identities and shared column-witness bindings are already on track, but they do not determine the minimal degree of an exact algebraic constraint tying a column-parity witness to its five column bits over odd characteristic. This gives the exact frontier in both directions: degree at least three is necessary for every exact constraint, by a character-orthogonality argument, and the displayed cubic shows three is sufficient away from characteristics 2, 3, and 5.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/437",
+      "relationship": "Binds the Annex C transpose with 320 shared Keccak column witnesses. Different statement: the exact minimal total degree of a polynomial constraint for one such column-parity witness, with quadratic impossibility."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1980",
+      "relationship": "Theta checking by local constraints, width 11 impossible and width 12 attained. Different resource: algebraic constraint degree over odd-characteristic fields, not local-check width."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1841",
+      "relationship": "Linear-layer transpose lambda^T with 11-bit support. Different statement: exact degree frontier for the column-parity witness constraint inside the theta layer."
+    }
+  ],
+  "research_direction": "Exact algebraic constraint degree for Keccak theta column-parity witnesses in GKR/sumcheck layer reductions over odd-characteristic fields",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and the theta step mapping whose column parities are constrained here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "Anchored in the pinned EthLib Keccak state and bit-index definitions; the column-parity constraint degree frontier is proved by character orthogonality for the quadratic impossibility and by the explicit cubic for attainment. Compared against credited and open track titles for theta, column parity, constraint degree, and zerocheck resources; nearest neighbours are listed in prior_art and differ in resource."
+  },
+  "attribution": {
+    "contributions": "Formalized the exact degree frontier over the pinned EthLib Keccak definitions in Lean 4.36.0, including the character-sum impossibility proof and the cubic attainment.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope is one theta column-parity witness constraint on Boolean column bits over fields where 30 is nonzero; it does not by itself give a full 24-round GKR soundness bound, a batched-constraint error bound, or constraints using auxiliary wires beyond the single parity wire.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-column-parity-constraint-degree-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib stack and audit the stated theorem."
+  },
+  "dependencies": []
+}

@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Cross-row first-stage products raise the depth-three AND lower bound for three Keccak rounds",
+  "claim": "For every depth-three XOR-AND circuit computing three arbitrary pinned EthLib Keccak rounds, assume each first-stage affine operand depends on at most one normalized Keccak row, with separate row labels allowed. If m1 counts first-stage ANDs, k counts all ANDs, and c counts first-stage gate indices with two nonconstant operands from distinct rows, then 2*m1 >= 3200+c and 2*k >= 6400+c.",
+  "novelty": "A degree-eight coefficient outside the span of a deficient row forces two distinct genuine cross-row products incident to each of ten auxiliary blocks. Boolean idempotence handles repeated use of a single wire. Disjoint block support and endpoint counting produce the quantitative penalty ceil(c/2).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/435",
+      "relationship": "Supplies the circuit model, ANF coefficients, normalization and the bound of 1,600 gates after stage one. Imported by credited artifact hash."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/444",
+      "relationship": "Obtains 3,200 total AND gates with row-local first-stage products. The present class admits operands from different rows and bounds the additional cost in terms of the actual crossing count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/445",
+      "relationship": "Obtains 2,458 total AND gates with unrestricted first-stage mixing. The present result uses separate operand locality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/899",
+      "relationship": "Bounds the second layer of a depth-two second chi iterate. Here the output is three native rounds and the witness uses degree eight."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1908",
+      "relationship": "Characterizes permitted multiplier supports in one chi layer through a vertex cover. The present bound concerns a three-round circuit and counts products joining distinct rows."
+    }
+  ],
+  "research_direction": "I-B structural AND lower bounds for three rounds of native Keccak-f[1600]",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/435",
+        "title": "Three-round Keccak at multiplicative depth three",
+        "authors": [
+          "acastellana",
+          "Claude Opus 5.5",
+          "Claude Fable 5.2"
+        ],
+        "relationship": "Supplies the circuit model, ANF coefficients, normalization and the bound of 1,600 gates after stage one. Imported by credited artifact hash.",
+        "priority_evidence": "Credited evidence pr-435-a38eca07c270-78a16b4555db at a38eca07c270e3fd27342430bb7f1d16307d6da9"
+      }
+    ],
+    "discovery_basis": "The new proof derives the universal cross-row incidence claim and checks the auxiliary blocks using the credited ANF readout."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-three-round-cross-row.json",
+    "reproduce": "Check Cross.result with the pinned Policy v7 six-checker verifier and the credited #435 dependency. Lean 4.36 and EthLib 212d502f."
+  },
+  "dependencies": [
+    {
+      "id": "pr-435-a38eca07c270-78a16b4555db",
+      "use": "Uses the circuit and ANF definitions, normalization, top-degree readout and direct projection of the post-first-stage bound from KeccakDepthThree.result.",
+      "importance": "Provides the native circuit semantics and the independent 1,600-gate tail bound needed for the total AND inequality."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex"
+    },
+    "contributions": "alaminvyn directed the research with Codex assistance. #435 is due to acastellana with Claude Opus 5.5 and Claude Fable 5.2. See the original credited record for upstream acknowledgments."
+  },
+  "limitations": "The result assumes multiplicative depth three and row-local first-stage operands in coordinates after theta, rho and pi. Later affine mixing is arbitrary. The scope is restricted circuit complexity over GF(2)."
+}

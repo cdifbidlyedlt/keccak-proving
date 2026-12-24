@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Five full Keccak-f[1600] rounds at depth five require 2,848 AND gates via a half-lane degree-1,024 product",
+  "claim": "For any five valid EthLib round indices in execution order, every five-stage binary XOR-AND circuit computing the entire composed state on every input has stage widths at least 800, 256, 128, 64 and 1600, hence at least 2848 AND gates. Each operand can be any affine function of the primary bits and earlier stages. Outputs are affine readouts. Constants, XOR and fanout are free. The proof certifies that multiplying the 32 even-indexed output bits of lane zero attains degree 1024. The leading coefficient lifts exactly through a four-variable-per-row monomial map onto an 8-lane cube, and that cube commutes with bit rotation by two, so the coefficient is an odd parity over 16 variables, certified by a kernel-reduced packed truth table.",
+  "novelty": "The five-stage floor increases from 2488 to 2848. The new coefficient uses the 32 even-indexed bits of lane zero at once. A four-variable-per-row monomial map lifts it exactly onto an 8-lane, 512-variable cube, and five halvings by rotation of two collapse that cube to 16 variables. A kernel-reduced packed truth table proves odd parity there. A general degree argument then selects distinct contributing gates at every middle cut. This improves all three middle-stage requirements at once without assuming row locality, bounded affine fan-in or independent masks.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/460",
+      "relationship": "Credited proof dependency. I use the exact depth-five circuit model, the outer-stage bounds 800 and 1600, the degree API, the five-round map and the EthLib transfer. Includes prior #435 methods."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1609",
+      "relationship": "Proves 2784 AND gates for four rounds at depth four with a full 64-bit lane product. I use a 32-bit half-lane product so the same rotation method reaches five rounds, where a full lane is infeasible."
+    },
+    {
+      "reference": "https://who.paris.inria.fr/Anne.Canteaut/Publications/Canteaut_Boura13.pdf",
+      "relationship": "Boura and Canteaut study degrees of products of coordinates and compositions. I claim no novelty for that general viewpoint."
+    }
+  ],
+  "research_direction": "I-B intermediate Keccak-f[1600] multiplicative complexity at minimum depth",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/460",
+        "relationship": "Credited proof dependency. I use the exact depth-five circuit model, the outer-stage bounds 800 and 1600, the degree API, the five-round map and the EthLib transfer. Includes prior #435 methods.",
+        "title": "Five rounds at depth five, 2488",
+        "authors": [
+          "using-system"
+        ],
+        "priority_evidence": "Public PR description and source linked in the reference predate this result."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1609",
+        "relationship": "Proves 2784 AND gates for four rounds at depth four with a full 64-bit lane product. I use a 32-bit half-lane product so the same rotation method reaches five rounds, where a full lane is infeasible.",
+        "title": "Four rounds at depth four, 2784",
+        "authors": [
+          "alaminvyn"
+        ],
+        "priority_evidence": "Public PR description and source linked in the reference predate this result."
+      }
+    ],
+    "discovery_basis": "Scoped review of the ETHPQ catalog and of Keccak open and merged PRs on degree, rotation, coordinate products and depth, plus background literature on coordinate products. No exhaustive priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-five-round-depth-five-2848.json",
+    "reproduce": "Run the pinned Policy v7 checker with credited #460. Inspect KeccakDepthFive2848.result for the stage model, certificate for the nonzero coefficient, coef_quad_lift for the monomial lifting and reduceCube for the rotation halving."
+  },
+  "dependencies": [
+    {
+      "id": "pr-460-5465a80b18d7-d6c1922e04d5",
+      "use": "Invoke KeccakDepthFive.result for the outer widths 800 and 1600. Reuse the depth-five circuit model, the degree API, the five-round map and the EthLib transfer.",
+      "importance": "The earlier theorem supplies both outer-stage inequalities and the verified interface to actual EthLib rounds. The new degree certificate and middle-stage requirements depend on this infrastructure."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xdF062dbAe7B0e43A04F9B6A09621b8220daC4fB0",
+    "contributions": "Developed the half-lane degree-1024 coefficient, the four-variable-per-row monomial lifting, the rotation-by-two orbit halving, the packed parity proof, the stage extraction and the composition with #460.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "This lower bound requires five stages for five rounds. It gives no unrestricted-depth improvement, full 24-round theorem, sponge or padded digest bound, or matching upper bound. It does not qualify for the 1621-AND full-permutation milestone. Only the degree computation for the leading map uses rotational symmetry."
+}

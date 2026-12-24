@@ -1,0 +1,48 @@
+{
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. Neighbouring results are cited in prior art and no dependency is reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  },
+  "claim": "For four consecutive Keccak-f[1600] rounds in the pinned EthLib bit model (EthLib.Cryptography.Models.KeccakBits.round, arbitrary round indices ir1 ir2 ir3 ir4, hence arbitrary iota constants), every boomerang quartet trail with distinct top and side differences at each round boundary has trail probability at most 2^-20. Formally, with qcount ir d u b w the number of base states s such that round ir (s xor d) = round ir s xor b, round ir (s xor u) = round ir s xor w, and round ir (s xor u xor d) = round ir (s xor u) xor b, the product qcount ir1 d0 u0 d1 u1 * qcount ir2 d1 u1 d2 u2 * qcount ir3 d2 u2 d3 u3 * qcount ir4 d3 u3 b w is at most 2^6380 = 2^(4*1600-20) for all differences with d0 and u0 nonzero and d_i != u_i at each boundary i=0,1,2,3. The proof factors each quartet count over the 320 chi rows (a row with distinct nonzero top and side input differences has quartet count at most 4 of 32, by a derivative-kernel intersection argument; a row with exactly one nonzero input difference has count at most 8), charges each round 2 bits per union-active row plus 1 extra bit per both-active distinct row, uses support equality act d_{i+1} = act (lambda d_i) and act u_{i+1} = act (lambda u_i) for possible transitions, and pairs the charges with the active-row branch inequality act a + act (lambda a) >= 4 on both legs; distinctness forces the extra bit whenever the two supports coincide with their union, giving total charge at least 20.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-four-round-boomerang-trail-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-four-round-boomerang-trail-frontier.json (no dependencies)."
+  },
+  "kind": "lemma",
+  "limitations": "The bound is for the boomerang quartet trail probability (product of the four one-round quartet transition probabilities) of four consecutive rounds in the pinned EthLib bit model, for arbitrary round indices and arbitrary intermediate differences with distinct top and side differences at each boundary; the joint four-round boomerang probability summed over intermediate differences (the boomerang hull) is not bounded here, and 2^-20 is not claimed sharp or attained. Degenerate trails with d_i = u_i at some boundary are excluded. No AND-gate, RMFE or GKR cost claim is made. Equivalence of the bit model with the lane implementation for round indices below 24 is upstream EthLib (round_ofLanes), not reproved.",
+  "novelty": "Boomerang results on this track stop at one round or one row: the credited exact boomerang spectrum of one Keccak-f[1600] round states in its limitations that multi-round boomerang trails are not treated, and open #2518 is the chi-row boomerang spectrum only. The credited four-round differential trail bound (probability at most 2^-16) prices a single leg; its charging does not see the side leg. This bundle closes the multi-round gap at four rounds: every quartet trail with distinct legs has probability at most 2^-20, four bits stronger than the single-leg differential bound, by proving the row quartet count is at most 4 for distinct nonzero row differences (derivative-kernel intersection, not a finite table over output differences), charging union-active rows plus both-active distinct rows, and pairing both legs through the branch inequality. It is a >=3-round security lower bound (boomerang trail weight at least 20) on the configured Keccak-f[1600] ladder: no credited or open submission bounds a multi-round boomerang trail.",
+  "prior_art": [
+    {
+      "reference": "Credited: Exact boomerang spectrum of one Keccak-f[1600] round: counts are 0 or 2^k for 320 <= k <= 1598, every exponent attained",
+      "relationship": "One round only; its limitations state multi-round boomerang trails are not treated. This bundle prices four-round quartet trails with intermediate top and side differences; no dependency is reused."
+    },
+    {
+      "reference": "Open track PR #2518: Exact boomerang spectrum of the Keccak chi row",
+      "relationship": "Row-level (5-bit) table only; its limitations state no claim about multi-round or full-layer boomerang behaviour. This bundle proves the row quartet bound at most 4 for distinct nonzero differences by a kernel-intersection argument and lifts it through four rounds."
+    },
+    {
+      "reference": "Credited: Four-round Keccak-f[1600] differential trail frontier: trail probability at most 2^-16 for every nonzero input difference",
+      "relationship": "Single-leg differential trail; the side leg of a quartet is not priced. This bundle charges both legs jointly (union-active rows plus both-active distinct rows) and gains four bits over the single-leg bound for distinct-leg quartet trails. The active-row branch inequality machinery is reproved in the bundle; no dependency is reused."
+    },
+    {
+      "reference": "EthLib pinned Keccak bit model and lane equivalence (Proofs/Models/KeccakBits, Proofs/Hash/Keccak/BitsPermutation, Proofs/Hash/Keccak/Rounds at EthLib 212d502f)",
+      "relationship": "Defines round/theta/rho/pi/chi/iota on bits and proves round_ofLanes and round injectivity; the linear-layer injectivity used here is transported from upstream lane rounds. No boomerang trail bound is stated there."
+    },
+    {
+      "reference": "FIPS 202, Keccak-f[1600] step mappings theta, rho, pi, chi, iota",
+      "relationship": "Defines the round whose boomerang quartet propagation is bounded; no trail bound."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Union-active-row charging on both quartet legs: one round costs 2 bits per row active in lambda d or lambda u and 1 extra bit per row active in both with distinct row masks (row quartet count at most 4 of 32 for distinct nonzero row differences, at most 8 when exactly one leg is active). Possible transitions preserve active-row counts on each leg, act d_{i+1} = act (lambda d_i) and act u_{i+1} = act (lambda u_i), so the branch inequality act a + act (lambda a) >= 4 pairs consecutive union charges; when the two supports coincide with their union, distinctness of the legs forces a both-active distinct row and the extra bit. The resulting charge sequence has total at least 20 over four rounds. Double collision 2026-12-20: gh open search 'boomerang trail'/'quartet'/'boomerang four' empty, slug absent research (404 both files); credited+open corpus nearest credited one-round boomerang spectrum (limitations: multi-round trails not treated) and open #2518 chi-row spectrum. Identity gh=gqzy1 read-only verified; local prep only, no PR/claim/external write (Keccak cap full).",
+    "mode": "discovery",
+    "sources": []
+  },
+  "research_direction": "Multi-round Keccak-f[1600] boomerang trail security bounds",
+  "schema_version": 3,
+  "title": "Four-round Keccak-f[1600] boomerang trail frontier: quartet trail probability at most 2^-20 for distinct legs (formal)"
+}

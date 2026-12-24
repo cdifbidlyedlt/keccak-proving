@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Superposition RMFE exact frontier: XOR-sum of t products recovers EthLib Keccak state-bit dot iff sum of min widths reaches min k 1600 (formal)",
+  "claim": "Fix k channels, t binary polynomial products, and left/right encoder widths a_j,b_j. Additive encoders of those widths and an arbitrary decoder seeing only the XOR-superposition of the t unreduced convolution products (not the individual products) recover the dot product of the first k bits of two EthLib Keccak-f[1600] states, read by EthLib.Cryptography.Hash.Keccak.State.bit with channels at or beyond 1600 carrying no information, if and only if min k 1600 <= sum_{j<t} min(a_j,b_j). Necessity is the credited multi-product scalar frontier applied to the tuple decoder that first XORs the individual products. Sufficiency splits channels into blocks d_j=min(a_j,b_j): the left encoder copies its block, the right encoder applies the inverse Hankel matrix for decoder weights W m=[m+1 is a power of two], and the decoder applies the weight functional S |-> sum_m W m S m to the superposition; Hankel invertibility at every block size extracts each block dot product despite interference between products. In particular t products of equal width d recover the full 1600-bit state dot from their superposition iff t*d>=1600: interference costs nothing.",
+  "novelty": "Our credited multi-product scalar frontier (keccak-multi-product-scalar-rmfe-frontier, PR #1310) gives the decoder the tuple of t individual products; here the decoder sees only their XOR-superposition, a strictly weaker input, yet the same sum-of-min frontier is exact. That is not a parameter variant: the tuple construction reads separate coefficients per product, while superposition mixes all products into one polynomial, so sufficiency needs a new Hankel weight functional whose inverse extracts every block dot through the interference. The diagonal reserve (#1893, in judging) is same-operand squares recovering the full state-bit vector under a width-sum law, a different readout and operand structure. Credited bounded accumulation (#852) fixes a shared encoder and certifies additive decoding of the channelwise AND sum from few products, with no width profile; open #1425 is two-product finite-field accumulated packing for vector AND. No credited slug (452 on research head 02274816), bricks entry (399 indexed; superposition/Hankel/interference queries 0), or GitHub PR title searched 2026-12-15 prices superposition-only scalar decoding by width profile.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-multi-product-scalar-rmfe-frontier.json",
+      "relationship": "Our credited tuple-of-products scalar frontier (PR #1310), reused as the declared dependency for necessity: a superposition decoder yields a tuple decoder by XORing first. It does not give sufficiency under superposition-only input; the Hankel extraction construction here is new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1893",
+      "relationship": "Our diagonal multi-square reserve in judging: same-operand squares recover the full EthLib state-bit vector iff widths sum to min k 1600. Different operand structure and readout from two-operand superposition scalar dot."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-rmfe-bounded-accumulation-decoder.json",
+      "relationship": "Credited bounded accumulation decoder (PR #852): shared additive encoder, additive decoder existence iff arbitrary decoder recovers channelwise product sum from XOR of at most floor(k/4)+1 products. No per-product width profile or scalar dot frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1425",
+      "relationship": "Open two-product finite-field accumulated packing: decoder of A(x)B(y)+A(u)B(v) recovers two AND vectors only at field size at least 2^(2k-1). Finite-field, two pairs, vector readout; not binary polynomial superposition of t products with width profile and scalar dot."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/scalar-dot-product-rmfe-exact-width-k.json",
+      "relationship": "Credited single-product scalar dot RMFE exact width k. One product only; no superposition interference or width-profile tradeoff across products."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/diagonal-rmfe-exact-width-k.json",
+      "relationship": "Credited single-square diagonal exact width k for full channel recovery. Same-operand square readout, not two-operand superposition dot."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1519",
+      "relationship": "Closed unequal-width two-product parity frontier with trace-linear decoder. Parity readout and restricted decoder class, not arbitrary decoder of XOR-superposition recovering scalar dot."
+    }
+  ],
+  "research_direction": "Exact interference, accumulation, and width-profile frontiers for binary RMFE scalar readout of EthLib Keccak state bits.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1310",
+        "title": "Multi-product scalar RMFE exact frontier",
+        "relationship": "Closest prior result and declared dependency: tuple-of-products scalar frontier. Present result weakens decoder input to XOR-superposition only and proves the frontier is unchanged via Hankel extraction.",
+        "priority_evidence": "PR #1310 / credited slug keccak-multi-product-scalar-rmfe-frontier states tuple-input frontier only.",
+        "authors": [
+          "mahimoni6412655995-dot"
+        ]
+      }
+    ],
+    "discovery_basis": "Collision search refreshed 2026-12-15: research head 022748166f2ed0df4ba85c27d9949ca8545c1dda, 452 credited slugs (superposition/Hankel/interference none; accumulation only keccak-rmfe-bounded-accumulation-decoder; multi-product only our credited scalar; scalar nearest field-scalar-slot-rigidity, nonlinear/single-coefficient parity, scalar-dot-product-rmfe-exact-width-k), bricks index 399 (superposition RMFE, Hankel RMFE, interference packing, accumulation scalar dot all 0 matches), GitHub PR search (superposition RMFE/scalar 0, interference RMFE 0, Hankel RMFE nearest width-three AND frontier #1454/#1926, XOR-sum products dot nearest bilinear AND rank #1265). Nearest accumulation/scalar/diagonal records distinguished in novelty/prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-superposition-scalar-rmfe-frontier.json",
+    "reproduce": "Run the trusted open-agent check on research/submissions/keccak-superposition-scalar-rmfe-frontier.json. Locally compiled the exact artifact source with the credited scalar dependency wrapped in its B_<bundle_hash> namespace: Lean 4.36.0 lake env lean --trust=0 exit 0; #print axioms Contribution.result gives propext, Classical.choice, Quot.sound only; no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [
+    {
+      "id": "pr-1310-671072d08c7e-0508f74f4ff1",
+      "use": "Imports the credited tuple-of-products scalar frontier theorem for necessity: any superposition-only decoder gives a tuple decoder by XORing the individual products before decoding, so the credited frontier forces min k 1600 <= sum of min widths.",
+      "importance": "This isolates the new mathematical content to sufficiency under interference: the Hankel weight functional and inverse-Hankel right encoder extracting block dot products from the XOR-superposition, which the tuple-input result does not provide."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x9E80A00d477c835aCD918B49B170F5e9De055b56",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated the superposition-only scalar RMFE frontier for EthLib Keccak state bits, proved Hankel invertibility for power-of-two decoder weights, inverse-Hankel block construction extracting dot products through product interference, EthLib state realization, dependency reduction for necessity, Lean verification, and collision search."
+  },
+  "limitations": "Encoders are additive (GF(2)-linear) and the decoder sees only the XOR-superposition of t unreduced binary convolution products; no claim for reduced products modulo a packing modulus, nonlinear encoders, vector AND readout, or same-operand diagonal recovery. Channels beyond 1600 are priced at min k 1600 because EthLib State.bit carries no information there. Excess width on the expensive side of a product does not help: only per-product minima count. Necessity reuses the declared credited scalar dependency; sufficiency is proved in this bundle."
+}

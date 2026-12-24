@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact AND frontier for Keccak chi pair-product readouts: adjacent output pairs cost two AND gates, distance-two pairs cost three",
+  "claim": "Contribution.result proves the exact total multiplicative (AND-gate, affine/XOR free, counted from the raw row input x, not extra gates after a free chi layer) complexity of every pair-product readout of one Keccak chi row over GF(2), anchored to the pinned EthLib Keccak chi step by its a0 equation (chi A).a0 = A.a0 xor ((not A.a1) and A.a2). For a cyclically adjacent output pair, a two-gate circuit attains chi(x)_i*chi(x)_{i+1} (gate x_{i+2}*x_{i+3}, then x_i*(x_{i+1}+x_{i+3}+gate)) and no one-gate circuit computes it: its ANF contains the cubic monomial x_i*x_{i+2}*x_{i+3} with coefficient 1, while every one-gate circuit has vanishing cubic ANF coefficients. For a distance-two output pair, a three-gate circuit attains chi(x)_i*chi(x)_{i+2} (the two chi correction gates, then their product with the linear parts) and no two-gate circuit computes it: its ANF contains the quartic monomial missing only x_i with coefficient 1, while every two-gate circuit has vanishing quartic ANF coefficients (the second gate expands into affine products, triple affine products, and the idempotent square of the first gate). Even the sum of an adjacent and a distance-two pair product at the same position is not two-gate computable. Hence adjacent pair products cost exactly two AND gates and distance-two pair products exactly three, for every position i on the 5-cycle; by repetition one pair product per row of the 320-row layer costs at most 640 (adjacent) resp. 960 (distance-two) AND gates.",
+  "novelty": "Prior chi AND work prices the full row/layer, mask (linear) readouts, threshold readouts, the joint readout of all ten pair products at once (15 per row), and (open PR #2056) quadratic readouts by extra AND gates after a free chi row. The individual pair product chi(x)_i*chi(x)_j priced in total gates from the raw input was not priced: its exact cost depends only on cyclic distance, two for adjacent and three for distance-two, separated by ANF degree three versus four. Searches for pair-product, adjacent pair, distance-two pair and quadratic readout across credited slugs (423), the bricks index (427 submissions) and GitHub PR titles (1874 to #1877 on 2026-12-15, refreshed against open PRs on 2026-12-16) found no such total-cost result; the nearest are the joint complete pairwise readout, quadratic-readout column counts, and #2056's extra-gate Pfaffian dichotomy, none of which states individual total costs.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #1262: Complete pairwise-AND readout of the Keccak chi layer costs exactly 15 AND gates per row: 4,800 for the full layer",
+      "relationship": "Prices all ten pair products jointly per row. Here each pair product is priced individually: exactly two AND gates if adjacent, three if distance-two, so the joint 15 is not the sum of individual optima and no individual cost follows from it."
+    },
+    {
+      "reference": "keccak-proving PR #730: Linear readout of a Keccak chi layer costs exactly the total row defect in AND gates",
+      "relationship": "Prices linear (mask) readouts of chi outputs. Here the readout is quadratic in the chi outputs; the cost dichotomy is by cyclic distance of the pair, via cubic versus quartic ANF coefficients."
+    },
+    {
+      "reference": "keccak-proving PR #1441: Exact AND classification of every Keccak chi component: multiplicative complexity 0, 1, or 2 decided by the distance-two support obstruction",
+      "relationship": "Classifies mask components (linear combinations of chi outputs). Here the functions are products of two chi outputs, with exact costs two and three; no component classification states these."
+    },
+    {
+      "reference": "keccak-proving PR #1408: Exact AND frontier for Keccak chi-row threshold readouts: wt(chi x)>=2 and wt(chi x)>=4 each cost exactly three AND gates",
+      "relationship": "Prices weight-threshold readouts. Here the readout is a single pair product; adjacent pairs are strictly cheaper (two gates) than the threshold readouts, distance-two pairs equal them at three."
+    },
+    {
+      "reference": "keccak-proving open PR #2056: Exact AND frontier of quadratic Keccak chi readouts: one extra AND iff all principal Pfaffians vanish",
+      "relationship": "Counts extra AND gates over affine forms of the chi row bits, i.e. the chi layer itself is free, and classifies arbitrary quadratic readouts by a Pfaffian criterion (a single pair product needs one extra gate). Here gates are counted in total from the raw input x with no free chi layer: an adjacent pair product costs exactly two total gates and a distance-two pair exactly three, a different cost model and dichotomy (cyclic distance, cubic vs quartic ANF)."
+    }
+  ],
+  "research_direction": "keccak: exact AND-gate frontier of quadratic (pair-product) readouts of the Keccak chi row, by cyclic distance.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and its chi step (Algorithm 4), whose output pair products are priced here; the Lean statement anchors chiRow to the pinned EthLib Keccak chi equations.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "ANF computation over the 32 row inputs showed adjacent pair products have degree three with a single cubic monomial x_i*x_{i+2}*x_{i+3} and factor as x_i*(x_{i+1}+x_{i+3}+x_{i+2}*x_{i+3}), while distance-two pair products have degree four with quartic monomial missing only x_i. A t-gate circuit has no ANF coefficient above degree t+1 for t=1,2 by expansion of affine gate inputs and idempotence of the first gate, giving exact costs two and three. Duplication checked against credited slugs (423), bricks submissions (427) and GitHub open+closed PR titles (1874, to #1877) for pair-product/adjacent-pair/distance-two-pair/quadratic-readout formulations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-pair-product-and-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and the listed imports (Mathlib + EthLib.Cryptography.Hash.Keccak); audit Contribution.result axioms: propext, Classical.choice, Quot.sound. Locally verified 2026-12-16 with lake env lean --trust=0 under flock lean.lock, exit 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x117287C246f2Db1dE3c521F6675f8c6268cE1aA6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact total AND frontier for Keccak chi pair-product readouts in Lean over ZMod 2: two-gate attainment for adjacent pairs, three-gate attainment for distance-two pairs, ANF-coefficient lower bounds ruling out one resp. two gates (including for the sum of the two readouts), anchored to EthLib chi."
+  },
+  "limitations": "One chi row pair product at a time (plus the sum of the adjacent and distance-two products at one position); joint readout of several pair products and cross-row sharing in the 320-row layer are not priced (only the repetition upper bounds 640/960 follow). Circuit model is total AND gates from the raw input with affine/XOR operations free, stated explicitly for one, two and three gates; it is not the extra-gates-after-chi model."
+}

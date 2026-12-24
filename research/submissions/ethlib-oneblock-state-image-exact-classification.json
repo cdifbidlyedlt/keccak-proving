@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact image classification and cardinality of the EthLib Keccak-256 one-block state",
+  "claim": "For the pinned EthLib Keccak-256 one-block state map oneBlockState (EthLib 212d502f) on messages below RATE_256 = 136 bytes, the image is classified exactly in State.bit coordinates: a state S is oneBlockState msg for some short message iff every capacity bit 1088..1599 of S is zero, bit 1087 is set, and for some m <= 135 bit 8m is set while every bit strictly between 8m and 1087 is zero. The two set bits are the pad10*1 one-bits and m is the message length, so the length is recoverable from the state and no other zero-capacity state is reachable. The image has exactly sum_{j<136} 256^j states, with 256^j states of each message length j. This tightens the upstream zeroCapacity bound card <= 2^1088 to the exact reachable count: only about one in 255 zero-capacity states occurs as a one-block state, and the criterion decides which.",
+  "novelty": "Upstream EthLib proves oneBlockState injective, capacity zero, and card_zeroCapacity_le <= 2^1088, but does not classify the image or count it. Credited one-block results are circuit costs (private-length pad AND #813, Solidity selector circuits #548, 64-byte Merkle upper bound #404); open duplex-overwrite #1582 and sponge fiber counting #1149 concern overwrite simulation and absorb/squeeze fibers, not the one-block image in State coordinates; unpad characterizations #628/#1729 concern byte-array unpadding success, not which states are reachable or how many. The new content is the exact iff criterion in State.bit coordinates (capacity zero, final pad bit set, first pad bit at 8m with an empty interval between the pad bits) together with the exact cardinality sum_{j<136} 256^j and the per-length decomposition, i.e. the exact domain size of the one-call-permutation model for short Keccak-256 messages.",
+  "prior_art": [
+    {
+      "reference": "EthLib Proofs/Hash/Keccak/OneBlock.lean oneBlockState_injective, oneBlockState_mem_zeroCapacity, card_zeroCapacity_le (EthLib 212d502f)",
+      "relationship": "Upstream injectivity, capacity-zero membership and the <= 2^1088 upper bound; this result adds the exact image criterion and exact cardinality, which none of those state."
+    },
+    {
+      "reference": "Credited one-block circuit results #813 private-length pad AND, #548 Solidity selector circuits, #404 64-byte Merkle upper bound",
+      "relationship": "AND-gate circuit costs for one-block inputs; this result counts and classifies reachable pre-permutation states, a different quantity."
+    },
+    {
+      "reference": "Open PR #1582 duplex-overwrite pad threshold; open PR #1149 sponge rate/capacity absorb-squeeze fiber counting",
+      "relationship": "Overwrite simulation threshold and generic absorb/squeeze fibers; neither characterizes the oneBlockState image or its exact size."
+    },
+    {
+      "reference": "Unpad characterizations #628 (closed) and #1729 (open) for EthLib Keccak padding",
+      "relationship": "Byte-array unpadding success and recovered length; this result is the state-space image classification with capacity bits and exact cardinality."
+    },
+    {
+      "reference": "Open PR #944 round-0 AND frontier across bit-prefix lengths (only oneBlockState PR hit)",
+      "relationship": "Circuit AND frontier; no image classification or state counting."
+    }
+  ],
+  "research_direction": "Keccak-256 pad10*1 sponge: exact one-block reachable-state classification and count",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-gate search 2026-12-15: credited ledger research tree 912 paths / 451 slugs, slug grep oneblock/image/cardinality/zerocapacity/short-message all 0 (one-block hit is #548 selector circuits); evidence index 1306 entries, credited 451, credited grep oneBlockState/image cardinality/zeroCapacity/short message all 0, one-block hits #813/#548/#404 circuit costs; no bricks paths in main (22 paths) or research trees; GitHub PR search repo:MuncleUscles/keccak-proving type:pr: oneBlockState total 1 (#944 closed round-0 AND), zeroCapacity total 0, image cardinality total 1 unrelated, short message state count total 2 unrelated, one-block state image hits #1582/#955/#411/#425 all distinguished. Pinned EthLib 212d502f signatures for oneBlockState, State.bit, RATE_256, lane_oneBlockState, oneBlockState_injective, padding_data, Internal.laneAt_testBit, State.bit_lane, State.ext_bit, byteAtOrZero_append verified by GitHub contents API text."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-oneblock-state-image-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-oneblock-state-image-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD56F4FF59aDc02f38B6C28fA769EDBbc23607D37",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the one-block image family after the three-gate check showed the sponge state-image axis unoccupied while chi-local models are saturated, formulated the anchored State.bit criterion with zero self-defined types in the root statement, proved the classification and counting first in a core-Lean transcription (compiled, axioms propext/Classical.choice/Quot.sound) and then translated to the anchored form using upstream lane_oneBlockState, padding_data, laneAt_testBit and oneBlockState_injective. AI assistance used for search, drafting and proof repair; machine-checked core transcription."
+  },
+  "limitations": "One-block messages only (below 136 bytes) and the pre-permutation state only: no claim about keccakF outputs, digest fibers, or multi-block absorb images. The criterion is stated in State.bit coordinates with the message length m as the existential witness; per-length counts 256^j are used in the proof and stated in the claim text, while the root statement carries the total cardinality. Anchored proof compiled locally against EthLib oleans (lean --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound, 2026-12-15); hosted Lean remains the decisive check."
+}

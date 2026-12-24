@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Single-coefficient-flip detection for binary polynomial RMFE: width at least k+1, parity lift sharp at k=2,3, erasure equivalence (formal)",
+  "claim": "For binary polynomial RMFE over GF(2)[t] with arbitrary, possibly different, left and right encoders of width d and an arbitrary decoder recovering the k coordinatewise ANDs from the unreduced product, call the scheme single-coefficient-flip detecting when no flip of one product coefficient can move between different AND fibers (imports EthLib.Cryptography.Hash.Keccak; root statement anchored at EthLib Keccak LANES=25). The artifact proves: (1) for k>=2 every detecting scheme has width d>=k+1, hence d>=LANES+1=26 at k=LANES; (2) detection is equivalent to single-coefficient-erasure robustness: for every coefficient position n some decoder recovers the AND from the product with coefficient n erased; (3) parity-forced detecting schemes are classified by asymmetric AND widths: an even-encoder width-d scheme quotients to asymmetric widths (d-1,d), and conversely every asymmetric (d-1,d) AND scheme lifts by multiplying the left encoding by 1+t to an even-encoder detecting width-d scheme, so in particular any width-d AND scheme parity-lifts to a detecting width-(d+1) scheme; (4) the floor is sharp at k=2 (width 3) and k=3 (width 4) by explicit parity lifts of the optimal AND schemes.",
+  "novelty": "The tamper-detection axis for polynomial RMFE has zero hits across all 444 research submission slugs, the 1136-brick index, 779 open and 1075 closed PR titles, and repository code search (tamper / flip detection / error detection / detecting / parity lift, scanned 2026-12-15). Credited and open RMFE work prices width, readout, privacy leakage, erasure at fixed known coordinates in the coordinatewise model, and chi-layer fault checksums; none asks whether one flipped coefficient of the convolution product can silently change the decoded AND. Here the constrained quantity is new: the Hamming distance between AND fibers of the product code. The width floor mechanism is also new for this track: at width k both encoders are bijections onto the coefficient cube, a monomial encoding of a nonzero input exists, and an adjacent-change argument on the other encoder's cube forces a single-coefficient flip between different AND fibers.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #1090 erasure-resilient binary RMFE width k+t (open)",
+      "relationship": "Coordinatewise-product model with a fixed set of t known erased coordinates; width k+t by identity packing. Here the product is polynomial convolution, the flipped/erased coefficient position is unknown, and detection must hold at every position simultaneously, which forces width at least k+1 over the polynomial AND width, not k+t in the coordinate model."
+    },
+    {
+      "reference": "keccak-proving PR #1202 RMFE erasure+error joint frontier (open)",
+      "relationship": "Coordinatewise model counting bound 2^k <= 2^(d-t) V(k,e) for fixed erasures and e wrong output coordinates. Here no output error is tolerated and the error is a single flipped convolution coefficient; the conclusion is a width floor plus an erasure-equivalence and parity classification, not a counting bound."
+    },
+    {
+      "reference": "keccak-proving PR #998/#1203 single-bit fault detection for chi / inverse chi layers (open)",
+      "relationship": "Linear checksum syndrome bits detecting input-bit faults of the chi layer itself (exactly 3 / 5 bits). Here the object is the RMFE product code, encoders and decoder are arbitrary nonlinear, and the price is encoder width, with no linear checksum assumed."
+    },
+    {
+      "reference": "keccak-proving PR #1778 zero-fiber privacy floor for binary RMFE (open, same contributor)",
+      "relationship": "Privacy axis: the public product leaks at least 2^(k-1) distinct zero-AND products, by integral-domain cancellation. Here the axis is integrity: whether one flipped product coefficient can change the AND fiber, by parity and cube adjacent-change. Different quantity, model constraint and conclusion."
+    },
+    {
+      "reference": "credited approximate-rmfe-width-error-floor and list-decodable RMFE frontier",
+      "relationship": "Approximate/list decoding tolerates wrong or ambiguous AND outputs. Here the decoder must never silently accept a wrong AND after one coefficient flip; detection is exact and the fiber distance is at least two."
+    },
+    {
+      "reference": "keccak-proving PR #1019/#1025 masked Keccak chi Hamming-weight leakage (open)",
+      "relationship": "Side-channel Hamming weight of masked shares. Here Hamming distance between honest product fibers under an active single-coefficient tamper; no masking or weight statistic."
+    },
+    {
+      "reference": "credited single-coefficient scalar RMFE parity widths (keccak-single-coefficient-scalar-rmfe-parity-width)",
+      "relationship": "Decoder reads one product coefficient to recover a scalar dot product, parity deciding width k or k+1. Here the decoder reads the whole product to recover the AND vector and one coefficient may be flipped; parity is the detection mechanism, not the readout."
+    }
+  ],
+  "research_direction": "Integrity/tamper-detection frontiers for Keccak binary-channel RMFE packing: fiber distance of the product code beyond width, readout and privacy axes.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Original floor from the coefficient-cube adjacent-change argument: at width k both encoders biject onto the cube, some nonzero input has monomial encoding, and labelling the other encoder's cube by the AND against that input must change across a single-coordinate edge, giving a one-coefficient flip between AND fibers. Parity lift (multiply one encoding by 1+t) and quotient by 1+t via prefix xors give the asymmetric classification; sharp k=2,3 schemes are parity lifts of the width-2,3 AND schemes, verified on all input pairs in Python (zero flip collisions). Prior-art search 2026-12-15: all 444 research-branch submission slugs, 1136-brick index, 779 open and 1075 closed PR titles, repository code search; tamper/flip-detection/error-detection/detecting/parity-lift all zero."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/single-coefficient-flip-detection-rmfe-width-floor.json",
+    "reproduce": "Lean 4.36.0 with imports [EthLib.Cryptography.Hash.Keccak] (pinned EthLib): compile EthLib.Base.Bytes then EthLib.Cryptography.Hash.Keccak to olean, then lean --trust=0 on the bundle source with that import exits 0; #print axioms Contribution.result gives exactly propext, Classical.choice, Quot.sound. Statement size estimated about 10.7KB by def-closure expansion (pnp check not run locally)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x064155D1fAAb3c353B975bAFB5CC8a6012F2ce23",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Discovered the single-coefficient-flip detection width floor, erasure equivalence and parity/asymmetric classification, found the sharp k=2,3 parity-lift schemes, proved everything in Lean anchored at pinned EthLib Keccak LANES, ran the three-way prior-art search and packaged the submission. AI agent work under human direction; no dependencies on credited bundles."
+  },
+  "limitations": "The k+1 floor is proved sharp only for k=2,3; for general k the parity lift gives detecting width one above any AND scheme width, but whether a non-parity-forced detecting scheme can beat the parity lift of the optimal AND width (equivalently, whether minimal detecting width always equals one plus the optimal asymmetric (d-1,d) AND width) is not claimed. Only single-coefficient flips are detected; two-coefficient tampering and correction (rather than detection) are not addressed. The parity classification covers even-encoder schemes; odd-encoder detecting schemes at large width exist by segment constructions and are not classified."
+}

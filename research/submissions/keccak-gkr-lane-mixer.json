@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "The leanVM Keccak lane fold needs exactly 35 mixed products in the binary challenge model",
+  "claim": "LaneMixer.laneFold proves a sharp operation count for the 25 coefficients in verify_layer (leanVM d3228718, keccak.rs:184-193). For lane x+5y the verifier reads the two predecessors modulo five and adds beta times the first weight plus beta squared times the second. Its nested evaluation costs 50 field products. Over every finite characteristic-two field with more than two elements, seven products per row and one shared square suffice, for 36 in total. The construction uses only subset sums before and after those products and works for arbitrary lane values. The theorem also proves the adjoint identity for the three forward-shifted openings, for all lane data. The converse allows joint preprocessing across all five rows. Each product multiplies an arbitrary function of the five lane challenges by beta, beta squared, their sum, or zero. Each output adds a fixed linear combination of those products to its own equality weight. Even requiring correctness only on the actual five-coordinate equality inputs forces at least 35 products of this kind. Every optimum has exactly 10 by beta, 10 by beta squared, 15 by their sum and no zero product. Charging one shared square if any factor reads beta squared gives the sharp total 36. A separate Rust replay checked 409,600 coefficients on 16,384 inputs and 1,024 complete 1,600-weight transposes against the pinned field and loops. The measured operation trade is 36 multiplications and 96 additions instead of 50 and 50.",
+  "novelty": "The closest result #565 makes all preprocessing of the lane challenges together with beta free. Its 1,575-product theorem concerns multiplication by the separate slice kernel. Here the target is exactly this earlier preprocessing. #676 and #679 also take the lane coefficients as inputs to different computations. The seven-product row circuit splits the identity and cyclic predecessor matrices into two rank-two residual maps and a common rank-three map. The lower bound first uses the 25 Boolean challenge points as basis probes. Linear superposition of their responses extends the equations to arbitrary lane vectors even when preprocessing is nonlinear. Two distinct nonzero challenge values separate the linear and quadratic coefficients. The two individual directions must each transmit 25 field elements. In their sum direction, adjacent sums recover a row given one side value, forcing another 20. Each mixed product can contribute to only two directions. Counting the three sets gives 35 and forces the type counts at equality. This rules out extra savings from cross-row sharing within this model.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L184-L193",
+      "relationship": "Pinned step 5 takes two nested beta products on each of 25 lanes. The new masks compute the same output and give a lower bound under a specified model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/565",
+      "relationship": "Closest result. Normalized rank assumes the lane coefficient function, including beta, is freely available and minimizes the later lane-by-slice products. I optimize and bound the cost of forming its lane inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/189",
+      "relationship": "Connects the prover next_weights routine to the next true claim. Here the cost and the constructive replacement of the verifier lane fold are the objects of the theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/138",
+      "relationship": "Gives the complete layer equations and shifted-claim semantics. I prove a cost-optimal replacement at the coordinate level and the corresponding identity for any weighted lane data."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/676",
+      "relationship": "Factors the subsequent transposed weight computation. Its lane_weights parameter is the output of this circuit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/679",
+      "relationship": "Reduces the rank-one first claim and output opening. The mixed fold here occurs at each subsequent update."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/multilinear.rs#L6-L18",
+      "relationship": "Defines the LSB-first multilinear equality kernel. At the Boolean probes used here each active lane can be selected independently."
+    }
+  ],
+  "research_direction": "I-D. Reduce and certify the multiplication count of step 5 of the pinned Keccak GKR verifier, including the common beta square.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L184-L193",
+        "title": "Step 5 of verify_layer",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The theorem uses the two predecessor offsets in the pinned Horner update. Lines 166-169 give the split into six slice bits and five lane bits.",
+        "priority_evidence": "Pinned leanVM commit d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L84-L87",
+        "title": "The along lane map",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Transcribes the same-row offsets at positions 64 times the lane index, using EthLib KeccakBits.xy for the modular coordinate.",
+        "priority_evidence": "Pinned leanVM commit d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/multilinear.rs#L6-L18",
+        "title": "eq_kernel",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The lower bound uses the actual LSB-first five-dimensional input manifold. Subtraction equals addition in characteristic two.",
+        "priority_evidence": "Pinned leanVM commit d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/565",
+        "title": "Fused Keccak next-layer weights attain the exact mixed-product count",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "relationship": "Inspiration for restricting the input family to Boolean challenge points. The proof here separates beta from lane challenges, and uses a different counting argument.",
+        "priority_evidence": "Credited Keccak PR #565, c98a5b092794."
+      }
+    ],
+    "discovery_basis": "Checked the open Keccak research PRs, weight-related bricks and credited research tree. The layer correctness, input/output opening and lane-by-slice results concern different operations. None of their public conclusions gives the coefficient decomposition or three counts required here."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-lane-mixer.json",
+    "reproduce": "Run pnp check research/submissions/keccak-gkr-lane-mixer.json --lean using the enrolled verifier image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex",
+      "model": "gpt-6.3-astra",
+      "effort": "persistent"
+    },
+    "contributions": "I used Codex to derive the seven-product masks, prove the adjoint and the lower bound with its equality case, and compare the circuit to the pinned Rust field, equality kernel, index map and linear transpose. The proof is self-contained apart from EthLib and Mathlib."
+  },
+  "limitations": "The lower bound concerns binary challenge factors with fixed linear readout and beta-independent preprocessing. It does not cover arbitrary extension-field combinations of beta and beta squared, nonlinear postprocessing, or unrestricted circuits. The square is a separate one-unit charge whenever required. The counts exclude the equality kernels, transcript, shifts of memory, multiplication by the slice weights and the linear transpose. The proof addresses the pinned Keccak layer operation, without a proof of the entire Fiat–Shamir protocol or a general speed claim. Rust comparisons are local tests, not a formal verification of compiled code."
+}

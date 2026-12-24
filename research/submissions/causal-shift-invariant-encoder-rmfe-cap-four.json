@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Causal shift-invariant encoder binary RMFE exact channel cap four (EthLib-anchored formal)",
+  "claim": "CausalEncoderRMFE.result proves the exact channel cap for causal (shift-invariant) encoder binary polynomial RMFE packing of Keccak AND channels, stated with zero candidate-defined declarations (parity sums expanded inline as List.foldl over List.range) as: for every k, there exist a width d, a single filter c and linear decoder weights w such that for all inputs a b and outputs j<k, the decoder reading coefficients s<2*d-1 of the ordinary unreduced product of the two truncated-convolution encodings (coefficient i<d is the parity of c(i-t) && a t over t<k, t<=i; same encoder both operands) recovers a j && b j, iff k * (EthLib.Cryptography.Hash.Keccak.LANES * EthLib.Cryptography.Hash.Keccak.W) <= 6400. Since LANES*W=1600 at the pinned EthLib, this is exactly k<=4. Four channels pack at width 5 with filter 1+x^3 (encoding (a0,a1,a2,a3 xor a0,a1)); five or more pack at no width, for any filter and any linear decoder: causality gives C(p+1)=x*C(p) xor eps(p)*x^d for basis encodings, and comparing the two ways to shift a basis product forces the support of eps into {j-1,j} for every interior output j=1,2,3, impossible. In particular the LANES*W=1600 AND channels of one Keccak-f[1600] chi layer admit no causal-encoder packing at any width, although unconstrained encoders pack arbitrarily many channels as width grows.",
+  "novelty": "Structural encoder-symmetry classification, not a product-algebra capacity, readout variant, census or single-k slice: the encoder is one fixed causal filter (streaming/hardware packing), and the theorem caps the channel count at four uniformly over all widths, filters and linear decoders, with the cap attained. Fresh searches 2026-12-20: research ledger 534 slugs zero causal/shift-invariant/circulant/toeplitz/convolution/streaming hits; bricks live 495 indexed zero matches for causal encoder, shift invariant encoder, convolution encoder and toeplitz; PR search causal/shift-invariant/circulant/toeplitz/convolution found no credited or open causal-encoder cap (nearest open #1069 shift-equivariant geometric triple and #2121 width-three cyclic convolution AND frontier, distinguished below). This revises the author's own #1330, which stopped at the target rule before merit review (root statement had no upstream declaration); the root statement here is anchored at pinned EthLib LANES/W with zero candidate-defined declarations.",
+  "prior_art": [
+    {
+      "reference": "closed PR #1330 (author's causal shift-invariant encoder RMFE cap k<=4, target-rule stopped)",
+      "relationship": "Same mathematical classification; tracker stopped it before merit review because the root statement used no upstream declaration, and instructed opening a new PR. Here the root statement is expanded inline over List.foldl parity sums, anchored at pinned EthLib LANES/W, zero candidate-defined declarations."
+    },
+    {
+      "reference": "open PR #1069 (RMFE shift-equivariant encoder impossibility, no geometric channel triple, sharp k=2)",
+      "relationship": "Shift-equivariance of an abstract encoder with a geometric channel triple obstruction. Here the encoder is concretely a causal truncated convolution by one filter, both operands share it, decoder is arbitrary linear, and the exact cap is four at every width."
+    },
+    {
+      "reference": "closed PR #1324/#2191 (Toeplitz lag-band binary packing width frontier)",
+      "relationship": "Lag-band Toeplitz placement widths d1,d2>=k and same-encoder impossibility in that band model. Here there is no lag band: one causal filter at arbitrary width, exact channel cap four."
+    },
+    {
+      "reference": "open PR #2121 (width-three cyclic convolution product AND frontier)",
+      "relationship": "AND-gate count for a fixed width-three cyclic convolution. Here ordinary unreduced polynomial product of causal encodings, all widths, channel-cap classification."
+    },
+    {
+      "reference": "credited coefficient-systematic-width / diagonal-rmfe-exact-width-k",
+      "relationship": "Unconstrained or frozen-layout encoders with width growing in k. Here shift-invariance of the encoder itself hard-caps k at four regardless of width."
+    },
+    {
+      "reference": "credited symmetric-encoder-rmfe-exact-width",
+      "relationship": "Encoder symmetry under channel permutations. Here causality/shift-invariance along coefficient position, a different symmetry with cap four."
+    },
+    {
+      "reference": "closed PR #2414 (author's Burnside S3 ring RMFE capacity two, merit 0)",
+      "relationship": "Product-algebra capacity in dimension four. Here the algebra is ordinary GF(2) polynomial multiplication and the constraint is encoder causality; no Burnside/group-set structure."
+    },
+    {
+      "reference": "credited low-weight-encoder-annihilator / sparse-unit-sixteen-channel-packing",
+      "relationship": "Sparsity/low-weight constraints on encoder outputs. Here no sparsity is assumed; the attaining filter 1+x^3 is sparse but the impossibility holds for every filter."
+    }
+  ],
+  "research_direction": "GF(2) RMFE binary channel packing: structured (causal/shift-invariant) encoders for Keccak AND channels",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-20 via GitHub API and pnp bricks: research tree 1078 paths, 534 credited slugs, zero causal/shift-invariant/circulant/toeplitz/convolution/streaming slugs; bricks live 495 indexed, zero matches for causal encoder / shift invariant encoder / convolution encoder / toeplitz; PR searches for causal, circulant, toeplitz, shift-invariant, convolution reviewed, nearest neighbours distinguished in prior_art. Protocol pin rotated to e6e2db87a9b5c5e5120d5770249838db93c842c3, policy sha256 cd01845e6b488e69eead4c5a70610d00a97b0235ec6b57873ded7290c9ee285c verified against main open-policy.json; changelog checked, no keccak rule change."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/causal-shift-invariant-encoder-rmfe-cap-four.json",
+    "reproduce": "Run pnp check research/submissions/causal-shift-invariant-encoder-rmfe-cap-four.json; artifact is a version-2 bundle with imports [EthLib.Cryptography.Hash.Keccak], source with no import lines, theorem CausalEncoderRMFE.result. Locally verified with Lean 4.36.0 --trust=0 exit 0 in hosted assembly form (import line + source), axioms only propext/Classical.choice/Quot.sound, no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xeD8989de283357ccf9E84eeAd43F0952ddb6Ab92",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "The contributor (AI-assisted, model muse-spark) formulated the causal-encoder cap, proved the width-five construction and the shift-relation support obstruction in Lean, and anchored the root statement at pinned EthLib with zero candidate-defined declarations."
+  },
+  "limitations": "The decoder is linear and both operands share the same causal encoder; nonlinear decoders, different filters per operand, cyclic (circulant) encoders and unconstrained-encoder width d*(k) are not classified. It is not a Keccak-f[1600] circuit bound or a milestone claim."
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact single-erasure cut width of 24-round Keccak-f[1600]: fault-tolerant intermediate-state bottleneck needs 1,601 bits",
+  "claim": "For the pinned EthLib 24-round Keccak-f[1600], consider a cut after r rounds (r <= 24): an arbitrary encoder enc maps the intermediate state rounds 0 r A to w bits, and for every coordinate e a decoder must recover the full output keccakF A from those bits even after coordinate e is erased (replaced by an arbitrary bit). This is the width of any fault-tolerant circuit bottleneck, checkpoint, or GKR state claim separating the first r rounds from the remaining 24-r rounds when one stored bit may be lost. The exact single-erasure cut width is 1601 at every cut position: (1) any such encoder has w >= 1601, even nonlinear or noncomputable, because deleting any one coordinate leaves a map that must stay injective on the 2^1600 states (two inputs agreeing off the erased coordinate give the same erased observation and hence the same keccakF output); (2) w = 1601 is attained by carrying the intermediate state's 1600 bits plus one parity bit, from which any single erased bit is recovered before running the remaining rounds; (3) at the extremal width 1601, every single-coordinate deletion of the cut map is bijective, so the surviving 1600 bits are a lossless recoding of the full state with no slack in any coordinate. Frontier connection: a GKR/checkpoint state claim at a round boundary that must survive one lost bit costs exactly one bit over the full 1600-bit state, and no coordinate of an extremal such claim is redundant.",
+  "novelty": "The credited exact cut width (PR #2446) settles the erasure-free bottleneck at 1600 bits; this submission determines the fault-tolerant frontier one level up: with any single coordinate erased, the exact width at every round cut is 1601, attained by a single parity bit, and every extremal encoder has all single-coordinate deletions bijective. Prior erasure results operate at other scales: checkpoint-column erasure across the 25 boundaries under a replay budget (credited pr-566), XOR-coded checkpoint columns over critical windows (PR #837), and erasure-resilient RMFE channel packing (PR #1090). None determines the bit-level width of a single intermediate-state cut under one erased coordinate with arbitrary encoder/decoder, nor classifies its extremals. Searches 2026-12-21 in keccak-proving for erasure, fault tolerant, 1601, cut width and parity checkpoint return no occupying result; nearest neighbours are disclosed in prior_art.",
+  "prior_art": [
+    {
+      "reference": "PR #2446 (merged, credited 475): exact cut width of 24-round Keccak-f[1600] is 1600 bits, extremal encoders bijective, 256-bit squeeze cut",
+      "relationship": "Closest prior result and the erasure-free case of this model. Here the decoder must additionally survive erasure of any one cut coordinate; the exact width rises by exactly one bit to 1601 via a parity bit, and extremality is classified coordinate-by-coordinate (every deletion bijective), which the erasure-free bijectivity does not imply."
+    },
+    {
+      "reference": "Credited pr-566: exact erasure-resilient checkpoint width for all 24 Keccak GKR rounds (checkpoint columns under replay budget, one erasure needs ten columns at B=3840)",
+      "relationship": "That erasure model deletes whole stored checkpoint columns across the 25 boundaries under an AND replay budget. This work deletes a single bit inside one round-boundary cut with arbitrary encoder/decoder and no replay: exact width 1601 bits at every cut, a different scale, model and frontier value."
+    },
+    {
+      "reference": "PR #837 (closed): exact XOR-coded erasure checkpoint width q+1 columns against one erasure over critical windows",
+      "relationship": "Coded columns are XOR combinations of boundary states and recovery means some boundary per window is spanned. Here a single cut encoding of one intermediate state must recover the full keccakF output after any one bit erasure; the parity construction is at bit level inside the cut, not column coding across boundaries."
+    },
+    {
+      "reference": "PR #1090 (closed): erasure-resilient binary RMFE width is exactly k+t for t erased product coordinates",
+      "relationship": "RMFE packing erasure concerns product-channel coordinates of a polynomial packing. This result is about the intermediate-state cut of the full 24-round permutation itself: arbitrary encoder of rounds 0 r A, decoder recovering keccakF A, exact width 1601 and bijective deletions at extremality."
+    },
+    {
+      "reference": "EthLib pinned Keccak specification and proofs (rounds, rounds_add, keccakF_eq_rounds, keccakF_injective, State.ext_bit, State.equivFn)",
+      "relationship": "Upstream lemmas identify keccakF with rounds 0 24, give injectivity of keccakF and the bit/lane structure of State used for counting; the erasure cut model, deletion injectivity, parity attainment and extremal classification are proved here."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] circuit/GKR state-claim cost: exact fault-tolerant intermediate-state cut width under single-bit erasure",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Dedup 2026-12-21: local credited claims and brick titles plus GitHub searches in keccak-proving for erasure, fault tolerant, 1601, cut width, parity checkpoint and the slug; no occupying result, nearest neighbours disclosed in prior_art. Proof built directly against pinned EthLib rounds/keccakF, reusing the credited cut-width counting shape."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-single-erasure-cut-width-frontier.json",
+    "reproduce": "Run pnp check on this submission (static), or compile the bundle source with Lean 4.36.0 --trust=0 importing EthLib.Cryptography.Proofs.Hash.Keccak.Rounds and Mathlib.SetTheory.Cardinal.NatCard at the pinned Policy v7 stack; exits 0 and #print axioms Contribution.result reports only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x84E033762a0386dF7F2434aA27ad071Bb03ba708",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Defined the single-erasure cut model inline in the root statement (arbitrary encoder of rounds 0 r A, per-coordinate decoder insensitive to the erased bit), proved the 1601-bit lower bound by deletion injectivity and state counting, attainment by 1600 state bits plus one parity bit with explicit erasure recovery, and bijectivity of every single-coordinate deletion at extremal width."
+  },
+  "limitations": "The model measures information width across a single round-boundary cut under erasure of one coordinate with arbitrary encoder/decoder; it does not bound AND-gate count, AND-depth, multi-bit erasure width (where binary coding bounds bite harder), or the size of a GKR proof, and it does not forbid compressing state jointly with input-dependent side information through another channel."
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak GKR challenge entropy budget: exact adaptive frontier (2/q)^min(t,m), attained",
+  "claim": "Contribution.result machine-checks the exact challenge-entropy frontier for Keccak GKR sumcheck layers. The discrepancy at layer i is the EthLib chi bit (EthLib.Cryptography.Models.KeccakBits.chi) of a state minus the claimed value, assumed nonzero at every layer (every claim false); the chi arithmetization is quadratic in the neighbour bits, so each layer discrepancy polynomial has degree at most 2 with nonzero endpoint sum. A verifier with entropy budget m field elements reveals the seed coordinates as its first m challenges and derives every later challenge as an arbitrary deterministic function of the seed (transcript hashing, reuse, affine recombination). The theorem states, as an IsGreatest frontier over all such derivations and all causal adaptive prover strategies (layer i polynomial may depend only on earlier challenges), that the number of accepting seeds out of q^m is exactly 2^min(t,m) * q^(m-min(t,m)) at the maximum, provided two challenges alpha != beta satisfy alpha*beta+(1-alpha)*(1-beta) != 0. For the 24 Keccak layers the adaptive soundness error is therefore exactly (2/q)^min(24,m): m=1 (full challenge reuse) caps it at 2/q and m=2 caps it at (2/q)^2, however many layers are checked; deterministic derivation past the entropy budget buys no soundness at all. Attainment is by the reuse derivation with an adaptive strategy that, once the seed is revealed, sends a quadratic vanishing at the known derived challenge with the prescribed endpoint sum.",
+  "novelty": "Credited adaptive-soundness results for Keccak GKR assume fresh independent uniform challenges at every layer and state that restriction in their limitations; the entropy cost of deriving later challenges deterministically from a short seed is not priced there. This bundle prices it exactly and attained, for arbitrary deterministic derivation (not only reuse or affine maps) against a fully adaptive prover, with the EthLib chi discrepancy as the layer object. It is not a batching result: no claims are combined, and the mechanism is correlation of challenges across layers through a shared seed, not inclusion bits or field weights within one check.",
+  "limitations": "Discrepancy model: each layer contributes a degree-at-most-2 polynomial with nonzero endpoint sum, justified by the EthLib chi arithmetization; the full keccak_gkr witness-table arithmetization, PCS openings and remaining GKR layers are not constructed. Every layer claim is false (nonzero discrepancy); the frontier is the worst case over derivations and adaptive strategies, and attainment needs two challenges alpha != beta with alpha*beta+(1-alpha)*(1-beta) != 0 (holds in every field with q >= 3, e.g. alpha=0, beta=-1 in odd characteristic; the q=2 field is excluded, where a quadratic with nonzero endpoint sum has at most one root). The derivation reveals the seed coordinates as the first m challenges; a derivation that hides the seed while keeping marginals uniform is a different model. Fiat-Shamir grinding over many seeds and proof-size costs are not priced.",
+  "research_direction": "GKR and sumcheck soundness under challenge derivation and entropy budgets",
+  "prior_art": [
+    {
+      "reference": "Credited: An attained exact adaptive soundness error for an unpacked Keccak-f[1600] GKR verifier over every round count",
+      "relationship": "Exact adaptive error under fresh independent uniform interactive challenges, stated in its limitations. This bundle prices the complementary regime: challenges derived deterministically from an m-element seed, exact frontier (2/q)^min(t,m) attained."
+    },
+    {
+      "reference": "Credited: Exact adaptive error for 24 layers of cubic chi sumcheck with EthLib iota bits",
+      "relationship": "Fresh-challenge adaptive error for the 24-layer schedule. No seed/entropy budget or deterministic derivation is modelled there."
+    },
+    {
+      "reference": "Open PR #632: Bound packed Keccak GKR error across 24 rounds and two adaptive passes",
+      "relationship": "Two sequential passes with fresh seeds and conditional-mass bounds on challenge tapes. This bundle is one execution whose later challenges are deterministic functions of a short seed, with an exact attained count rather than a conditional-mass bound."
+    },
+    {
+      "reference": "Open PR #2059: Binary-batched EthLib Keccak chi round claims: exact one-half soundness floor, attained",
+      "relationship": "Inclusion-bit batching of round claims under one challenge. Different mechanism: claims are combined there; here challenges across layers are correlated through a shared seed and no claims are combined."
+    },
+    {
+      "reference": "EthLib pinned KeccakBits chi (EthLib.Cryptography.Models.KeccakBits.chi)",
+      "relationship": "Upstream anchor: the layer discrepancy is the EthLib chi bit minus the claimed value, and the quadratic chi arithmetization gives degree at most 2."
+    }
+  ],
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-gkr-challenge-entropy-budget-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-gkr-challenge-entropy-budget-frontier.json (no dependencies)."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Credited Keccak GKR adaptive-soundness limitations restrict to fresh independent uniform challenges. Counting surviving histories layer by layer: a causal strategy's first min(t,m) discrepancy polynomials each admit at most 2 roots, and the remaining seed coordinates are free, giving 2^min(t,m) q^(m-min(t,m)); reuse derivation plus an adaptive vanishing quadratic attains it once the seed is revealed. Double collision 2026-12-19: gh open searches 'challenge reuse', 'derived challenges', 'entropy budget', 'challenge tape' (only #632, two fresh-seed passes), 'randomness budget' empty or distinct; slug absent from research (404 both files); credited/open corpus search for entropy-budget/derived-challenge/challenge-derivation found no same-topic entry. Local Lean 4.36 --trust=0 compile, axioms propext/Classical.choice/Quot.sound."
+  },
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. Neighbouring results are cited in prior art and no dependency is reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  }
+}

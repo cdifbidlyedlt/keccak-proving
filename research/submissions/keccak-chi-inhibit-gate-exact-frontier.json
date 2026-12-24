@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact inhibit-gate (INH) frontier of EthLib Keccak chi: formula size seven, depth four, sharp Pareto dichotomy (formal)",
+  "claim": "Anchored to the pinned upstream EthLib (Policy v7): the root theorem first proves that for every EthLib.Cryptography.Hash.Keccak.State A and every bit z<64, bit z of lane a0 of EthLib.Cryptography.Hash.Keccak.chi A equals bit x0+2*x1+4*x2 of the 32-bit truth-table mask 0x9a9a9a9a, where xi is bit z of lane ai of A -- so the mask priced below is exactly the EthLib chi coordinate x0 xor ((not x1) and x2), not a self-defined copy. In the inhibit-gate basis (AND-NOT: the only gate is inh a b = a and (not b), leaves are the five row inputs and constants, no free inverters, XOR, AND, or OR), that coordinate has exact formula size seven and exact depth four, a sharp Pareto dichotomy: a seven-gate depth-five INH formula and an eight-gate depth-four INH formula attain the two optima, every INH formula computing the coordinate has at least seven gates and depth at least four even allowing the other two row lanes and both constants as leaves, and the full five-output chi row is realised by depth-four eight-gate INH formulas. Lower bounds are by finite reflection: projecting masks to the low byte (lanes x3, x4 set to zero), no INH formula of size at most six and no INH formula of depth at most three computes the projected coordinate mask 0x9a.",
+  "novelty": "First exact frontier for Keccak chi in the inhibit-gate (INH / AND-NOT) basis: a fresh sweep found zero inhibit / AND-NOT gate hits in the credited research slugs, in the bricks index, and in GitHub issue search over the track repository. INH is not a parameter variant of the AND-inverter basis of our judging PR #1762, the AOI21 complex-gate reserve, or the implication-gate local candidate: those bases have free inverters, a fused ternary cell, or material implication, while INH is a single non-commutative binary gate whose only inversion is the negated second input -- plain AND, OR, XOR and standalone negation must all be synthesised through inhibit chains, giving a different exact optimum (formula size seven, depth four, versus four gates depth three in AIG/AOI21) and unrelated extremal formulas. NOR was deliberately avoided as the De Morgan dual of the occupied NAND frontier (size eight, depth five); INH has no such dual occupant.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1762 (own, judging): exact AND-inverter-graph frontier of EthLib chi, coordinate size four depth three",
+      "relationship": "Closest card and same coordinate, but a different gate basis: AIG counts binary AND gates with free inverters and free output polarity. INH has one non-commutative gate, inversion only on the second input, and no AND/OR/XOR cells; exact formula size seven and depth four, with unrelated extremal formulas and reflections. Local candidate for after #1762, the AOI21 reserve and the IMP candidate are decided, not to be claimed concurrently."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving NAND frontier PR (competing): formula size exactly eight, depth exactly five per output",
+      "relationship": "NAND is the De Morgan dual basis; its exact optimum (eight/five) differs from INH (seven/four), and INH is not the dual of NAND (the dual of INH is OR-NOT). Extremal formulas and reflections are unrelated."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving chi-literal-and-exact-frontier PR #1290 (competing): literal-AND exact frontier 5n per row",
+      "relationship": "Literal-AND circuits allow both polarities of every input as free literals and count shared AND gates per row. INH formulas have no free literals or inverters, count formula size per coordinate, and the lower bound holds even with ancilla lanes and constants as leaves."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] circuit bounds: exact gate frontiers under inhibit-gate (INH / AND-NOT) basis restrictions.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept credited research slugs (keccak-credited.json), the bricks index (ethpq.org/bricks.json), and GitHub issue search over MuncleUscles/keccak-proving for inhibit / AND-NOT / NOR / NAND on 2026-12-15: inhibit zero hits everywhere; NAND frontier occupied (size eight depth five) so its dual NOR was rejected as a variant. Selected the INH basis as a new structural family with an exact frontier, proved by finite reflection over formula-size generation levels (sizes 0..6) and depth closure (depth at most 3) at byte width; anchored the priced mask to pinned EthLib chi inside the root theorem after the #1323 target-rule rejection. Local candidate only (no PR opened): open-submission cap is one per track; re-check dedup and research-base freshness before opening."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-inhibit-gate-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak] (Policy v7 pinned EthLib; local EthLib checkout's chi/State definitions are identical -- lane a0 of chi A is A.a0 xor ((not A.a1) and A.a2)): run lean --trust=0 with EthLib on LEAN_PATH on the artifact source; it compiles in about 10 s (decide reflections over INH formula-size levels and depth closure) with axioms propext/Classical.choice/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8cF6Aae069f861a1D4F2eAdE2f72297aA6c3B217",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the inhibit-gate (INH) basis after a three-way sweep (credited slugs, bricks index, GitHub search) and rejecting NOR as dual of the occupied NAND frontier, stated and proved the exact coordinate formula-size-seven/depth-four frontier and row depth-four realisation by finite reflection in Lean 4.36.0, anchored the priced mask to pinned EthLib.Cryptography.Hash.Keccak.chi inside the root theorem, and verified locally (lean --trust=0, axioms propext/Classical.choice/Quot.sound). AI-assisted (Muse)."
+  },
+  "limitations": "Coordinate formula size and depth are exact and row depth is exact; the joint row INH size optimum with sharing across the five outputs (DAG rather than formula) is not settled here -- forty gates is a formula-forest upper bound, and the coordinate lower bound does not sum over outputs. Whether a seven-gate depth-four formula exists is also not claimed. INH model only: leaves are the five row inputs and both constants, so the lower bounds already account for ancilla lanes. The EthLib anchor identifies the priced mask with lane a0 of upstream chi (all rows share the same coordinate function); the INH model itself is a truth-table-mask formula, as stated."
+}

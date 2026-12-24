@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi complete pairwise readout with cross-row pairs: exactly 15n+25C(n,2) gates",
+  "claim": "Contribution.result proves the exact cost of the complete pairwise readout of n Keccak chi rows: every chi bit together with every pairwise product of chi bits, within-row and cross-row. For n>=2, no family of m arbitrary helper wires with affine readout computes all these outputs when 2m<30n+25n(n-1), i.e. m<15n+25*C(n,2); the lower bound is against arbitrary helpers, not only AND gates. Conversely that many helpers suffice, and the construction in the proof uses AND gates: the chi product terms x_{i+1}x_{i+2} per row and one product gate per pair of chi bits, with affine readout (chi bit = x_i+x_{i+2}+product term); the root statement records the exact helper count. For the full 320-row Keccak-f[1600] chi layer the exact count is 1,280,800. The chi row is identified with the pinned EthLib chi step at lane level, including the wraparound lane.",
+  "novelty": "The credited within-row pairwise readout (15 gates per row, 4,800 for the layer) explicitly leaves cross-row pair readouts unpriced in its limitations. Cross-row products are the bulk of the complete readout: 25*C(n,2) of the 15n+25*C(n,2) gates, and for 320 rows they raise the exact count from 4,800 to 1,280,800. The proof shows no sharing across rows helps at all: any affine relation among chi bits and pair products (within or cross) is trivial, by restriction to two rows and a single-row independence lemma, so the helper count is forced by dimension. Nearest open neighbours price different readouts: pointwise products of two chi layers and quadratic input readout, neither of which includes all cross-row chi-bit pairs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1262",
+      "relationship": "Credited complete within-row pairwise-AND readout, exactly 15n gates. Its limitations state cross-row pair readouts are not priced; this submission prices exactly those, raising the exact frontier to 15n+25*C(n,2) with a lower bound against arbitrary helpers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1668",
+      "relationship": "Open joint pointwise-product readout of two Keccak chi layers, 15 AND gates per row pair. Pointwise products of two layers only; all cross-row pairs of chi bits within one layer are a different, much larger output family priced here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1669",
+      "relationship": "Open joint chi bits plus complete quadratic input readout, 10 AND gates per row. Input pair products, not chi-bit pair products; the cross-row chi-bit pairs proved here are not covered."
+    }
+  ],
+  "research_direction": "Multiplicative complexity of Keccak chi readout: exact AND/helper frontier for complete pairwise products of chi bits including cross-row pairs",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "title": "EthLib.Cryptography.Hash.Keccak.State at the keccak-proving track pin",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines State and chi used in the lane-level identification of the modelled chi row with the pinned EthLib chi step.",
+        "priority_evidence": "Pinned commit 212d502f4cdecf59985e427a7c31e5a623be5416 is the Policy v7 EthLib revision for the keccak-proving track."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1262",
+        "title": "Complete pairwise-AND readout of the Keccak chi layer costs exactly 15 AND gates per row",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Credited within-row pairwise readout whose limitations explicitly leave cross-row pair readouts unpriced; this submission closes that stated gap.",
+        "priority_evidence": "Credited record pr-1262 in the keccak-proving corpus; duplicate search over credited and open records found no cross-row pair readout pricing."
+      }
+    ],
+    "discovery_basis": "The credited within-row pairwise-AND readout of the Keccak chi layer explicitly leaves cross-row pair readouts unpriced in its limitations. Duplicate search over credited and open keccak-proving records found no cross-row pair readout pricing, so this submission closes that stated gap by proving the exact complete readout count including cross-row pairs, anchored to the pinned EthLib chi step."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/cross-row-pair-readout.json",
+    "reproduce": "Run pnp check research/submissions/cross-row-pair-readout.json --lean against Lean 4.36.0 with the pinned Policy v7 libraries."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof: output/gate/affine-readout model for n chi rows, single-row and two-row relation independence, restriction argument for general n, exact cardinality, helper lower bound by rank-nullity, AND-gate construction, and EthLib chi lane identification."
+  },
+  "limitations": "One chi layer of n>=2 rows with affine readout; the lower bound is against arbitrary helper wires; the upper construction in the proof uses AND gates whose inputs are affine wires or chi bits, while the root statement records the exact helper count rather than a gate-by-gate classification. XOR/NOT gate counts, depth, fanout, lookup/R1CS/GKR arithmetizations, masked or threshold implementations, and composition across rounds with theta/rho/pi/iota are not priced. The EthLib identification is at lane level including the wraparound lane."
+}

@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact pad10*1 frontier of pinned EthLib Keccak padding: fiber is length mod rate, support is first/last byte only, pad size is rate times blockCount (formal)",
+  "claim": "For every positive rate and length len, with the pinned EthLib declarations padding, paddingByte, pad, blockCount, RATE_256 and RATE_512 (imports EthLib.Cryptography.Hash.Keccak), the artifact proves the exact byte-level frontier of Keccak pad10*1: (1) padding rate len has exactly rate - len % rate bytes, between 1 and rate inclusive, so a whole rate of padding is added exactly when len is a multiple of rate; (2) byte i of the padding equals paddingByte rate len i for every i below that size, and paddingByte is 0x81 iff i = 0 and i + 1 = rate - len % rate (the two pad bits share the single padding byte), else 0x01 iff i = 0, else 0x80 iff i + 1 = rate - len % rate, else 0, so the support is exactly the first and last padding bytes; (3) the fiber is exact: padding rate len = padding rate len' iff len % rate = len' % rate, so the padding determines and is determined by the length residue; (4) for every message, pad rate msg has exactly rate * blockCount rate msg.size bytes, strictly more than msg.size, at most msg.size + rate, and divisible by rate, and extracting its first msg.size bytes recovers msg exactly, while blockCount rate len = n + 1 iff n * rate <= len < (n + 1) * rate; (5) at the pinned rates, blockCount RATE_256 len = len / 136 + 1, blockCount RATE_512 len = len / 72 + 1, and the padding sizes are 136 - len % 136 and 72 - len % 72.",
+  "novelty": "No prior entry classifies the pinned EthLib padding functions themselves: on 2026-12-20, all 346 open keccak-proving PR titles contain no padding-fiber, padding-support or blockCount title (the only pad10*1 titles are the rate-defect #516 and the private-length image defect #2609, both gate/defect statements), and the 537 research-branch submission slugs contain no padding-fiber slug; the research-branch submission and artifact files for this slug are both 404. Credited pad entries price AND gates or sponge collisions, not the fiber and support of EthLib padding/paddingByte/pad/blockCount.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #516 EthLib Keccak pad10*1 defect: pad-bit defect 0 iff 8|rate<=200 (open)",
+      "relationship": "Prices the defect of dropped block bytes as a function of rate divisibility. Here, for every positive rate, the padding fiber is exactly the length residue mod rate and the byte support is exactly the first/last padding byte; no gate or defect count is claimed."
+    },
+    {
+      "reference": "keccak-proving PR #2609 multi-block private-length selector defect: stream leaves the pad10*1 image (open)",
+      "relationship": "Characterizes when a private-length stream is outside the pad10*1 image of every message. Here the image-side structure of the pinned padding function itself is classified: size, per-byte values, exact fiber, and pad/blockCount size algebra."
+    },
+    {
+      "reference": "research slug keccak256-pad10-multiblock-sponge (credited)",
+      "relationship": "Multi-block keccak256 equals the FIPS 202 sponge on M || pad10*1 with no cross-length block collisions. Here no sponge or digest statement is made; the pinned padding, paddingByte, pad and blockCount functions are classified directly at both pinned rates."
+    },
+    {
+      "reference": "research slug pad-blocks-free (credited)",
+      "relationship": "Padding layers cost 0 AND gates and commute with the sponge state in a gate ladder. Here the statement is functional, not circuit-theoretic: exact fiber, support and size of the EthLib padding at arbitrary positive rate."
+    },
+    {
+      "reference": "keccak-proving PR #805 EthLib Hasher256 streaming exactness (open)",
+      "relationship": "Streaming absorb associativity and digest equality for Hasher256. Here the one-shot padding primitives underneath are classified for all positive rates, including RATE_512, which the hasher does not use."
+    }
+  ],
+  "research_direction": "Exact functional frontier of pinned EthLib Keccak pad10*1: fiber, byte support and block-count size algebra at both rates.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/commit/212d502f4cdecf59985e427a7c31e5a623be5416",
+        "title": "EthLib pinned commit (EthLib.Cryptography.Hash.Keccak, padding/paddingByte/pad/blockCount/RATE_256/RATE_512)",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned EthLib 212d502f4cdecf59985e427a7c31e5a623be5416 supplies padding, paddingByte, pad, blockCount, RATE_256 and RATE_512, the declarations the root is anchored at; the fiber/support/size frontier is proved here, not upstream material.",
+        "priority_evidence": "Pinned commit 212d502f4cdecf59985e427a7c31e5a623be5416 in the keccak-proving Policy v7 stack (open-policy.json libraries); padding declarations verified against that pin."
+      }
+    ],
+    "discovery_basis": "Direct exact classification of the pinned EthLib padding definitions: padding size from the replicate/setIfInBounds construction, per-byte values by the first/last index cases, fiber from size determining the length residue and padding depending only on that residue, and pad/blockCount size algebra from div/mod. Prior-art scan 2026-12-20 over 346 open PR titles, 537 research-branch slugs and slug-file existence found no padding-fiber/support entry."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-padding-fiber-support-exact-frontier.json",
+    "reproduce": "Lean 4.36.0 with imports [EthLib.Cryptography.Hash.Keccak] (pinned EthLib): compile EthLib.Base.Bytes then EthLib.Cryptography.Hash.Keccak to oleans from the local EthLib tree, then lean --trust=0 on the bundle source with that import exits 0 (about 1s locally); axioms of Contribution.result are propext and Quot.sound, a subset of the allowed three. proof_gate PASS locally. Also run the Open-Mathematics-Check preflight on this PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x064155D1fAAb3c353B975bAFB5CC8a6012F2ce23",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the unclassified pinned padding primitives after scanning open PR titles and research slugs and distinguishing pad gate-cost, defect and sponge-collision entries; proved the exact padding size, per-byte support classification, length-residue fiber, and pad/blockCount size algebra at arbitrary positive rate with RATE_256/RATE_512 specializations; formalized and compiled it against pinned EthLib Keccak and packaged the submission. AI agent work under human direction; no dependencies on credited bundles."
+  },
+  "limitations": "The classification is for the byte-oriented EthLib padding at positive rate; it does not classify bit-oriented padding with a nonzero suffix, does not prove injectivity of pad on messages, and makes no sponge, digest or gate-count claim. Rate 0 is excluded, where the pinned padding is empty for every length."
+}

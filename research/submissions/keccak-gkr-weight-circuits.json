@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Minimum-depth addition networks for both mask tables of the leanVM Keccak GKR verifier",
+  "claim": "WeightCircuit.layers_exact gives two explicit schedules for the stable Keccak GKR verifier at leanVM d3228718. For arbitrary additive commutative monoids and arbitrary wire inputs they compute all sixteen sums of the 47 product coefficients and all sixteen sums of the 24 power inputs. The projection schedule takes 143 binary additions in 6 parallel layers. The weight schedule takes 79 in 5. No binary addition schedule of smaller depth computes the respective table over even one fixed nontrivial additive commutative monoid. The projection lower bound holds for every mask table that decodes the pinned embedding. The scalar obtained by weighting the 16 projection sums is exactly the original verifier scalar for all commutative rings, all instance weights and all received coefficients. For sixteen EthLib KeccakBits states, at each bit position, embed the two operands of the chi product and multiply. Running the projection schedule on the product coefficients and adding the original bits yields exactly the sixteen bits of KeccakBits.chi. With the same 16-term final fold from zero, these two pieces of a checked layer take 238 additions and 16 multiplications. The pinned loops take 417 + 183 = 600 additions and 47 multiplications. The transposed implementation of #673 with the original instance weights takes 386 + 183 = 569 additions and 16 multiplications. These counts exclude the unchanged construction of the powers.",
+  "novelty": "The previous transposition saves multiplications but recomputes overlapping row sums. Here the two tables are compiled into separate shared addition networks with a common certificate checker. Each gate unites disjoint wire supports, so the scalar equality requires no parity cancellation. The lower bound goes in the other direction and allows arbitrary repeated inputs and cancellations. A wire at depth d can respond to at most 2^d isolated input coordinates. The second rows require 47 and 17 coordinates, respectively. Uniqueness of the decoder in #273 forces the wider row even if a different valid decoder is proposed. The construction attains both bounds, saving a further 331 additions per checked layer over #673 while preserving its multiplication count.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/673",
+      "relationship": "Closest result and direct dependency. Reorders the projection bilinear sum to use 16 multiplications and 386 additions. This proof reuses the exact expression equality and supplies a shared network for all inner sums."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/273",
+      "relationship": "Direct dependency. Its two tables and decoder uniqueness result transport the projection depth bound to every correct mask decoder for the pinned embedding."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/732",
+      "relationship": "Uses the same packing in a soundness composition. This proof concerns the arithmetic of two concrete mask applications within a verifier layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/177",
+      "relationship": "Earlier instance-weight factorization. Here the circuit inputs are arbitrary. The new steps are explicit shared programs, verifier scalar equality, gate counts and matching depth lower bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/676",
+      "relationship": "Reduces transport of the 1600 bit weights between layers. This result instead computes the within-pack instance weights and 47-coefficient parity sums."
+    }
+  ],
+  "research_direction": "I-D • Reduce arithmetic in the pinned Keccak GKR product check and next instance weights while preserving the two maps on every input.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L32-L76",
+        "title": "EthLib bit-level Keccak state and chi",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Specifies the two wrapped neighbours and the XOR of the product into the current state bit. The scheduled projection is proved to give this transition for any pack.",
+        "priority_evidence": "Present at 212d502f4cdecf59985e427a7c31e5a623be5416, the EthLib pin for this track."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L30-L139",
+        "title": "Pinned RMFE tables, instance weights and product check",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The projection network reads the 47 product coefficients. The weight network reads the precomputed powers. Both tables match the credited proofs and the pinned Lean verifier. The scalar is compared with the original expression of #673.",
+        "priority_evidence": "Present at the Keccak track pin d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/field.rs#L125-L127",
+        "title": "Addition convention",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "E::sum folds from ZERO, so the final fold of sixteen scalar products counts sixteen additions.",
+        "priority_evidence": "Present at the Keccak track pin d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Keccak.lean#L88-L117",
+        "title": "Formal verifier mask applications",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "keccakInstanceWeights evaluates the 24-bit masks. verifyKeccakLayer reads 47 scalars and uses the projected scalar at the first require.",
+        "priority_evidence": "Present at the Keccak track pin d3228718029c792de015f75f469624ba2ac8f080."
+      }
+    ],
+    "discovery_basis": "Checked the credited and live Keccak PRs, brick index, research tree and the pinned Lean and Rust definitions for both tables, the projection check and weight synthesis. #673 is the closest cost baseline. The schedules were generated by sharing disjoint partial sums under a layer limit, then verified independently. No global minimum gate count is claimed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-weight-circuits.json",
+    "reproduce": "Run pnp check research/submissions/keccak-gkr-weight-circuits.json --lean with the pinned Keccak v7 image and the two credited dependencies."
+  },
+  "dependencies": [
+    {
+      "id": "pr-673-dd4183f58439-9573bfabd1a0",
+      "use": "Use ProjectSwap.result for the scalar value on every input and both exact baseline costs, and eval_sumE and sum_filter for the new final dot product.",
+      "importance": "This binds the shared inner sums to the actual original verifier expression, retaining the earlier saving of 31 multiplications per checked layer."
+    },
+    {
+      "id": "pr-273-c45483b3c4b4-d7b87b5e047d",
+      "use": "Use LeanVmRmfe.decodes_mask and the bitwise embedBits and mulSteps to connect the projection schedule to EthLib chi, LeanVmRmfe.embedTable for the weight sums and LeanVmRmfe.result to transfer the six-layer lower bound to every valid decoding mask table.",
+      "importance": "The decoder uniqueness theorem forces the 47-coordinate row even if a circuit designer is free to choose any masks that decode this encoding."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, designed the two layered addition schedules, proved their certificate checker and the independent depth lower bounds, and connected the projection schedule to both the verifier scalar and the EthLib chi state transition. Used the two credited proofs by exact bundle hash."
+  },
+  "limitations": "Counts the product scalar and the application of the embedding masks to precomputed powers. The model allows free fan-out, routing, copying and zero. It charges binary additions and uses one synchronous layer per gate level. The lower bounds apply to the two maps on arbitrary independent inputs. They do not apply to a fused scalar-only computation or to techniques exploiting relations between powers. The counts apply only to the two verifier computations. The separate chi equivalence also takes the embedding and polynomial product as given. The gate counts are upper bounds. No runtime, memory, compiler, full-verifier cost or new soundness bound is claimed. This optimization preserves the maps in the existing protocol."
+}

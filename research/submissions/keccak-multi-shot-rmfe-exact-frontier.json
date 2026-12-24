@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Multi-shot RMFE exact frontier: s parallel width-d products pack at most s*d Keccak channels, sharp at widths 1, 2, 3",
+  "claim": "For GF(2) RMFE channel packing with s parallel unreduced polynomial multiplications (shots), each operand encoded into width d by arbitrary encoders and all k pointwise products recovered from the s convolutions by an arbitrary decoder, k <= s*d always. This is sharp at small widths: width-3 shots pack k channels iff k <= 3*s, width-2 iff k <= 2*s, width-1 iff k <= s, and packing is monotone in both s and d. Hence the 25 Keccak lanes need exactly 9 width-3 shots (8 impossible), a 64-bit lane word needs exactly 22 width-3 shots (21 impossible), and 32 binary channels need exactly 11 width-3 shots (10 impossible), with LANES*W=1600 in EthLib.",
+  "novelty": "First multi-shot (parallel multiplications) RMFE model on this track: prior credited and open work fixes one multiplication and varies width d*(k), operand asymmetry, readout target, or encoder structure, or counts products for scalar/diagonal readout only. Here the resource is the pair (shots, width) for full pointwise-product recovery, the lower bound k <= s*d holds for arbitrary (nonlinear) encoders and decoder by joint-encoder injectivity and counting, and the exact frontier at widths 1/2/3 is attained by singleton/pair/triple grouping (triple block encoder [a, a xor b xor c, b], decoder reading convolution coefficients 0, 4, and xor of all five). Keywords multi-shot/two-shot/shots/parallel-packing have zero hits in 436 credited research slugs and in open/merged PR titles as of 2026-12-15 rescan; code search multi-shot 0 hits.",
+  "prior_art": [
+    {
+      "reference": "exact-width-32-at-52 and small-widths-exact (credited univariate RMFE widths)",
+      "relationship": "One multiplication, width as sole resource; here shots are a second resource and the exact (s,d) frontier at d=1,2,3 is classified, including 32 channels in 11 width-3 shots."
+    },
+    {
+      "reference": "keccak-bivariate-rmfe-separable-frontier (credited, PR #1302)",
+      "relationship": "One bivariate multiplication for a channel grid; here s univariate multiplications in parallel for a channel list, with a counting bound k <= s*d."
+    },
+    {
+      "reference": "keccak-multivariate-sumcheck-pareto-frontier (in judging, PR #1709)",
+      "relationship": "Sumcheck folding rounds/degree frontier; unrelated resource, no RMFE shots."
+    },
+    {
+      "reference": "multi-product scalar/diagonal RMFE (open PR #1310, closed #1312)",
+      "relationship": "Several products recovering only a scalar dot product or same-operand squares; here all k two-operand pointwise products are recovered, with exact shot counts at widths 1/2/3."
+    },
+    {
+      "reference": "asymmetric-packing-frontier (credited)",
+      "relationship": "Two operand widths in one multiplication; here both operands share width d in each of s multiplications."
+    }
+  ],
+  "research_direction": "Exact GF(2) RMFE width/frontier bounds for binary Keccak channel packing (leanVM#721/#529 territory), extended to parallel multiplications as a resource.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Original core-Lean formalization: joint-encoder injectivity for arbitrary encoders/decoder, binary-code counting (2^k <= 2^(s*d)), explicit singleton/pair/triple block encoders and decoders. Prior-art search 2026-12-15: 436 credited research slugs (bricks) scanned, GitHub open+merged PR titles searched for multi-shot/two-shot/shots/parallel-packing (0 hits), code search multi-shot (0 hits). Rescanned 2026-12-16: GitHub search multi-shot in keccak-proving 0 hits, code search slug 0 hits."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-multi-shot-rmfe-exact-frontier.json",
+    "reproduce": "Run pnp check on this submission; Lean 4.36 imports [EthLib.Cryptography.Hash.Keccak] (root anchored to EthLib LANES/W with LANES=25, W=64 specializations), core proof verified locally with lean --trust=0 exit 0 (upstream constants stubbed LANES=25, W=64, ROUNDS=24), axioms exactly propext/Classical.choice/Quot.sound, no sorry/native_decide/bv_decide. Statement estimate about 6,700B (defs+statement 1,111B source, canonical-rendering factor 6), under the 12,000B gate; confirm with pnp check before claiming."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x74b5B7dce8c9ED4A303b208e82b3B988fDe0C56f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Designed the multi-shot RMFE model and exact width-1/2/3 frontier; wrote and verified the complete core-Lean proof and submission draft."
+  },
+  "limitations": "Exact minimal shot count is classified only for shot widths 1, 2, 3; for width d>=4 only the general bound k <= s*d and monotonicity are claimed (one width-4 shot packing 4 channels is already excluded by prior credited width results, not reproved here). No enrolled milestone or circuit AND-gate bound is asserted. Draft only: no PR opened (keccak open slot held by #1709), not signed or claimed."
+}

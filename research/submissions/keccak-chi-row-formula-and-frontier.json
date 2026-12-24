@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi row formula AND-gate exact frontier: five ANDs, fifteen leaves, triple occurrence per input, extremals rigid (formal)",
+  "claim": "Anchored to EthLib.Cryptography.Models.KeccakBits.chi (via chiOut: EthLib chi applied to the embedded row state at (i%5,0,0), and computes requiring each formula to equal chiOut on all masks): for every forest of five AND/XOR/NOT formulas with no sharing between outputs computing the five Keccak chi row output bits, total AND gates >= 5, total variable leaves >= 15, and every input variable occurs >= 3 times across the forest; at five ANDs every output formula has exactly one AND, and at fifteen leaves every output formula has exactly three leaves with each of its three dependency variables occurring exactly once; the standard chi formulas attain both bounds (5 ANDs, 15 leaves). Formula-forest scope is explicit: no sharing between outputs, so this does not claim circuit multiplicative complexity.",
+  "novelty": "First joint exact frontier for the whole Keccak chi row formula forest: simultaneous AND bound (5), leaf bound (15), per-input triple-occurrence bound, and extremal rigidity at both bounds. Prior cards price iterated single-bit read-once spectra, inverse-chi or De Morgan formula size, or circuit AND complexity with sharing allowed; none prices the row forest jointly with per-input occurrence rigidity. Collision-checked 2026-12-15 against credited submission slugs (444 in research tree; formula/read-once/leaf-occurrence slugs 0), bricks (none), and open/merged PR titles.",
+  "prior_art": [
+    {
+      "reference": "credited ledger + open PRs (scout 2026-12-15)",
+      "relationship": "Exact read-once formula spectrum of iterated Keccak chi (closed #1414) prices iterated single-bit leaf/gate minima; exact multiplicative formula complexity of inverse chi (open #1354/#1774) prices the inverse row; De Morgan formula size 9600 leaves (open #1074) uses a different basis/scope; exact XOR-AND multiplicative complexity of one chi row is five (open #687) allows circuit sharing; credited keccak-chi-binary-gate-basis-exact-frontier prices circuit bases. None gives the joint row-forest AND/leaf/occurrence frontier with extremal rigidity proved here."
+    }
+  ],
+  "research_direction": "keccak-proving: Keccak chi formula complexity exact frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned upstream stack declaration predating this submission.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Upstream anchor: EthLib.Cryptography.Models.KeccakBits.chi/xy/State define the chi row outputs used in the root statement via chiOut/computes.",
+        "title": "EthLib KeccakBits model (EthLib/Cryptography/Proofs/Models/KeccakBits.lean @7e6e4b9152463e04e21d1597bcfcd17cd3ca823c)"
+      }
+    ],
+    "discovery_basis": "new structural family exact frontier, collision-checked against credited ledger, bricks (none) and open/merged PR titles"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-row-formula-and-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-chi-row-formula-and-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x180016a26a881e18dD2596750D6C788690e901CB",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected new structural family after credited-ledger, bricks and open/merged PR collision checks; proved the joint exact AND/leaf/occurrence frontier with extremal rigidity anchored to EthLib KeccakBits.chi; verified with Lean 4.36.0 --trust=0 against the real pinned EthLib module, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "limitations": "Formula forests only: five separate AND/XOR/NOT formulas, no sharing between outputs; the five-AND bound therefore does not improve circuit multiplicative complexity with sharing. Bounds are for one chi row (five output bits)."
+}

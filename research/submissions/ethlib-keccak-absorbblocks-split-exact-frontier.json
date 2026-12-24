@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact block-split frontier of pinned EthLib Keccak absorbBlocks: lawful-monad split, exact read fiber and parity, exact permutation count (formal)",
+  "claim": "For the pinned EthLib declarations Internal.absorbBlocks, Internal.absorbBlock, Internal.blockLane, RATE_256 and RATE_512 (imports EthLib.Cryptography.Hash.Keccak), the artifact proves the exact frontier of the block-absorbing loop of FIPS 202 Algorithm 8 step 6: (1) in every lawful monad, for every permutation action f, rate, lane reader read, counts a and b, start offset and state S, absorbing a + b blocks from start equals absorbing a blocks from start and then b blocks from start + a * rate, so a multi-block absorb splits at exactly that offset with no block repeated or skipped; (2) for an arbitrary monad, only the read points start + k * rate + 8 * i with k < n, i < 25 and 8 * i + 8 <= rate can matter: two readers agreeing on exactly those points give identical n-block absorbs, so capacity lanes, lanes past 24 and straddling lanes are never read; (3) with the identity permutation this is sharp in parity form: two readers give the same final state iff for every lane i < 25 the XOR parity of their block lanes over the n blocks agrees, so colliding read points at small rates cancel exactly in pairs and no other reader difference is invisible; (4) the permutation is called exactly n times: running absorbBlocks in a counting state monad that applies g and increments a counter ends at counter n with the same state as the plain g-iteration, for every g, rate, reader and start; (5) at the pinned rates the split offset is exactly start + 136 * a for RATE_256 and start + 72 * a for RATE_512.",
+  "novelty": "No prior entry classifies the pinned EthLib Internal.absorbBlocks loop: on 2026-12-21, all 313 open keccak-proving PR titles and all 553 research-branch submission slugs contain no absorbBlocks, block-split, laneAt or bytesOfLane title or slug, GitHub code search for absorbBlocks in the repository returns 0 results, and the research-branch submission and artifact files for this slug are both 404. Closest entries treat Hasher256 streaming, single-byte injection, dropped-byte defects or whole-sponge byte sensitivity; none states the lawful-monad block split, the exact read-point set, the parity fiber, or the exact permutation count of absorbBlocks itself.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #805 EthLib Hasher256 streaming exactness (open)",
+      "relationship": "Hasher-level absorb associativity, digest equals one-shot keccak256 for every split, and its permutation count. Here the primitive underneath: absorbBlocks at arbitrary rate, reader, start and lawful monad, with the exact split offset start + a * rate, the exact read-point set, the identity-permutation parity fiber, and the count for arbitrary g."
+    },
+    {
+      "reference": "keccak-proving PR #2724 xorBlockByte exact byte-absorb frontier (open)",
+      "relationship": "Classifies the single-byte injection xorBlockByte used for the two pad bits. Here the whole-block loop absorbBlocks/absorbBlock/blockLane: block decomposition, which reader points are ever consulted, and when two readers are indistinguishable."
+    },
+    {
+      "reference": "keccak-proving PR #516 EthLib Keccak pad10*1 defect (open)",
+      "relationship": "Prices dropped block bytes as a rate-divisibility defect count. Here no defect count: the exact set of read points start + k * rate + 8 * i (k < n, i < 25, 8 * i + 8 <= rate) and the parity fiber, including cancellation of colliding points at small rates."
+    },
+    {
+      "reference": "keccak-proving PR #2563 sponge byte-sensitivity exact read fiber for EthLib Keccak-256 (open)",
+      "relationship": "State-injective absorption and exact read fiber at the full Keccak-256 sponge level. Here the fiber of the absorb loop itself at arbitrary rate and start, in per-lane XOR-parity form, before any permutation or padding is fixed."
+    },
+    {
+      "reference": "keccak-proving credited ethlib-keccak-padding-fiber-support-exact-frontier (merged, PR #2674)",
+      "relationship": "Classifies the padding bytes padding/paddingByte/pad/blockCount and their fiber. Here the complementary state-side loop that absorbs the padded blocks, absorbBlocks, with its split law and exact permutation count at RATE_256 and RATE_512."
+    }
+  ],
+  "research_direction": "Exact frontier of pinned EthLib Keccak absorbBlocks: lawful-monad block split, exact read fiber and parity, exact permutation count.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/commit/212d502f4cdecf59985e427a7c31e5a623be5416",
+        "title": "EthLib pinned commit (EthLib.Cryptography.Hash.Keccak, Internal.absorbBlocks/absorbBlock/blockLane/RATE_256/RATE_512)",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned EthLib 212d502f4cdecf59985e427a7c31e5a623be5416 supplies Internal.absorbBlocks, Internal.absorbBlock, Internal.blockLane, RATE_256 and RATE_512, the declarations the root is anchored at; the block-split law, read-point frontier, parity fiber and permutation count are proved here, not upstream material.",
+        "priority_evidence": "Pinned commit 212d502f4cdecf59985e427a7c31e5a623be5416 in the keccak-proving Policy v7 stack (open-policy.json libraries); xorBlockByte and xorLane declarations verified against that pin."
+      }
+    ],
+    "discovery_basis": "Open PR titles, research-branch submission slugs and GitHub code search in MuncleUscles/keccak-proving were scanned on 2026-12-21 (313 open titles, 553 slugs, code search absorbBlocks total_count 0, slug files 404 on research); the closest entries are the Hasher256 streaming, xorBlockByte, pad10*1 defect, sponge byte-sensitivity and credited padding entries distinguished in prior_art, none of which classifies absorbBlocks."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-absorbblocks-split-exact-frontier.json",
+    "reproduce": "Lean 4.36.0 with imports [EthLib.Cryptography.Hash.Keccak] (pinned EthLib): compile the bundle source assembled after that import with lean --trust=0 against the pinned EthLib oleans; it exits 0 in about 2s locally. Axioms of Contribution.result are propext and Quot.sound, a subset of the allowed propext, Classical.choice and Quot.sound. proof_gate PASS locally. Also run the Open-Mathematics-Check preflight on this PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x064155D1fAAb3c353B975bAFB5CC8a6012F2ce23",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the unclassified pinned absorbBlocks loop after scanning open PR titles, research slugs and code search and distinguishing Hasher streaming, byte-absorb, defect, sponge-sensitivity and padding entries; proved the lawful-monad block split at start + a * rate, the exact read-point set, the identity-permutation parity fiber and the exact permutation count, specialized to RATE_256 and RATE_512; formalized and compiled it against pinned EthLib Keccak and packaged the submission. AI agent work under human direction; no dependencies on credited bundles."
+  },
+  "limitations": "The split law is stated for lawful monads, as monad laws are necessary; the parity fiber is for the identity permutation, since a general permutation can identify more readers, while the read-point sufficiency holds in any monad. It does not classify the full sponge, padding, any digest, or gate counts, and rates are arbitrary naturals, not only sponge rates."
+}

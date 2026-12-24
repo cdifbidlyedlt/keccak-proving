@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Fredkin-gate frontier of pinned EthLib Keccak chi: two controlled-swap gates per bit, one impossible even with constant ancillae",
+  "claim": "In the Fredkin (controlled-swap) network model on eight wires initially a, not a, b, not b, c, not c, false, true, where a gate swaps two target wires exactly when a third distinct control wire is true and cost is the number of gates, any wire that computes bit z of lane 0 of the pinned EthLib Keccak chi step, (chi A).a0, from bit z of A.a0, A.a1, A.a2 for every state A and every z < 64 requires at least two Fredkin gates, and two gates suffice for every A and z: swap b and not b under control a, then swap a with that wire under control c. One gate cannot suffice even using the constant ancilla wires, because every wire after one gate is an initial literal or constant, or a multiplexer of three initial wires, and no such multiplexer equals the pinned chi lane formula a0 xor ((not a1) and a2) read bit by bit.",
+  "novelty": "First exact Fredkin-gate (controlled-swap, reversible conservative gate) frontier for Keccak chi, stated directly on the pinned EthLib chi step at ethereum/EthLib@212d502f (fredkin/cswap/controlled-swap: 0 credited slugs among 444, 0 keccak bricks among 177, 0 of 765 open + 519 merged PR titles, code and issue search empty, rescan 2026-12-16 still 0): chi costs exactly two Fredkin gates per bit even though both constant ancilla wires and all dual-rail literals are free, because one controlled swap can only produce a literal, a constant, or a multiplexer of initial wires.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1759 comparator-network frontier (merged, credited 150)",
+      "relationship": "Comparator replaces a pair by (min,max)=(AND,OR), exactly 5 gates per bit. This submission uses Fredkin gates: a third control wire conditionally swaps two target wires (reversible, conservative, only permutes values, produces no new logic value), exactly 2 gates per bit; gate semantics, count, and lower-bound method (one-gate multiplexer classification vs dependency-union invariant) all differ."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #780 reversible Toffoli frontier (closed)",
+      "relationship": "Chi layer exactly 5 Toffoli per row, 1,600 for the full layer, arbitrary ancilla. Toffoli is controlled-NOT (flips a target); Fredkin is controlled-SWAP (exchanges two targets, Hamming weight conserved). This is a per-bit exact lower bound plus construction with constant ancillae free, still 2 gates; #780 gives no Fredkin count."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1457 ternary gate basis (closed)",
+      "relationship": "Majority/MUX basis, at least 6 per row. A MUX is a ternary single-output gate with freely chosen inputs. A single Fredkin target wire has multiplexer form, but the gate simultaneously swaps two wires, the control must be an existing network wire and stays unchanged, and wire count is conserved; the lower bound proves one gate yields at most a three-literal multiplexer, which cannot equal chi. The conclusion is a Fredkin network gate count, not a MUX count."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1294 majority-gate complexity (closed)",
+      "relationship": "Majority threshold basis, exactly 5 per row. This is the controlled-swap basis at 2 per bit; basis and cost unit differ, not a retry."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1099 every binary gate basis (merged)",
+      "relationship": "Binary gate g(affine,affine) with free affine readout, exactly 5 per chi row. Fredkin is a three-wire gate with no free affine readout and two targets written back; 5 there is per row, 2 here is per bit with no affine help."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1279 every ternary gate basis (closed)",
+      "relationship": "Arbitrary ternary single-output gate g(affine,affine,affine), exactly 5 per row. Fredkin writes back two target wires and leaves the control wire unchanged; it is not a ternary single-output gate."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1532 in-place chi ancilla frontier (closed)",
+      "relationship": "Counts AND updates and ancilla (7n with no temp, 5n with one garbage temp). This counts Fredkin gates, with both constant ancillae free yet a 2-gate lower bound; cost model differs."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1769 clean-ancilla reversible-pebbling frontier (open)",
+      "relationship": "Counts reversible pebbling evaluations and live wires (10n-g). This is an exact Fredkin gate-count frontier, with no pebbling schedule."
+    }
+  ],
+  "research_direction": "Keccak chi circuit bounds in new gate families: exact Fredkin-gate frontier over pinned EthLib chi",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1007/978-3-642-40350-3_1",
+        "title": "The Keccak reference / Keccak-f[1600] chi step definition",
+        "relationship": "Defines the chi step whose lane formula a0 xor ((not a1) and a2) is analyzed here.",
+        "priority_evidence": "Keccak reference defines chi as the only nonlinear step of Keccak-f[1600].",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michael Peeters",
+          "Gilles Van Assche"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "Pinned EthLib Keccak chi and State declarations",
+        "relationship": "Root theorem quantifies the pinned chi/State declarations (chi at Keccak.lean:353, State at :51); lower-bound hypothesis and construction conclusion are equalities for pinned chi output bits.",
+        "priority_evidence": "Pinned version from keccak open-policy.json; lane formula A'[x,y] = A[x,y] xor ((not A[(x+1)%5,y]) and A[(x+2)%5,y]).",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Three-way rescan: 444 credited research-branch slugs, 177 keccak-proving bricks, and 765 open + 519 merged PR titles contain no fredkin/cswap/controlled-swap/conservative-gate result; code and issue search for fredkin, cswap, controlled-swap, controlled swap empty, repeated 2026-12-16 before submission with total 0 each and author open PRs 0. Fredkin model boundary: eight wires (six dual-rail literals plus false/true constant ancillae), a gate swaps two distinct target wires exactly when a third distinct control wire is true, control unchanged, cost is gate count."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-chi-fredkin-gate-frontier.json",
+    "reproduce": "Local true-pinned check: compiled pinned EthLib closure (EthLib/Cryptography/Hash/Keccak.lean + EthLib/Base/Bytes.lean at 212d502f) to oleans, then ELAN_HOME=~/workspace/ethpq/.elan flock state/lean.lock env LEAN_PATH=<pinned-src> lean --trust=0 proofs/ethlib-keccak-chi-fredkin-gate-frontier.lean exits 0 (Lean 4.36.0), axioms only propext, Classical.choice, Quot.sound; pnp check syntax-pass, estimatedStatementBytes 10025."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x065C68ad5d9265A53d6C6F41588B9571AAF8dE35",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the Fredkin controlled-swap family after three-way collision rescan, classified all one-gate wires as literals, constants, or three-wire multiplexers to prove the lower bound, found the two-gate construction, anchored the root theorem on pinned EthLib chi/State, and wrote the self-contained Lean proof."
+  },
+  "limitations": "Per-output-bit exact count for lane 0 of the pinned EthLib chi step in the eight-wire Fredkin model with free dual-rail literals and both constant ancilla wires, gates on three distinct wires; other lanes have the identical lane formula but are not separately formalized, and row/layer counts with gates shared across bits or rows are not claimed exact (five disjoint bit networks give a 10-gate row construction, 3,200 for the full layer). Garbage-wire contents after the construction are not classified."
+}

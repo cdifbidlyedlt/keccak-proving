@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "PolyRMFE packing Keccak chi AND gates: encoder code never MDS beyond redundancy one, exact Singleton-defect dichotomy",
+  "claim": "For a binary polynomial RMFE packing Keccak chi AND gates -- linear encoder emb : (Fin k -> ZMod 2) -> Polynomial (ZMod 2) with codeword coefficients vanishing at degree >= d, and linear decoder proj recovering, from the single unreduced binary polynomial product emb u * emb v, the chi AND gate vector chiAnd u v, whose channel i is lane 0 of EthLib Keccak chi on the state with lane 1 = complement of u i and lane 2 = v i (so chiAnd u v = fun i => u i * v i) -- let delta lower-bound the support weight of every nonzero codeword. We prove the exact Singleton-defect dichotomy of the encoder code: delta <= d - k + 1 always, and for k >= 3 with redundancy at least two (k + 2 <= d) the encoder code is never MDS, delta <= d - k. Both bounds are sharp inside this chi-packing PolyRMFE class: defect one is attained at (k, d, delta) = (4, 7, 3) and the MDS boundary delta = d - k + 1 at (3, 4, 2), by explicit encoder/decoder pairs. Hence a packed chi-AND RMFE encoder with redundancy >= 2 and at least 3 channels corrects at most d - k - 1 erasures, one fewer than Singleton allows, and this loss is exact.",
+  "novelty": "First minimum-distance / MDS-defect classification of the encoder code of a PolyRMFE packing Keccak chi AND gates: credited, bricks and open+merged title/body searches for encoder MDS / Singleton / minimum distance return no RMFE encoder result (nearest: #682 annihilators, #1719 sparsity, #1803 update cost, chi graph-code list decoding #1534). The packed operation is the EthLib chi nonlinear term itself: the decoder must recover chiAnd u v, defined lane-wise from EthLib.Cryptography.Hash.Keccak.chi, from the unreduced product, and both sharpness witnesses are explicit chi-packing encoder/decoder pairs. New content: Singleton defect at least one for k >= 3, redundancy >= 2, exact boundary cases (4,7,3) and (3,4,2), capping erasure correction at d-k-1.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #682, low-weight encoder outputs of a silent place are annihilator-heavy",
+      "relationship": "Merged result about annihilators of low-weight encoder outputs at a silent place. It does not bound the minimum distance of the encoder code, gives no Singleton/MDS defect classification, and no sharp (k,d,delta) boundary examples."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1719, RMFE encoder sparsity dichotomy: arbitrary sparsity 1, additive exactly k",
+      "relationship": "Open result classifying encoder sparsity (row/column weight), not codeword minimum distance. Sparsity of the encoder matrix does not determine the Singleton defect of the encoder code; no delta <= d-k bound or MDS exclusion."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1803, update-cost-one RMFE exact classification: monomial columns iff exponent set is three-term-AP-free",
+      "relationship": "Open classification of update-cost-one encoders by exponent sets. Different resource (update cost / monomial structure); it does not address minimum distance, erasure correction, or MDS defect of the encoder code."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1198, chi row graph code minimum distance 2 (closed)",
+      "relationship": "Minimum distance of a chi row graph code, not of a PolyRMFE encoder code; a single value 2 for a graph construction, with no Singleton-defect dichotomy in k and d and no unreduced polynomial product."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1928, same dichotomy without chi anchoring (heads a67fc47f, 7c8b26da, 8ea42913)",
+      "relationship": "Same mathematical result, stopped proof-invalid before merit judging three times: twice for canonical theorem+definitions over the 32,768-byte pilot limit (trackers 7843743942, 7845019352), then, after compression to 13,983 canonical bytes, for the target rule that the root statement must use an upstream declaration (tracker 7846806191) -- the packed AND was stated coordinatewise with no upstream declaration. This revision restates the packed operation as chiAnd, defined directly from EthLib Keccak chi lane 0, so the RMFE predicate in the root statement is about packing the actual chi AND gates; chiAnd_eq proves it equals coordinatewise AND, and the bound and sharp witnesses are unchanged. Not a new or split result."
+    }
+  ],
+  "research_direction": "GF(2) PolyRMFE packing Keccak chi AND gates: encoder-code minimum distance, Singleton defect, erasure resilience.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/682",
+        "title": "Low-weight encoder outputs of a silent place are annihilator-heavy",
+        "relationship": "Closest credited encoder-weight result; distinguished as annihilator structure, not minimum-distance classification.",
+        "priority_evidence": "Three-gate duplicate check 2026-12-15: credited slugs, bricks index, and open+merged PR title/body searches for encoder MDS/Singleton/minimum distance returned no RMFE encoder result.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1719",
+        "title": "RMFE encoder sparsity dichotomy: arbitrary sparsity 1, additive exactly k",
+        "relationship": "Closest open encoder result; sparsity dichotomy, not code distance.",
+        "priority_evidence": "Open PR search 2026-12-15, rechecked before submission.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Encoder-code Singleton defect for binary PolyRMFE packing chi AND gates: restriction-kernel weight counting gives defect at least one for k>=3, redundancy>=2; explicit matrix search found sharp (4,7,3) and boundary (3,4,2) pairs; chiAnd is lane 0 of EthLib chi on the gate state and equals coordinatewise AND by a per-bit decide."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/poly-rmfe-chi-and-encoder-singleton-defect-dichotomy.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/poly-rmfe-chi-and-encoder-singleton-defect-dichotomy.json --lean; locally the source compiles under Lean 4.36.0 with lake env lean --trust=0 -DwarningAsError=true in the EthLib environment, axioms exactly propext, Classical.choice, Quot.sound, passes a local nanoda precheck (16,050 declarations, no _private.Candidate), and pp.all of the root theorem plus RMFE/Sharp/chiAnd definitions measures about 6 KB, far below the 32,768-byte canonical limit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C06A9ec18D1da05498d669C0394f37f418C132",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated the PolyRMFE encoder Singleton-defect dichotomy, ran the three-gate duplicate check, found the sharp matrix witnesses, wrote and locally verified the Lean proof, and assembled the submission with AI agent assistance."
+  },
+  "limitations": "Linear PolyRMFE encoders/decoders over ZMod 2 packing chi AND gates via the unreduced polynomial product only; nonlinear encoders and quotient-ring/extension-field RMFE variants are not covered. Sharpness at (4,7,3) and (3,4,2); exact maximum delta for general (k,d) beyond the defect-one cap is not determined. Restatement note: PR #1928 versions of this result were stopped proof-invalid (0 points, merit not judged) for canonical size over 32,768 bytes, then for a root statement using no upstream declaration; this revision anchors the packed operation in EthLib Keccak chi (chiAnd) at identical mathematical strength."
+}

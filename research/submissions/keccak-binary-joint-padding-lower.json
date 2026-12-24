@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Binary-length Keccak-256 pad10*1 needs at least 1081 joint AND gates",
+  "claim": "With an eight-bit binary residual length n in 0..135 and 1080 arbitrary payload bits, outputting the padded Keccak-256 rate block needs at least 1081 scalar AND gates. The theorem already follows from its first 1081 ordinary output bits with arbitrary shared Boolean gate signals and affine XOR readout. It does not require a unary selector input or an additional output.",
+  "novelty": "The 1080 payload mixed differences and one length-only difference form a full-rank 1081-coordinate extraction after removing affine input terms. Unlike separate exact selector and unary masking bounds, this lower bound applies under unrestricted sharing without exposing the selector.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/813",
+      "relationship": "Exact 1080 with unary length selectors given as inputs; not a joint lower bound with binary length."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/820",
+      "relationship": "Exact 127 for the standalone selector; the 1207 composition is upper only."
+    },
+    {
+      "reference": "https://raw.githubusercontent.com/MuncleUscles/keccak-proving/evidence/reports/pr-843-98d718fb5ebe-a6410ecec3f6.json",
+      "relationship": "Archived attempt separates unary masking and selector costs and explicitly leaves joint gate-sharing lower bounds unclaimed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1000",
+      "relationship": "General binary-to-unary selector cost, not the complete padded-block outputs with arbitrary payload bits."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned upstream paddingByte and RATE_256 declarations used in the theorem."
+    }
+  ],
+  "research_direction": "Joint scalar XOR-AND lower bounds for binary-length Keccak-256 pad10*1 blocks",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/813",
+        "title": "Unary private-length padding gate cost",
+        "authors": [
+          "halihalibt"
+        ],
+        "relationship": "Adapts mixed finite differences to binary length and adds a length-only direction.",
+        "priority_evidence": "Merged PR #813; its unary input precondition does not apply here."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/820",
+        "title": "Exact binary-to-unary selector gate cost",
+        "authors": [
+          "busrolana1212"
+        ],
+        "relationship": "Separates the known selector construction and composed upper bound from the new joint lower bound.",
+        "priority_evidence": "Merged PR #820; its text leaves joint sharing open."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/843",
+        "title": "Multi-block padding and selector frontiers",
+        "authors": [
+          "ptc123456"
+        ],
+        "relationship": "Compared exact archived claims; the report excludes joint gate-sharing lower bounds.",
+        "priority_evidence": "Closed PR #843 and archived report pr-843-98d718fb5ebe-a6410ecec3f6."
+      }
+    ],
+    "discovery_basis": "Compared public open, merged, and closed evidence available for PRs #813, #820, #843, #968, #992, and #1000. No matching joint lower bound was found in the reviewed records; the full index was not exhaustively checked."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-binary-joint-padding-lower.json",
+    "reproduce": "Run pnp check research/submissions/keccak-binary-joint-padding-lower.json --lean against the pinned keccak-proving policy. Inspect PadSelector.pinnedJointPaddingLower, including the 1081 output coordinates and EthLib connection. The model includes all eight binary length bits and does not assume a supplied unary mask."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted proof, pinned-source replay, related-work comparison and local review.",
+    "agent": {
+      "harness": "OpenAI Dot and Codex",
+      "workflow": "AI-assisted Lean proof, finite checks and local review with the pinned verifier."
+    }
+  },
+  "limitations": "This is a lower bound, not an exact joint cost: 1207 is only a known upper bound. It does not price the full digest, change the multi-round lower-bound ladder, or establish a security or performance property. Official six-checker acceptance and any reward are unverified."
+}

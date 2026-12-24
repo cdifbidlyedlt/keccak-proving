@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact supplementary bits for field reduction of a pinned Keccak chi lane",
+  "claim": "For lane (0,0) of EthLib chi with lane 0 zero and lanes 1 and 2 filled by the complement of x and by y, respectively, a binary-linear reader on one field product of two arbitrary encodings forces at least 148 field bits. For ordinary polynomial packing followed by field reduction π, put W equal to the span of raw products and r equal to dim D(W ∩ ker π), where D reads the raw products. Exactly r supplementary bits suffice. Even arbitrary signals require at least r under linear recovery. At field size 128 bits, r is at least nine.",
+  "novelty": "Opposite chains extend #455 to unequal inputs and improve #1211. The exact correction cost transfers to a pinned chi lane. The AND embedding is prior technique.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/455",
+      "relationship": "Prior 3/7 bound and chain argument for shared additive input."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1211",
+      "relationship": "Prior 2k−1 field bound for arbitrary unequal encoders."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/772",
+      "relationship": "Related shared-linear result for polynomial quotients."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/741",
+      "relationship": "Unreduced 114-coefficient optimum at 64 channels."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Pinned specification for the actual chi lane used by the theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1956",
+      "relationship": "Nearby public EthLib chi anchoring and a different polynomial-width bound. This work does not claim priority for the anchoring technique."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1580",
+      "relationship": "Earlier C18 submission of the general theorem, closed at the target gate before merit. The entire theorem is retained and is used to prove the pinned lane claim."
+    }
+  ],
+  "research_direction": "Binary polynomial packing of Keccak chi lanes",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/455",
+        "relationship": "Already gives 7k ≤ 3m+6 for shared additive inputs via four consecutive words and same-side products. The chain idea and constant are prior. Here the two input maps can be unrelated, so that square argument is unavailable.",
+        "title": "Binary-field RMFE lower bound for a shared encoder",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "priority_evidence": "Public GitHub PR and dated theorem statement linked above precede this extension."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1211",
+        "relationship": "Proves 2k−1 ≤ m with two arbitrary encoders and a linear reader. I use the same model and improve the leading constant by pairing opposite chains.",
+        "title": "Asymmetric binary field RMFE needs width at least 2k−1",
+        "authors": [
+          "williamscarried0-netizen"
+        ],
+        "priority_evidence": "Public GitHub PR and dated theorem statement linked above precede this extension."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/772",
+        "relationship": "Bounds jointly decoded modular products with a shared linear encoder and a factor count. The present field comparison permits different encoders and measures partial recovery of the original polynomial output.",
+        "title": "Binary Keccak packing modulo any polynomial with joint CRT decoding",
+        "authors": [
+          "playfaculty"
+        ],
+        "priority_evidence": "Public GitHub PR and dated theorem statement linked above precede this extension."
+      }
+    ],
+    "discovery_basis": "Public Keccak and RMFE prior art search. Existing constants and techniques are attributed. The C18 proof develops the unequal-encoder bound and the exact residue-loss formula."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/c18-ethlib-chi-residue-loss.json",
+    "reproduce": "Run pinned Policy v7 isolated verification and inspect Reduction.chi_recovery. Reduction.result retains the original general statement."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "contributions": "alaminvyn with OpenAI Codex. Developed the asymmetric chain bound and exact loss theorem in C18. This revision proves and uses the pinned EthLib chi lane correspondence.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Applies to the specified single multiplication with binary-linear output recovery. It gives no lower bound for unrestricted chi circuits, no change to the optimal unreduced 114-coefficient width, and no claim that a deployed prover uses the proposed reduction."
+}

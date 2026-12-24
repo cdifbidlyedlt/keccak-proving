@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Cubic Keccak chi sumcheck: three bad challenges iff (1-a)(1-b)(1-c) differs from abc, always attained for |S| at least four",
+  "claim": "Contribution.result proves the exact bad-challenge frontier of one cubic Keccak chi sumcheck round. In signed encoding (true maps to -1, false to 1) the pinned EthLib chi gate EthLib.Cryptography.Models.KeccakBits.chi is the cubic chiPoly x y z = x * (1 - (1+y)(1-z)/2), stated and proved in the root theorem for every state and coordinate over every field with 2 != 0. A cheating prover's residual round polynomial is therefore a cubic cub c3 c2 c1 c0 with cub 0 + cub 1 = Delta != 0, Delta the false-claim gap. For every finite challenge set S the root theorem proves in one conjunction: (1) at most three challenges in S are bad, i.e. the residual vanishes there; (2) three bad challenges are attained if and only if S contains distinct a b c with (1-a)(1-b)(1-c) != a*b*c; (3) every challenge set with at least four points attains three bad challenges. Hence the per-round soundness error 3/|S| of cubic chi sumcheck is sharp for every usable challenge set, 128-bit security in one round forces |S| >= 3 * 2^128, and the only challenge sets escaping three bad challenges have at most three points, such as {0, 1, t} where the bracket condition fails. The root theorem literally references EthLib.Cryptography.Models.KeccakBits.chi, State and xy.",
+  "novelty": "The cubic chi sumcheck degree bound of three bad challenges per round and its grinding consequences over KoalaBear extensions are known, as is the exact attainability frontier for the quadratic characteristic-two round, where complementary-pair challenge sets beat the degree bound. What is not recorded is when the cubic bound is attainable as a function of the challenge set: the exact algebraic condition (1-a)(1-b)(1-c) != a*b*c on a distinct triple in S, and the classification that every set with at least four points satisfies it, so no challenge-set design with four or more points can beat the 3/|S| per-round error of cubic chi sumcheck, in contrast to the quadratic characteristic-two case. Searches over open, closed and merged PRs for cubic chi sumcheck, challenge set sumcheck, bad challenges and endpoint challenge sumcheck found the adaptive-error and grinding papers and a cap-closed challenge-set size floor, none of which states the attainability condition or the four-point classification.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #1648: Cubic Keccak chi sumcheck grinding frontier: exactly 99/6/0 bits over KoalaBear^1/^4/^5 for 128-bit",
+      "relationship": "Prices grinding for one cubic chi sumcheck round from the three-bad-challenge bound over specific KoalaBear extensions. Here the attainability of three bad challenges is classified exactly for every challenge set in every field with 2 != 0: the bracket condition on a distinct triple, always satisfied once |S| >= 4."
+    },
+    {
+      "reference": "keccak-proving PR #754: Exact adaptive error for 24 layers of cubic chi sumcheck with EthLib iota bits",
+      "relationship": "Composes the per-round cubic bound over 24 layers. Here a single round is classified at the challenge-set level: which sets attain the worst case of three bad challenges, and the proof that all sets of size at least four do."
+    },
+    {
+      "reference": "keccak-proving PR #1367: Keccak chi quadratic sumcheck in characteristic two: exact bad-challenge frontier is 2, or 1 for complementary-pair challenge sets",
+      "relationship": "The quadratic characteristic-two analogue, where complementary-pair challenge sets beat the degree bound. The cubic case behaves differently: the escaping sets have at most three points, so no usable challenge-set design beats 3/|S|."
+    },
+    {
+      "reference": "keccak-proving PR #1758: Keccak cubic sumcheck challenge set floor: 3*2^128 per round, 72*2^128 over 24 rounds at 128-bit",
+      "relationship": "Cap-closed relay stating challenge-set size floors from the three-bad-challenge bound. Here the sharpness of that bound is classified: three bad challenges are attained iff a distinct triple in S satisfies the bracket condition, which every set of size at least four does."
+    }
+  ],
+  "research_direction": "keccak: GKR/sumcheck cubic chi round exact bad-challenge attainability frontier, bracket condition (1-a)(1-b)(1-c) != abc, always attained for |S| >= 4",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines the Keccak chi step whose signed-encoding cubic chiPoly is the honest round polynomial of the cubic chi sumcheck round classified here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://doi.org/10.1145/1993636.1993745",
+        "title": "Delegating Computation: Interactive Proofs for Muggles",
+        "authors": [
+          "Shafi Goldwasser",
+          "Yael Tauman Kalai",
+          "Guy N. Rothblum"
+        ],
+        "relationship": "The GKR protocol whose per-layer sumcheck rounds for the Keccak chi layer have cubic round polynomials; this paper classifies exactly when the three-bad-challenge soundness bound of one such round is attained.",
+        "priority_evidence": "Published at STOC 2008."
+      }
+    ],
+    "discovery_basis": "A cubic residual cub with cub 0 + cub 1 = Delta != 0 and three distinct roots a b c factors as cub t = c3 (t-a)(t-b)(t-c), so Delta = c3 ((1-a)(1-b)(1-c) - abc); three bad challenges therefore force the bracket condition, and scaling the factored cubic by Delta / ((1-a)(1-b)(1-c) - abc) attains them whenever it holds. A fourth bad challenge forces c3 = 0 and then cub identically zero, contradicting Delta != 0. For |S| >= 4 a suitable triple always exists: if 0 in S take (0, a, b) with a, b outside {0, 1}; else if 1 in S take (1, a, b) with a, b nonzero; else among four points a b c d, the triples (a, b, c) and (a, b, d) cannot both fail the bracket condition, since both failing gives (1-c)d = (1-d)c after cancelling (1-a)(1-b), hence c = d. Root theorem literally references EthLib.Cryptography.Models.KeccakBits.chi; no sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-cubic-chi-sumcheck-bad-challenge-frontier.json",
+    "reproduce": "pnp check research/submissions/keccak-cubic-chi-sumcheck-bad-challenge-frontier.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan, exact attainability classification, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is one cubic chi sumcheck round in isolation over a field with 2 != 0: the residual cubic, its bad challenges in a finite challenge set S, and the signed-encoding binding of the pinned EthLib chi gate. Round composition over the 24 Keccak layers, Fiat-Shamir grinding, and the multilinear-extension folding checks are not priced here; the classification is the exact single-round frontier those compositions start from."
+}

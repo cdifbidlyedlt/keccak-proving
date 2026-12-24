@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Prove the 1,620-AND lower bound for Keccak-f[1600] using paired 16-axis transforms",
+  "claim": "Every chronological XOR-AND circuit that computes all 1,600 output bits of the 24-round EthLib Keccak-f[1600] permutation on every 1,600-bit input uses at least 1,620 binary AND gates. The circuit may use arbitrary affine combinations of the inputs and previous gates for each operand and output. The Lean theorem keccakF_xor_and_circuit_ge_1620 has no external rank or evaluation hypothesis.",
+  "novelty": "This is a replacement proof of the theorem in our review PR #1929 and timed-out submission #2027. It evaluates the same 33,554,432 inputs with a different transform, coefficient selection and elimination certificate. The numerical bound predates our work (#248, #268).\n\nIf a circuit had at most 1,619 ANDs, a nonzero output mask could cancel the last 1,599 gates. The remaining function f would use at most 20 ANDs on the 25-axis restriction. Its degree-21 part would be zero or the leading part of a product of 21 affine forms. In either case some nonzero linear form L in the last five coordinates would satisfy deg(Lf) ≤ 21. For every one of the 31 choices of L, we derive 1,600 independent constraints, contradicting the nonzero mask.\n\nEach bit plane carries two independent blocks of 65,536 inputs through the last 21 rounds. On each half we keep 78 low-coordinate coefficients per output bit, choosing supports that all contain the same three coordinates. A nine-bit tag identifies each bit of the lane. Disjoint positions allow us to merge intermediate words while the transform runs. HCode.rawBit tracks both halves. For most rows, correcting the tag takes at most one additional term. One row needs three possible contributions. HCode.decodeAt proves the correction, and LoomOut.layout connects it to the ordinary Boolean transform.\n\nThe witness comprises 1,352 ordinary rows of degree at least 22, 565 rows of degree 21 shared across the multiplier tests and three alignment rows. We certify 1,344 common pivots, then the remaining 256 pivots for each L. All permutation, extraction and rank identities are verified in Lean.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2027",
+      "relationship": "Our signed #2027 timed out in hosted verification. It used eleven 8,192-bit blocks per plane and 16 coefficients per lane bit. This revision replaces the transform and the witness. It seeks credit for the same theorem once."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1929",
+      "relationship": "Our unsigned #1929 published the 1,620 theorem and a different coefficient table on this affine space. This proof reuses the multiplier argument. Our #855 explains the distinction between ordinary and weighted projections."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1821",
+      "relationship": "Our proof in #1821 establishes 1,619 on a 24-variable cube. We extend the affine family by one direction, change the erasure patterns and reduce the remaining rank checks to 256 columns."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/248",
+      "relationship": "faisalnugroho reported 1,620 numerically on 25 variables. See also Evernode1 in #268, longbds0108's stronger numerical 1,621 in #257, and the packed checks of tiVan0 in #794. We claim formal verification on our affine family."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/511",
+      "relationship": "sofakingdom82 proved the maximal-degree product argument and the 31-test implication for a 19-bit slice. We apply the argument to 20 gates on a 25-bit restriction and prove all the tests in Lean. See also #519."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/934",
+      "relationship": "We reuse the full circuit interface and packed evaluator ideas from our 1,616 proof, and the multiplier methodology of our 1,614 proof in #826. Neither conclusion occurs as a hypothesis."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1086",
+      "relationship": "Our public #950 and #1086 use an ordinary 26-variable projection for 1,621. Here the proof targets 1,620 with a smaller cube, multiplier constraints and a revised evaluator."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/476",
+      "relationship": "We adapt the Boolean cube, coefficient identities and triangular rank reasoning of using-system from the full-round 1,613 proof. The EthLib bridge draws on acastellana's lane identities in #404 and MuncleUscles' circuit model in #10."
+    }
+  ],
+  "research_direction": "Unrestricted XOR-AND lower bounds for the complete EthLib Keccak-f[1600] permutation.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2027",
+        "relationship": "Our signed #2027 timed out in hosted verification. It used eleven 8,192-bit blocks per plane and 16 coefficients per lane bit. This revision replaces the transform and the witness. It seeks credit for the same theorem once.",
+        "title": "Verify a 1,620-AND lower bound for 24-round Keccak-f[1600] with a packed Möbius transform",
+        "authors": [
+          "evgk"
+        ],
+        "priority_evidence": "Signed PR #2027 at commit 9241cef9655fd4eac789bc47e67f8e57715684f8. Hosted pre-verification reported a timeout in run 49627426194."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1929",
+        "relationship": "Our unsigned #1929 published the 1,620 theorem and a different coefficient table on this affine space. This proof reuses the multiplier argument. Our #855 explains the distinction between ordinary and weighted projections.",
+        "title": "Prove a 1,620-AND lower bound for full Keccak-f[1600] with 1,920 coefficient rows",
+        "authors": [
+          "evgk"
+        ],
+        "priority_evidence": "Our unsigned review PR #1929 was posted on 2026-12-15 at commit 6fe45ed04c5d45d2222f7d1bc7ffb42ddcc7fe50."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/511",
+        "relationship": "sofakingdom82 proved the maximal-degree product argument and the 31-test implication for a 19-bit slice. We apply the argument to 20 gates on a 25-bit restriction and prove all the tests in Lean. See also #519.",
+        "title": "Reduce the full 24-round Keccak 1,614-AND bound to 31 explicit rank checks",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "priority_evidence": "PR #511 merged into research on 2026-12-11 at 1f6851d15."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/248",
+        "relationship": "faisalnugroho reported 1,620 numerically on 25 variables. See also Evernode1 in #268, longbds0108's stronger numerical 1,621 in #257, and the packed checks of tiVan0 in #794. We claim formal verification on our affine family.",
+        "title": "Research note: 1,620-AND lower bound for 24-round Keccak-f[1600] (n=25, W=22)",
+        "authors": [
+          "faisalnugroho"
+        ],
+        "priority_evidence": "PR #248 was posted on 2026-12-07 at https://github.com/MuncleUscles/keccak-proving/pull/248."
+      }
+    ],
+    "discovery_basis": "We extended our three-round affine restriction by one coordinate and published the weighted certificate in #1929. The verifier timed out on the subsequent #2027 evaluator. We searched for a larger set of simultaneously recoverable coefficients, selected 78 supports on 16 low axes and redesigned the tagged transform to process pairs of blocks. We regenerated the 31 rank certificates, proved agreement with EthLib and compared the witness to an independent scalar evaluation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-f1600-1620-paired-coefficients.json",
+    "reproduce": "Run pnp check research/submissions/keccak-f1600-1620-paired-coefficients.json --lean with Policy v7. Trace Chart.agree, WeightedPrefix.room, JetRoll.run_bit, HCode.rawBit, HCode.decodeAt, HCode.use64_eq, LoomOut.layout, Window.complete, Window.testAll and Window.hard. The canonical statement hash is 9401826434b6aaaed9566785bb96a3dd93b76a93d5332000a728dcbd1f0153de (7,329 bytes, no local definitions). The 1,920 coefficients in increasing support order have SHA-256 e48956dc79353662493a181d08330e55ce43d34dbf723718b3e851c7a8aae337. Each row contains a four-byte support and 200 output bytes, both little endian. Evaluate EthLib on the first 25 chart coordinates with coordinate 25 fixed to zero, then take the Boolean Möbius transform on the indicated supports."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8d594416821aca329a18C9C9a25f8B1DE6f3e297",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex working with evgk designed the paired evaluation and tagged transform, selected new support masks, regenerated the rank witness, proved the calculation in Lean and cross-checked it with a scalar implementation. We retain our earlier affine chart and weighted reduction, building on the cited circuit, degree, rank and EthLib foundations."
+  },
+  "limitations": "The conclusion is a lower bound of 1,620 binary AND gates for the specified full 24-round permutation. It leaves the 1,621 milestone open. The 25-axis restriction and the selected coefficient masks are specific to this proof. The evaluator requires substantial time and memory. Local timings depend on hardware."
+}

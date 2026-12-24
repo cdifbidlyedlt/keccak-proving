@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "PolyRMFE packing Keccak chi AND gates: bilinear flattening bound for the packed product is unattainable beyond width two",
+  "claim": "For the unreduced binary polynomial product behind Keccak chi AND packing -- width-d packed operands coeffPoly u, coeffPoly v in Polynomial (ZMod 2), whose diagonal coefficients recover the Keccak chi AND diagonal chiAnd u u, channel i being lane 0 of EthLib Keccak chi with lane 1 the complement of u i and lane 2 equal to v i -- we classify bilinear decompositions: linear forms L i, M i in the two coefficient vectors and recombination polynomials R i with coeffPoly u * coeffPoly v = sum_i (L i u * M i v) R i for all u v and diagonal coefficients recovering chiAnd u u. First, flattening: at least 2d-1 product terms are necessary for every d, since the 2d-1 coefficient forms of the packed product are linearly independent. Second, the flattening bound is unattainable beyond width two: for d >= 3 at least 2d terms are necessary, because an equality-size decomposition would put every product term in the span of the coefficient forms, where a rank-one Hankel classification over ZMod 2 leaves only zero, the first-coefficient product, the last-coefficient product and the all-ones evaluation product, spanning dimension at most 3 < 2d-1. Third, width two attains the bound: an explicit three-product Karatsuba decomposition exists at d = 2. So the bilinear price of the packed product exceeds the flattening bound exactly from width three on.",
+  "novelty": "First all-width bilinear flattening-defect classification for the unreduced GF(2) polynomial product on this track: research-branch slugs (1,120 paths; bilinear only symmetric single-coefficient and weighted average-error, tensor/flattening/hankel/karatsuba 0), open+merged PR searches (theorem name, ChiProdDecomp, decompSum and 'flattening defect' 0 in issues and code; 'bilinear rank' hits are channel-AND rank, different-encoder RMFE width, GF(4)/GF(8) field-multiplication single cases and Hessian/gate-triple coefficient-form widths, none the symmetric width-d packed product at all d), and the local bricks index (hankel/tensor rank/ChiProdDecomp 0) return no flattening-defect result. New content: the 2d-1 flattening lower bound for every d, the strict defect 2d for d >= 3 via the rank-one Hankel classification of terms in the coefficient-form span, and attainment at d = 2, with chiAnd anchored lane-wise in EthLib Keccak chi inside the core decomposition definition.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1454, Exact AND frontier of the unreduced GF(2) polynomial product at width three: six depth-1 products (merged/credited)",
+      "relationship": "Single width d = 3 exact value six. Here the statement is all widths: flattening 2d-1 for every d, strict defect 2d for every d >= 3 (implying the width-three lower bound six as one instance, not reproved as an exact value), and attainment at d = 2; no exact mu(d) for d >= 4 is claimed."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1983/#2354, width-four unreduced GF(2) polynomial product nine bilinear AND gates (closed, unmerged)",
+      "relationship": "Single width d = 4 exact value nine, stronger at that width than the defect bound 2d = 8 here. The all-width flattening/defect dichotomy and the Hankel term classification are not in those single-width results."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1213, Different-encoder bilinear RMFE width is exactly the rank (open)",
+      "relationship": "RMFE encoder width for a target bilinear map with two different encoders. Here there is no encoder: the operation priced is the packed polynomial product itself, decomposed into bilinear product terms with recombination polynomials."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2692, PolyRMFE packing Keccak chi AND gates: Frobenius power decoders always exist, cubic power decoder frontier (credited, 475 points)",
+      "relationship": "Single-codeword power decoding for a chi-packing RMFE. Here no RMFE encoder/decoder is classified; the cost counted is bilinear product terms computing the packed product."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2827, PolyRMFE packing Keccak chi AND gates: single decoder recovers the full chi row iff the linear term is squared (open, in flight)",
+      "relationship": "Decoder existence for the full chi row from a mixed sum. Here the question is the bilinear term count of the product operation, with the chi AND diagonal as the anchoring recovery target."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1355/#1462, GF(8)/GF(4) multiplication exact bilinear rank six/three (closed, unmerged)",
+      "relationship": "Reduced field multiplication single cases. Here the product is the unreduced polynomial product at every width d, and the headline is the flattening-bound defect classification, not a field rank value."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1394, generic packing claim (closed, merit-rejected)",
+      "relationship": "Generic coordinatewise-AND packing with decorative anchoring. Here chiAnd is defined lane-wise from EthLib chi and its diagonal recovery is part of the core decomposition definition; the priced operation is the unreduced binary polynomial product itself."
+    }
+  ],
+  "research_direction": "GF(2) packed polynomial product bilinear flattening defect frontier.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak chi (FIPS 202 Algorithm 4), pinned EthLib 7e6e4b91",
+        "relationship": "Pinned upstream declaration substantively used: chiAnd is defined lane-wise from EthLib.Cryptography.Hash.Keccak.chi and diagonal recovery of chiAnd u u is part of the core ChiProdDecomp definition.",
+        "priority_evidence": "Three-gate duplicate check 2026-12-21: research-branch tree 1,120 paths, bilinear only symmetric single-coefficient and weighted average-error slugs, tensor/flattening/hankel/karatsuba 0; open+merged PR and code searches theorem name, ChiProdDecomp, decompSum and 'flattening defect' 0, bilinear-rank hits are channel-AND rank, different-encoder width, GF(4)/GF(8) field single cases and Hessian/gate-triple widths; local bricks index hankel/tensor rank/ChiProdDecomp 0.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1454",
+        "title": "Width-three unreduced GF(2) polynomial product exact AND frontier (credited)",
+        "relationship": "Closest credited result; distinguished as the single-width d = 3 exact value, while this is the all-width flattening/defect classification.",
+        "priority_evidence": "Three-gate duplicate check 2026-12-21: research-branch tree 1,120 paths, bilinear only symmetric single-coefficient and weighted average-error slugs, tensor/flattening/hankel/karatsuba 0; open+merged PR and code searches theorem name, ChiProdDecomp, decompSum and 'flattening defect' 0, bilinear-rank hits are channel-AND rank, different-encoder width, GF(4)/GF(8) field single cases and Hessian/gate-triple widths; local bricks index hankel/tensor rank/ChiProdDecomp 0.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Bilinear-complexity question for the packed product operation behind the chi-packing PolyRMFE class of credited #2273/#2450/#2692: the flattening bound 2d-1 from coefficient forms versus the rank-one Hankel term classification over ZMod 2, distinguished from the credited width-three exact value #1454 and closed width-four value by the all-width defect dichotomy."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/poly-rmfe-chi-bilinear-flattening-defect-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/poly-rmfe-chi-bilinear-flattening-defect-frontier.json --lean; locally the source compiles under Lean 4.36.0 with lake env lean --trust=0 -DwarningAsError=true in the EthLib environment, axioms exactly propext, Classical.choice, Quot.sound, passes a local nanoda precheck (15,662 declarations, no _private.Candidate), and the canonical theorem-plus-definitions rendering (bundle-wrapped, verifier semantics) measures 16,711 bytes, below the 32,768-byte pilot limit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C06A9ec18D1da05498d669C0394f37f418C132",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the bilinear flattening-defect frontier for the packed product behind Keccak chi AND packing with chiAnd anchored in EthLib Keccak chi inside the core decomposition definition, including the rank-one Hankel term classification, the flattening lower bound, the strict defect from width three and the width-two Karatsuba attainment; ran the three-gate duplicate check (research slugs, open+merged PR and code searches, bricks index), verified lean --trust=0, axioms, canonical size (16,711 bytes, bundle-wrapped verifier semantics) and nanoda locally, and assembled the candidate with AI agent assistance."
+  },
+  "limitations": "Bilinear decompositions over ZMod 2 of the unreduced width-d polynomial product only, with linear forms in each operand and arbitrary recombination polynomials; the diagonal chi AND recovery condition is included in the definition. The defect bound 2d for d >= 3 is not the exact bilinear rank mu(d) for d >= 4 (mu(4) = 9 > 8 is known from closed single-width work), and asymmetric width products, reduced/field products and nonlinear or multi-depth circuits are not classified."
+}

@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact 128-bit query frontier of the Bertoni Lemma 5 term for Keccak-256: N <= N_e ~ 2^192.5, and the closed form loses exactly 6.5e18 queries",
+  "claim": "Contribution.result proves two exact iff frontiers for the Keccak-256 sponge parameters (rate 1088, capacity 512) over the pinned EthLib definitions. (1) EthLib.Cryptography.Indifferentiability.spongeExact 1088 512 N, the exact term of Bertoni-Daemen-Peeters-Van Assche Lemma 5, 1 - prod_{i<N} (1-(i+1)/2^512)/(1-i/2^1600), from which EthLib's keccak256Indifferentiable_of_spongeExact derives the Keccak-256 hypothesis, is at most 2^-128 if and only if N <= N_e = 8877162406579534828678351183397059828051764002831550808795 (about 2^192.5). (2) EthLib.Cryptography.Indifferentiability.spongeBound 1088 512 N, the closed form of their equation (6) that is the bound inside EthLib's Keccak256Indifferentiable and keccak256_realProb_le, is at most 2^-128 if and only if N <= N_b = 8877162406579534828678351183397059828045242093918884417689 = floor(sqrt(2^385)). Both directions are proved for every natural N. Proof of (1): the Lemma 5 product is split into prod(1-x_i)/prod(1-y_i); third-order Bonferroni inequalities 1-e1+e2-e3 <= prod(1-x_i) <= 1-e1+e2 are proved by induction for x_i in [0,1], with closed forms e1 = N(N+1)/2^513, e2 = N(N+1)(N-1)(3N+2)/(24*2^1024), and e3 <= e1*e2; the denominators lie in [1-N(N-1)/2^1601, 1]. At N_e the upper estimate of 1-P is 2^-128 minus 0.745*2^-320, at N_e+1 the lower estimate exceeds 2^-128 by 0.669*2^-320. The product is antitone up to N = 2^512 and is 0 beyond, which gives the iff for all N. Consequence: the closed form gives away exactly N_e - N_b = 6,521,908,912,666,391,106 (about 2^62.5) queries of 128-bit budget; the second-order term e2 alone fixes N_e, while e3 and the 2^-1088 rate corrections do not move it. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Searched all 2,010 keccak-proving PR titles and the 1,521-entry ledger (2026-12-16) for spongeExact, spongeBound, Lemma 5, equation (6) and closed form: no record states a threshold for either EthLib term. The nearest credited record, #1656, gives the exact 128-bit threshold N < 2^192 of a different EthLib bound, spongeIndiffBound (2^1600) (2^512), whose capacity term (N^2+N)/2^512 is twice the Lemma 5 term to leading order. Open #2037 varies the capacity in that same spongeIndiffBound. Credited #839 sandwiches its own capPot (Lemma 5 without the rate denominators) between exponentials and evaluates the closed form's overcharge at N = 2^256; it states no threshold. New here: the exact 128-bit budget of the Lemma 5 term itself (N_e, sqrt(2) times #1656's value), which needs a sharp second-order analysis of a product with about 2^192 factors, and the exact budget of the equation (6) closed form (N_b). Together they price, to the query, what EthLib's closed-form hypothesis costs against the exact term it is derived from.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving #839 (credited): Lemma-5 product sandwich 1-exp(-S) <= capPot <= 1-exp(-(S+T)) and closed-form deficit at N = 2^256",
+      "relationship": "Studies the same Lemma 5 product, in its own definition capPot without the rate denominators, by exponential sandwich bounds evaluated at the birthday point. This submission works on EthLib's spongeExact itself (with the 1-i/2^1600 denominators) and proves the exact integer 128-bit cut point N_e in both directions, by polynomial third-order Bonferroni bounds, plus the exact cut point of the closed form and the exact query gap 6,521,908,912,666,391,106."
+    },
+    {
+      "reference": "keccak-proving #1656 (credited): exact 128-bit threshold N < 2^192 for EthLib spongeIndiffBound (2^1600) (2^512)",
+      "relationship": "Same security level and sponge parameters, but a different EthLib bound (the proved indifferentiability bound with capacity term (N^2+N)/2^512). Its threshold follows from one integer inequality. Here the objects are the Lemma 5 exact term and the equation (6) closed form; their thresholds sit about half a bit higher, and fixing N_e needs third-order Bonferroni bounds on a 2^192-factor product."
+    },
+    {
+      "reference": "keccak-proving #2037 (open): capacity frontier for EthLib spongeIndiffBound at 2^n queries",
+      "relationship": "Varies the capacity of spongeIndiffBound. This submission fixes Keccak-256's capacity and studies the two other EthLib terms, spongeExact and spongeBound."
+    },
+    {
+      "reference": "EthLib spongeExact_le_spongeBound and keccak256Indifferentiable_of_spongeExact (Proofs/Indifferentiability.lean, Proofs/Hash/Keccak/Indifferentiability.lean)",
+      "relationship": "Upstream proves that the closed form bounds the exact term for every N, a one-sided comparison. This submission computes the exact 128-bit cut points of both terms and the exact query gap between them."
+    }
+  ],
+  "research_direction": "Tight Keccak-256 sponge indifferentiability: exact 128-bit query budgets of the EthLib Lemma 5 term and its closed form.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://keccak.team/files/SpongeIndifferentiability.pdf",
+        "title": "On the Indifferentiability of the Sponge Construction (Eurocrypt 2008)",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michael Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Section 4.3 Lemma 5 and equation (6) define the two terms that EthLib transcribes as spongeExact and spongeBound. The exact 128-bit thresholds and the proof are new.",
+        "priority_evidence": "Published at Eurocrypt 2008, which predates this submission."
+      }
+    ],
+    "discovery_basis": "Computed both thresholds in exact rational arithmetic, then checked that the third-order Bonferroni error and the rate denominators stay far inside the 0.67*2^-320 margins at N_e and N_e+1."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-bertoni-exact-term-128bit-query-frontier.json",
+    "reproduce": "Extract the artifact bundle source and check it with Lean 4.36.0, Mathlib and EthLib (Policy v7 image feaf5a3f); theorem Contribution.result. #print axioms shows only propext, Classical.choice and Quot.sound. The numeric steps use norm_num with exponentiation.threshold 4096."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Located the exact 128-bit cut points of the EthLib Lemma 5 term and the equation (6) closed form for Keccak-256. Proved general third-order Bonferroni bounds and closed forms for the partial elementary symmetric sums. Proved monotonicity and vanishing of the Lemma 5 product, and both iff frontiers over all N."
+  },
+  "limitations": "The theorem is about the EthLib bound functions at r = 1088, c = 512 and the 2^-128 level only. It does not change the indifferentiability proofs, and it does not show that any distinguisher attains these terms. The term spongeExact is the bound of Bertoni et al. Lemma 5. EthLib's proved Keccak-256 statement uses spongeIndiffBound. Its closed-form hypothesis Keccak256Indifferentiable uses spongeBound. So the budgets above apply to games that use those terms."
+}

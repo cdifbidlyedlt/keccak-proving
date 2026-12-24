@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact sparse-base linear-encoding frontier, KoalaBear limb capacity, and end-to-end batched EthLib keccak256 LogUp soundness and overflow collapse",
+  "claim": "SparseBaseKeccakLogUp.result proves four integrated theorems anchored to EthLib.Cryptography.Hash.Keccak.keccak256 (pinned commit 212d502f) and KoalaBear (p = 2^31 - 2^24 + 1 = 2,130,706,433). (1) Exact minimal carry-free sparse-base linear-encoding frontier over Z: for every k >= 1, a k-way XOR admits a linear integer encoding in [0, B) with an arbitrary Boolean decoder iff k + 1 <= B (giving B* = 4 for theta_apply, B* = 6 for theta_col, B* = 12 for fused theta); fused k-way XOR + Keccak chi (xor(a_1,...,a_k) xor (!b && d)) admits a linear encoding in [0, B) iff 2*k + 3 <= B (giving B* = 5 for pure chi and B* = 7 for fused chi+iota); at the optimal base B = 2*k + 3 every valid weight vector is completely classified (|wa_i| = 2 for all i, |wb| = 1, |wc| = 1, wb + wc = 0); and direct bit-level EthLib.chi and EthLib.iota(chi) sparse-base readout formulas hold on every State, round, lane, and bit. (2) KoalaBear^5 existence and exact limb-packing capacity frontier: pKB = 2,130,706,433 is prime (Lucas witness a = 3), GF(pKB^5) exists with card = pKB^5 and ringChar = pKB, and exact carry-free limb capacities satisfy 5^L <= pKB <-> L <= 13 (5 limbs/lane), 6^L <= pKB <-> L <= 11 (6 limbs), 7^L <= pKB <-> L <= 11 (6 limbs, strictly beating base-8's 10 bits/limb and 7 limbs/lane), 8^L <= pKB <-> L <= 10, and 12^L <= pKB <-> L <= 8. (3) End-to-end Sparse-Base-7 nibble-chunk LogUp arithmetization of batched multi-block FIPS-202 pad10*1 EthLib.keccak256 over EVERY finite field F: using a 4,737-entry static table (T_theta1: 1,296; T_theta2: 1,024 across rot in {0..3} fusing absorption, theta_apply, and rho; T_chi: 2,401 fusing chi+iota in base 7; T_out: 16 digest nibbles) with 21,392 lookups/block + 64 digest lookups/instance and zero lookups for rho/pi, we prove (3a) exact completeness for every batch msgs : Fin K -> ByteArray, (3b) exact algebraic pole-cancellation soundness (if 1 <= k <= N implies (k : F) != 0 and some digs t != keccak256 (msgs t), at most (4 * 4737 + N - 1) * |F| challenge pairs (alpha, beta) in F^2 pass), and (3c) sharp characteristic-overflow collapse (for every finite field F, taking K = ringChar F copies of ByteArray.empty and an explicit badDig != keccak256 ByteArray.empty yields a witness and multiplicities passing LogUp on ALL non-pole (alpha, beta) in F^2). (4) Concrete KoalaBear^5 thresholds: > 139-bit soundness for 1-block keccak256, exact single-LogUp overflow thresholds K <= 99,305 single-block hashes and B <= 99,602 blocks for one message, and >= 128-bit soundness for every batch of 1 <= K <= 6,000 single-block hashes.",
+  "novelty": "Existing credited lookup and zerocheck results on keccak-proving leave three gaps closed simultaneously here. PR #630 proves 31-bit witness-word budgets (2560 and 4800) for Keccak chi XOR sums at fixed 2-bit/4-bit radix spacing over primes p > 2^31 with additive range probes, but does not classify minimal integer-sum sparse bases over Z, does not determine KoalaBear (p < 2^31) limb-packing capacities, and does not construct an end-to-end multi-block keccak256 LogUp protocol. PR #579 classifies 320n parallel 5-bit lookup implementations of theta-rho-pi-chi with free linear bypass, and PR #627 studies off-diagonal neighbor-pair correction lookups; neither establishes sparse-base linear encoding optimality nor end-to-end LogUp soundness/overflow. PR #735 and open PR #2148 treat lookup-free multilinear zerocheck R1CS rather than LogUp lookup arithmetization. Here we prove: (a) the exact carry-free sparse-base optimality theorems B* = k + 1 (k-way XOR) and B* = 2k + 3 (fused k-way XOR + chi) together with complete weight-vector classification at B = 2k + 3; (b) the exact KoalaBear carry-free limb-packing frontier showing base-7 fused chi+iota packs 11 bits/limb (6 limbs/lane, strictly beating Halo2/Scroll base 8 at 10 bits/limb / 7 limbs); (c) a full end-to-end batched multi-block pad10*1 EthLib.keccak256 Sparse-Base-7 LogUp arithmetization over every finite field F (both prime and binary characteristic) proving exact completeness, algebraic pole-cancellation soundness, and a matching sharp characteristic-overflow forgery on ByteArray.empty at K = ringChar F; and (d) exact KoalaBear^5 security (> 139-bit 1-block, >= 128-bit for K <= 6,000) and overflow thresholds (K <= 99,305; B <= 99,602).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/630",
+      "relationship": "Credited 31-bit witness-word budgets (2560 and 4800) for Keccak chi XOR sums at 2-bit and 4-bit radix spacing over primes p > 2^31. The present theorem proves the general carry-free sparse-base optimality frontier over Z (B* = k+1, B* = 2k+3, optimal weight classification), the exact KoalaBear (p < 2^31) limb-packing frontier, and an end-to-end batched EthLib.keccak256 LogUp protocol with soundness and characteristic-overflow collapse."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/579",
+      "relationship": "Credited 320n parallel 5-bit lookup lower bound and fiber classification for theta-rho-pi-chi layers with arbitrary linear addresses and free linear bypass. Orthogonal to sparse-base integer-sum encoding frontiers, KoalaBear limb capacities, and end-to-end batched keccak256 LogUp soundness/overflow."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/627",
+      "relationship": "Credited off-diagonal neighbor-pair correction lookup bounds for w in {8, 16}. Orthogonal to sparse-base linear encoding optimality and end-to-end batched EthLib.keccak256 LogUp arithmetization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2148",
+      "relationship": "Open lookup-free +-1-sign R1CS multilinear zerocheck soundness theorem for single-message multi-block EthLib.keccak256 over odd-characteristic fields. The present theorem establishes the orthogonal lookup-based paradigm: sparse-base linear-encoding optimality, KoalaBear limb capacity, and batched multi-block LogUp arithmetization over every finite field F with algebraic pole-cancellation soundness and sharp characteristic-overflow collapse."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2022/1530",
+      "relationship": "Habock (2022), Multivariate lookups based on logarithmic derivatives (LogUp): introduces the logarithmic-derivative lookup identity and notes its characteristic-overflow condition. Here we formalize exact pole-cancellation soundness and sharp characteristic-overflow forgery end-to-end for batched multi-block EthLib.keccak256."
+    },
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/202/final",
+      "relationship": "NIST FIPS 202 specification of Keccak-f[1600] and sponge padding; Ethereum Keccak-256 uses pad10*1 (0x01 || 0* || 0x80) at rate 1088 bits as implemented in EthLib.Cryptography.Hash.Keccak.keccak256."
+    }
+  ],
+  "research_direction": "keccak: sparse-base linear-encoding frontier, KoalaBear limb capacity, and batched EthLib keccak256 LogUp soundness and overflow",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash",
+        "title": "EthLib Cryptography Hash Keccak and State (pinned 212d502f)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The formal statement and proof are anchored directly to EthLib.Cryptography.Hash.Keccak.{keccak256, chi, iota, ROUNDS, DIGEST_LEN_256, RHO, RC} at the pinned EthLib commit.",
+        "priority_evidence": "Source inspected at commit 212d502f4cdecf59985e427a7c31e5a623be5416; bit-level chi/iota identities and full batched multi-block keccak256 lookup extraction are formally proved in Lean."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/tree/d3228718",
+        "title": "leanVM KoalaBear^5 (p = 2^31 - 2^24 + 1) field specification",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the KoalaBear prime p = 2^31 - 2^24 + 1 and degree-5 extension field KoalaBear^5 used for the concrete limb-packing frontier, LogUp soundness bits, and overflow thresholds.",
+        "priority_evidence": "Exact primality, GF(pKB^5) existence, limb-packing capacities, and LogUp security/overflow thresholds are formally proved in Lean."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2022/1530",
+        "title": "Multivariate lookups based on logarithmic derivatives",
+        "authors": [
+          "Ulrich Habock"
+        ],
+        "relationship": "Provides the LogUp rational-function lookup relation formalized with exact pole-cancellation soundness and sharp characteristic-overflow collapse in Part 3.",
+        "priority_evidence": "Exact rational-function pole cancellation and K = ringChar F overflow collapse are formally proved in Lean over arbitrary finite fields."
+      }
+    ],
+    "discovery_basis": "Analysis of carry-free sparse-base linear encodings for Keccak theta and chi+iota over Z, KoalaBear limb-packing capacities, and end-to-end Sparse-Base-7 nibble-chunk LogUp arithmetization of batched multi-block EthLib.keccak256, verified empirically against EthLib.keccak256 on edge-case byte lengths (0, 3, 135, 136, 200 bytes) and formally proved in Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-sparse-base-logup-frontier.json",
+    "reproduce": "Policy v7 verified locally on Lean 4.36.0 (--trust=0 -DwarningAsError=true, default maxHeartbeats, 16.3s compile), full_lean.export Policy v7 audit + require_no_self_defs_in_statement (0 self-defs) + semantics (30,416 / 32,768 bytes, axioms propext, Classical.choice, Quot.sound only), and all six independent Policy v7 kernels passing (leanchecker 25.4s, leanchecker-paranoid 30.0s, lean4lean 36.4s, nanoda_bin 7.9s, con-leche 23.9s, con-ron 29.5s); formatted artifact bundle_hash 78623311aa64bf6e9669bfa6109cf07f75633d63f4ec71ee1b1061630c9f0386, statement_hash 2dbd9be9ccf2124fc71fe4fd7766dd463d7b260d39f18e3b29d42939d7dce25b."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gemini-3.1-pro",
+      "harness": "antigravity-cli"
+    },
+    "contributions": "AI-assisted: proved the exact carry-free sparse-base linear-encoding frontier (B* = k+1 for k-way XOR, B* = 2k+3 for fused k-way XOR + chi, and full optimal-weight classification), computed and proved the KoalaBear limb-packing frontier, designed and empirically verified the 4,737-entry Sparse-Base-7 nibble-chunk LogUp arithmetization of batched multi-block EthLib.keccak256, and formalized the complete proof (completeness, pole-cancellation soundness, sharp characteristic-overflow collapse, and KoalaBear^5 thresholds) in Lean 4.36.0 across all six independent kernels."
+  },
+  "limitations": "Part 3 proves interactive LogUp pole-cancellation soundness in the polynomial/rational IOP model prior to compiling witness and multiplicity commitments with a PCS (e.g., WHIR/FRI) or applying Fiat-Shamir; PCS opening errors and Fiat-Shamir hash errors compose additively outside this theorem. The characteristic-overflow forgery in Part 3c uses K = ringChar F identical instances of ByteArray.empty (so multiplicity sums cancel modulo ringChar F), showing the characteristic bound is sharp in general without claiming every batch below K = ringChar F or with distinct messages overflows. The concrete Sparse-Base-7 nibble-chunk scheme uses 4,737 static table entries and 21,392 lookups per block (+ 64 per digest) with zero lookups for rho/pi; no claim is made that 21,392 is the minimum possible lookup count across arbitrary larger tables or multi-nibble chunks."
+}

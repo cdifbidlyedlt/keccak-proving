@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Square-zero RMFE capacity exactly one even nonlinearly: no width packs two EthLib chi AND channels",
+  "claim": "Exact capacity of square-zero binary RMFE packings with no linearity assumed: for every width n+1>=1 and channel count k, there exist an arbitrary encoder emb and arbitrary decoder proj with proj (emb x * emb y) = x AND y coordinatewise in the algebra F2 (+) V, V^2=0 (coordinate 0 scalar, all other coordinates square-zero radical), if and only if k<=1. Width buys nothing and nonlinearity buys nothing: squaring kills the radical, (emb x)^2 is the scalar (emb x)_0 times the identity, so x = x AND x is recovered as proj of one of only two scalar vectors, while three distinct channel vectors already exist when k>=2. Extremal dichotomy: for every channel i, either emb(unit_i)_0=1 and proj(1)=unit_i (standard) or emb(unit_i)_0=0 and proj(0)=unit_i (swapped); the scalar coordinate attains k=1. Anchored to pinned EthLib (212d502f): the root states the chi bit formula for EthLib.Cryptography.Hash.Keccak.chi read by State.bit at bitIndex x y z, and proves no square-zero packing of any width, linear or not, realizes the coordinate products of the 1600 chi AND-monomial channels (x,y,z) -- channel (x,y,z) carries (not A[x,y,z]) AND B[x+1,y,z], the chi monomial of output (x-1,y,z) when B=A, with the two factor families ranging independently as an RMFE packing requires. Hence any algebra batching even 2 of the 1600 chi ANDs into one multiplication must escape V^2=0, and dropping encoder/decoder linearity does not rescue a square-zero radical.",
+  "novelty": "New hypothesis frontier for the square-zero family: exact iff capacity k<=1 for arbitrary (nonlinear) encoder and decoder at every width, with the standard/swapped extremal dichotomy and a pinned EthLib chi instantiation over all 1600 AND-monomial channels. The linear r=1 case is implied by the more general linear square-zero bimodule classification of closed-unmerged #1395 (bundle check failed twice, never merit-judged or credited), and closed-unmerged #1869 gives only k<=dim-1 for linear commutative carriers; neither drops linearity, gives the dichotomy, or anchors to EthLib chi. Open #1287 is the analogous nonlinear capacity-one result for the exterior/Clifford algebra, a different multiplication. This closes the square-zero/dual-number family completely in the RMFE model: no width and no nonlinear coding packs 2 chi AND channels.",
+  "prior_art": [
+    {
+      "reference": "closed-unmerged PR #1395 square-zero bimodule RMFE capacity k<=r (linear encoder/decoder)",
+      "relationship": "More general linear classification; r=1 linear case implies the linear part here. It failed bundle verification twice, was never merit-judged or credited, assumes linearity, and has no EthLib chi anchoring or swapped dichotomy. This result drops linearity on both sides."
+    },
+    {
+      "reference": "closed-unmerged PR #1869 commutative-algebra RMFE capacity k<=dim A, equality iff split etale (linear)",
+      "relationship": "Linear commutative carriers only and gives k<=d-1 for square-zero width d, far from exact k<=1 at arbitrary width; no nonlinear encoders/decoders."
+    },
+    {
+      "reference": "open PR #1287 exterior/Clifford RMFE capacity exactly one even nonlinearly",
+      "relationship": "Same nonlinear capacity-one shape for exterior/Clifford multiplication (squarefree nilpotents); different algebra and obstruction, no square-zero radical F2 (+) V."
+    },
+    {
+      "reference": "closed-unmerged PR #1243 cyclic-convolution RMFE even-width floor d>=2k sharp",
+      "relationship": "Cyclic convolution algebra F2[x]/(x^d-1); width grows with k. Square-zero capacity is 1 at every width, even nonlinearly."
+    },
+    {
+      "reference": "closed-unmerged PR #1253 matrix-algebra binary RMFE M2(F2) packs exactly two channels",
+      "relationship": "Noncommutative matrix algebra packs 2 at dimension 4; square-zero radical packs only 1 at any dimension."
+    },
+    {
+      "reference": "credited diagonal-rmfe-exact-width-k / scalar-dot-product-rmfe-exact-width-k",
+      "relationship": "Diagonal/scalar packings attain width k in split/scalar algebras; no square-zero radical obstruction and linear model."
+    },
+    {
+      "reference": "invalid PR #1892 (canonical statement over 32768, checker-limit, not merit-judged) ethlib-chi-literal-and-exact-frontier",
+      "relationship": "Literal-input AND gate count frontier (1600) for EthLib chi, terminal invalid on canonical size; this is an RMFE algebra-family capacity result, disjoint model, sharing only the pinned EthLib chi anchoring."
+    },
+    {
+      "reference": "closed-unmerged PR #1700 asymmetric complete-intersection RMFE F2[x,y]/(x^2,y^2) packs exactly two",
+      "relationship": "Radical there is not square-zero (xy != 0), so 2 channels pack; here V^2=0 exactly, which forces capacity 1."
+    }
+  ],
+  "research_direction": "Binary RMFE channel packing exact capacities for Keccak chi AND monomials",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Same-operand square recovery in F2 (+) V: (emb x)^2 is scalar, so x is proj of one of two scalar vectors; three distinct channel vectors force k<=1 with no linearity. Chi channels presented by zero/ones/row states via State.ofFn bits. Live dedup 2026-12-16 (research tree + PR search) disclosed in dedup/prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/square-zero-rmfe-nonlinear-exact-capacity-one.json",
+    "reproduce": "Check Contribution.result in the version 2 bundle (imports EthLib.Cryptography.Hash.Keccak.State at EthLib 212d502f4cdecf59985e427a7c31e5a623be5416) with the Lean 4.36 verifier; source carries no import line, axioms propext, Classical.choice and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x29eAe6A438731eb728a2fCD28930bCAf90aCb496",
+    "contributions": "AI-assisted derivation, Lean proof and kernel verification.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "RMFE model only: one algebra multiplication with arbitrary encoder/decoder recovering coordinatewise AND of independently ranging factor families (channel (x,y,z) is the chi monomial of output (x-1,y,z) when both factors come from one state). It does not rule out multi-multiplication, interactive, or same-state-only schemes that are not RMFE packings, and square-zero is a delimiting no-go family, not a proposed implementation. Local verification used a same-signature EthLib stub; the pinned library itself was not compiled locally."
+}

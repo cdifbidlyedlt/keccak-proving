@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact full-adder frontier of Keccak chi: five 3:2 compressors per row, dual outputs free",
+  "claim": "One theorem, Contribution.keccakChiAdderFrontier, determines the exact adder-gate complexity of the Keccak chi layer. The circuit model is explicit: initial wires are the constant 1 and the input coordinates of n chi rows over GF(2); each gate is a half adder or a full adder (3:2 compressor) whose inputs are arbitrary affine combinations of the current wires, and BOTH output wires are appended for free, the sum (parity of the inputs) first and then the carry (AND for a half adder, majority ab+bc+ca for a full adder); a circuit computes chi when every output bit x_i+(1+x_{i+1})x_{i+2} is an affine combination of the final wires, with arbitrary sharing, fan-out and depth. The theorem proves: (1) this GF(2) row function is exactly EthLib's pinned FIPS 202 chi bit KeccakBits.chi on every row; (2) every mixed half/full adder circuit computing chi on n rows uses at least 5n adder gates; and (3) five full adders suffice for one row, gate i taking inputs (x_{i+2}, 1+x_{i+1}, 0) so its carry is (1+x_{i+1})x_{i+2}. Hence the exact adder frontier is five adders per chi row and 1,600 adders for the full 320-row Keccak-f[1600] chi layer, with no saving over AND gates even though every adder also yields its sum wire for free. The lower bound extracts the quadratic ANF part Q of each wire by second finite differences: the sum output is affine in the old wires, so its quadratic part lies in the span of the old wires' quadratic parts and buys no new direction; only the carry can add one new quadratic direction per gate, while the 5n chi output quadratic parts are linearly independent.",
+  "novelty": "Fresh dedup 2026-12-17 against the research branch (473 submission slugs, 437 artifacts), all 418 open PR titles, the bricks index (370 keccak bricks) and GitHub PR search: 'adder' returns one false positive (a joint AND-XOR RMFE title), 'compressor' and 'full adder' return no genuine hit, and 'carry-save' hits are GKR carry-automaton titles, so adder/3:2-compressor complexity of chi is absent from every layer. The closest results are single-output gate frontiers (binary bases, AIG, majority/mux formulas) and the credited comparator-network frontier, whose compare-exchange gate is the only prior dual-output primitive settled for chi; no prior result bounds a dual-output arithmetic primitive whose second output is affine. The new point is exactly that the free sum output of an adder is quadratic-part-neutral, so the dual-output adder frontier collapses to the AND value 5n rather than improving on it, for arbitrary mixed half/full adders, sharing and affine preprocessing across all rows.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1099",
+      "relationship": "Credited exact frontier for chi in every binary gate basis: exactly 5 nonlinear gates per row. Binary gates have one output; an adder is a dual-output arithmetic primitive outside every binary basis, and whether its free sum output buys a saving is not settled there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1759",
+      "relationship": "Credited exact comparator-network frontier of chi (five compare-exchange gates per bit), the closest prior dual-output primitive. Compare-exchange outputs are min/max, both quadratic; an adder's sum output is affine, which is the structural point exploited here, and the adder frontier does not follow from the comparator result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2141",
+      "relationship": "Open majority-gate formula frontier of chi (four gates at depth two per bit, no sharing). A full adder's carry is majority, but the adder circuit model here allows arbitrary sharing and affine inputs/readout across rows and also yields the sum wire; the exact 5n mixed-adder frontier is not contained in a per-bit formula bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1925",
+      "relationship": "Open multiplication/addition-wire Pareto frontier for chi arithmetization (a>=5R and a+b>=10R). That model counts separate multiplication and addition wires; it does not model a fused dual-output adder gate that emits sum and carry together, which is the primitive bounded here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1868",
+      "relationship": "Open arithmetic-circuit multiplication/squaring Pareto frontier for chi. Field multiplication and squaring counts do not model Boolean adder gates with dual sum/carry outputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1762",
+      "relationship": "Credited exact AIG frontier of EthLib Keccak chi. AND-inverter graphs are single-output binary gates; the adder result shows the fused arithmetic primitive, despite its extra sum wire, cannot beat the AIG/AND value."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2066",
+      "relationship": "Open multiplexer-gate formula frontier of chi (two mux gates per output bit). Formula mux count is a different primitive and model from shared dual-output adder circuits with affine preprocessing."
+    }
+  ],
+  "research_direction": "Exact dual-output arithmetic-primitive frontiers for Keccak chi: adder/3:2-compressor cost versus AND.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/202/final",
+        "title": "FIPS 202: SHA-3 Standard",
+        "relationship": "Defines the Keccak-f[1600] chi step x_i + (1+x_{i+1})x_{i+2} over GF(2) on 5-bit rows, the function whose adder-gate complexity is determined here.",
+        "priority_evidence": "FIPS 202 published 2015-08-05 by NIST; chi defined in the Keccak-p permutation specification. The adder frontier is derived here and is not stated in the standard.",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ]
+      }
+    ],
+    "discovery_basis": "Fresh dedup 2026-12-17: research-branch submission/artifact slugs, all open PR titles, bricks index and GitHub PR search for adder/compressor/full-adder/carry-save showed no genuine adder-primitive result for chi, while binary-basis, AIG, comparator and arithmetic-wire frontiers are occupied. Derived the quadratic-part span argument with the sum output shown quadratic-neutral, plus the explicit five-full-adder row construction, and formalised for arbitrary row count n."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-full-adder-frontier.json",
+    "reproduce": "With Lean 4.36.0 and the Policy v7 pinned stack, compile the bundle source with imports Mathlib.LinearAlgebra.Dimension.Constructions, Mathlib.LinearAlgebra.Dimension.OrzechProperty, Mathlib.Data.ZMod.Basic and EthLib.Cryptography.Proofs.Models.KeccakBits in assembled form; it checks with exit code 0 under lean --trust=0 and #print axioms Contribution.keccakChiAdderFrontier reports exactly propext, Classical.choice and Quot.sound. The hosted verifier rechecks the same bundle in the pinned Policy v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4B45a91EBD71CbCe51a4030F55dc83110523c55C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "I selected the adder/3:2-compressor frontier of chi after fresh dedup against research slugs, open PR titles, bricks and GitHub search showed the dual-output arithmetic primitive unclaimed while binary-basis, AIG, comparator and arithmetic-wire frontiers are occupied; derived the quadratic ANF coefficient span argument showing the free sum output buys no new quadratic direction, giving the 5n lower bound for arbitrary mixed half/full adders with sharing and affine preprocessing; gave the explicit five-full-adder one-row construction; formalised both in Lean with the EthLib KeccakBits.chi bridge and verified compilation and axioms locally before submission."
+  },
+  "limitations": "The cost model counts adder gates only: affine combinations of wires (XORs and constants) are free, gate inputs may be arbitrary affine combinations of all previous wires, and outputs are arbitrary affine combinations of final wires, so the lower bound is strong in sharing, fan-out and depth but says nothing about XOR count, total gate count, depth, area or wire complexity. The matching construction is formalised for one row; the n-row upper bound follows by direct-sum repetition and is not separately formalised, while the 5n lower bound is proved for all n. Sum and carry are modelled by their GF(2) polynomials, which agree with Boolean adder outputs on bits. Word-level adders, carry-lookahead networks, 4:2 compressors and multi-bit arithmetic units are not covered, and no claim is made about chi-squared or the full 24-round permutation in the adder model."
+}

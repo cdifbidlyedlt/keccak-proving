@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Super-Frobenius truncated-polynomial RMFE bounds for all k: d >= 2k (k >= 4), d >= 2k+1 (k >= 8), and d >= 129 on EthLib chi",
+  "claim": "Contribution.result proves universal super-Frobenius width lower bounds for truncated-polynomial RMFE packing over GF(2)[t]/(t^d) with an arbitrary (possibly nonlinear) encoder and an additive (GF(2)-linear) decoder, anchored to EthLib.Cryptography.Hash.Keccak.chi. Specifically: (1) basis linearization shows NonlinEncAddRMFE k d iff AddRMFE k d; (2) the Frobenius floor gives 2k - 1 <= d for all k >= 1; (3) the first super-Frobenius jump forces 2k <= d for all k >= 4 (generalizing the k = 4 width-8 result to every channel count k >= 4); (4) the second super-Frobenius jump forces 2k + 1 <= d for all k >= 8 (two coefficients above the Frobenius floor, e.g. d >= 17 at k = 8, d >= 33 at k = 16, d >= 65 at k = 32, d >= 129 at k = 64); (5) explicit witnesses attain d = 2k - 1 for k = 1, 2, 3, showing k = 4 is the exact threshold where the Frobenius floor breaks; and (6) packing the 64 AND channels of lane 0 of EthLib.Cryptography.Hash.Keccak.chi via any width-d encoder enc : UInt64 -> Nat -> Bool (vanishing at n >= d) and additive decoder B : Fin 64 -> Nat -> Bool requires 129 <= d.",
+  "novelty": "Prior merged keccak-proving #1657 proved exact additive width 8 at the single channel count k = 4 (and noted no claim for k >= 5), while closed PRs #1365, #1343, and #1328 proved only the Frobenius floor 2k - 1. This submission proves two universal super-Frobenius jumps for every channel count and arbitrary (possibly nonlinear) encoders with additive decoders: d >= 2k for all k >= 4, and d >= 2k + 1 for all k >= 8, plus self-contained sharpness witnesses at k = 1, 2, 3, basis linearization NonlinEncAddRMFE k d iff AddRMFE k d, and a direct lower bound d >= 129 for packing all 64 AND channels of EthLib.Cryptography.Hash.Keccak.chi lane 0. Searches across open, closed, and merged keccak-proving PRs for AddRMFE, truncated polynomial, Frobenius floor, truncated width, 2k+1 RMFE, all k RMFE, and every k RMFE found no proof of these universal k >= 4 or k >= 8 bounds.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #1657: Additive truncated-polynomial RMFE exact width for four EthLib chi AND channels is eight: t^7 impossible, t^8 sharp",
+      "relationship": "Merged result closing only k = 4 in the additive model (width 7 impossible, width 8 attained) and explicitly leaving k >= 5 open. Here a descending-induction classification on the normalized Gram system proves d >= 2k for all k >= 4 and d >= 2k + 1 for all k >= 8, including arbitrary encoders with additive decoders."
+    },
+    {
+      "reference": "keccak-proving PR #1365: Truncated-polynomial RMFE width floor 2k-1 against arbitrary encoder and decoder, sharp at k=1,2,3 (formal)",
+      "relationship": "Closed PR proving the floor 2k - 1 and sharpness for k = 1, 2, 3. Here the floor is proved self-containedly for arbitrary encoders with additive decoders and shown to fail universally for all k >= 4 (by at least 1) and all k >= 8 (by at least 2)."
+    },
+    {
+      "reference": "keccak-proving PR #1328: Truncated-polynomial RMFE width floor: d >= 2k-1 for arbitrary encoder and decoder, sharp at k=3, 63 at k=32",
+      "relationship": "Closed Frobenius-floor submission giving d >= 2k - 1 (63 at k = 32). Here the universal k >= 8 jump raises the additive/arbitrary-encoder floor to d >= 2k + 1 (65 at k = 32, 129 at k = 64)."
+    },
+    {
+      "reference": "keccak-proving PR #1343: Truncated-polynomial RMFE Frobenius frontier: width at least 2k-1 against arbitrary encoder or decoder, sharp through three channels (formal)",
+      "relationship": "Closed PR giving only the floor 2k - 1. This work goes strictly above 2k - 1 for all k >= 4 and strictly above 2k for all k >= 8."
+    },
+    {
+      "reference": "keccak-proving PR #830: Nonlinear-encoder RMFE zero width gain",
+      "relationship": "Closed PR stating linearization of nonlinear encoders with additive decoders. Here NonlinEncAddRMFE k d iff AddRMFE k d is proved directly in pure Lean 4.36.0 and composed with both super-Frobenius jumps and the EthLib chi lane-0 theorem."
+    },
+    {
+      "reference": "keccak-proving PR #1233: Nonlinear-decoder and fully nonlinear binary RMFE packing frontier over GF(2)[X], binary fields, and arbitrary integral domains",
+      "relationship": "Merged result addressing nonlinear decoders in other target rings; here the target is truncated GF(2)[t]/(t^d) with an arbitrary encoder and additive decoder, yielding universal bounds d >= 2k (k >= 4) and d >= 2k + 1 (k >= 8)."
+    }
+  ],
+  "research_direction": "keccak: super-Frobenius truncated-polynomial RMFE lower bounds for all k >= 4 and k >= 8 on EthLib chi",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1007/978-3-319-96878-0_14",
+        "title": "Amortized Complexity of Information-Theoretically Secure MPC Revisited",
+        "authors": [
+          "Ignacio Cascudo",
+          "Ronald Cramer",
+          "Chaoping Xing",
+          "Chen Yuan"
+        ],
+        "relationship": "Introduces reverse multiplication-friendly embeddings (RMFE) as pairs of linear maps recovering coordinatewise products from one product in the target algebra; the additive model formalized here specializes that definition to GF(2)^k into truncated GF(2)[t]/(t^d) and generalizes to arbitrary encoders with additive decoders.",
+        "priority_evidence": "CRYPTO 2018 proceedings, LNCS 10993, pages 395-426."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600], whose chi step is built from 64-bit lane AND channels; packing the 64 AND channels of lane 0 of EthLib.Cryptography.Hash.Keccak.chi into one truncated-polynomial product is bounded here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "Basis evaluation reduces any arbitrary encoder with additive decoder to AddRMFE k d over Bool (GF(2)). For k >= 1, the diagonal Frobenius identity gives a left inverse R of the first k encoder rows M over GF(2), implying 2k - 1 <= d. Whenever 2k - 1 <= d <= 2k, R and M are square k x k matrices over GF(2), so finite injectivity implies surjectivity and M * R = I_k. Setting C_a = M_cols * (R_row_a)^T yields a normalized Gram identity relating b(a + c) to b(2a) && b(2c) and two tail XOR sums over s >= k + a and s >= k + c. At d = 2k - 1, descending induction shows b(2k - 2) = false forces only e_0 (1 vector) while b(2k - 2) = true is uniquely determined by b(2k - 4) (at most 2 vectors), so k <= 3 and AddRMFE k (2k - 1) is impossible for all k >= 4. At d = 2k, splitting additionally on b(2k - 1) leaves at most 1 vector in (0, 0), at most 2 vectors in (0, 1) determined by b(0), and at most 4 vectors in (1, *) determined by (b(2k - 1), b(2k - 4)), giving at most 7 distinct decoder rows, so k <= 7 and AddRMFE k (2k) is impossible for all k >= 8. Width monotonicity lifts both impossibilities to 2k <= d (k >= 4) and 2k + 1 <= d (k >= 8). Explicit witnesses attain 2k - 1 for k = 1, 2, 3. Instantiating k = 64 on lane 0 of EthLib.Cryptography.Hash.Keccak.chi via UInt64 bit packing yields 129 <= d. Duplication checked across open, closed, and merged keccak-proving PRs. Pure Lean 4.36.0 (Init + EthLib.Cryptography.Hash.Keccak only, no Mathlib, no sorry, no native_decide) compiled locally against a matching State/chi stub with axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/super-frobenius-truncated-rmfe-universal-bounds-ethlib-chi.json",
+    "reproduce": "pnp check research/submissions/super-frobenius-truncated-rmfe-universal-bounds-ethlib-chi.json; Lean 4.36.0 with imports [EthLib.Cryptography.Hash.Keccak] (pinned EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416, no Mathlib), theorem Contribution.result, no sorry or native_decide, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4A6F57DC09e43678Edd35F4ED198D18d6aA2FF7d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: duplication scan across keccak-proving PRs, generalized normalized Gram-system proof for all k >= 4 and k >= 8, pure Lean 4.36.0 formalization and local compilation check, and submission record drafting."
+  },
+  "limitations": "Applies to truncated-polynomial multiplication in GF(2)[t]/(t^d) with an arbitrary (possibly nonlinear) encoder and an additive (GF(2)-linear) decoder; nonlinear decoders are not excluded. The EthLib chi lane-0 lower bound assumes the same encoder enc : UInt64 -> Nat -> Bool (vanishing for n >= d) is applied to both operands ~~~A.a1 and A.a2 and that all 64 output bits of lane 0 are recovered additively from a single truncated product. Exact minimum widths d*(k) for k >= 5 are not determined; only the universal lower bounds d >= 2k (k >= 4) and d >= 2k + 1 (k >= 8) are proved, and multi-channel or multi-round compositions are not bounded."
+}

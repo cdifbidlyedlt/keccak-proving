@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "dependencies": [],
+  "research_direction": "Keccak chi algebraic cryptanalysis: exact algebraic thickness of chi iterate components under affine preprocessing, anchored to EthLib chi.",
+  "title": "Exact algebraic thickness of Keccak chi components: chi and chi-squared two monomials, inverse chi three (formal)",
+  "claim": "Exact algebraic-thickness spectrum of the Keccak chi row components, anchored to the pinned EthLib chi declaration. Root theorem conjunction: (1) anchor: for every EthLib.Cryptography.Hash.Keccak.State A, chi A = State.ofLanes (fun x y => A.lane x y ^^^ (~~~A.lane (x+1) y &&& A.lane (x+2) y)) (EthLib chi_eq); then, with ch the 5-bit Bool row map and Th f t meaning f is affine-equivalent (bijective affine change of the 5 input bits, AE in source) to an XOR of at most t ANF monomials mon m (m<32): (2) Th (fun x => (ch x).1) 2 and not Th (fun x => (ch x).1) 1; (3) Th (fun x => (ch (ch x)).1) 2 and not Th (fun x => (ch (ch x)).1) 1; (4) Th (fun x => (ch (ch (ch x))).1) 3 and not Th (fun x => (ch (ch (ch x))).1) 2. So the first component of chi and of chi-squared has algebraic thickness exactly two (attained by y0 xor y1*y2 and y0 xor y1*y2*y3 after explicit affine changes), while the inverse-chi first component has thickness exactly three (attained by masks [2,13,20] after an explicit affine change): no affine preprocessing of the row inputs makes any of these components sparser. Lower bounds use three affine invariants computed in source: weight wt, linear-structure count ls, and derivative-weight count dw (directions whose derivative has weight 8); values are (16,8), (16,4), (16,2,6) respectively, and a kernel-checked classification over all one- and two-monomial functions shows none matches.",
+  "novelty": "New axis for this track: algebraic thickness (minimum ANF monomials after affine input preprocessing) of chi iterate components. Rescanned 2026-12-17: 'thickness' zero hits among 413 open keccak-proving PR titles and credited slugs; merged-title search 'thickness' zero hits; slug absent on research branch. The spectrum separates the iterates: chi and chi-squared components collapse to two monomials under affine preprocessing, but inverse chi provably does not, needing exactly three; the obstruction is not degree alone (two-monomial quartic forms x_i xor prod_{j!=i} x_j share weight 16 and linear-structure count 2 with inverse chi) but the derivative-weight invariant dw=6 versus 0 for those quartic forms. Nearest prior work fixes other Boolean parameters (algebraic immunity, fast algebraic immunity, nonlinearity, linear structures) for chi components; none determines thickness or gives the two-versus-three iterate separation. The invariant machinery (wt/ls/dw affine invariance) is proved from scratch in the bundle.",
+  "prior_art": [
+    {
+      "reference": "Merged-title search: 'Exact algebraic immunity two of one Keccak round output bit: no affine annihilator on either side'",
+      "relationship": "Algebraic immunity of a round output bit. Thickness is a different parameter (ANF sparsity after affine preprocessing); AI=2 does not determine whether two monomials suffice, and the inverse-chi thickness-three obstruction here is new."
+    },
+    {
+      "reference": "Open/merged: 'Keccak chi fast-algebraic frontier: affine multipliers dichotomy 7 vs 1 by output mask, AI exactly 2'",
+      "relationship": "Fast algebraic immunity of chi components. No thickness values, no chi/chi-squared/inverse spectrum, and no derivative-weight invariant."
+    },
+    {
+      "reference": "Merged-title search: 'Exact nonlinearity spectrum of inverse Keccak chi: distance 8 for every component, 12 for parity'",
+      "relationship": "Walsh nonlinearity of inverse chi. Nonlinearity 8 is consistent with both thickness two and three; the present result rules out thickness two via wt/ls/dw classification of all two-monomial functions."
+    },
+    {
+      "reference": "Open PR #1558: Exact Keccak chi linear-structure frontier: 8 iff mask singleton/adjacent, else 2",
+      "relationship": "Linear-structure counts for chi components, one of the three invariants used here. It does not address monomial sparsity under affine preprocessing or the inverse-chi separation."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Rescanned 2026-12-17 (413 open keccak-proving PR titles, max #2169): 'thickness' zero hits in open titles and credited slugs; merged-title search 'thickness' zero hits; slug files absent on research branch (404). Thickness values found by heuristic search over affine transforms (chi/chi-squared two monomials, inverse three), then lower bounds reduced to affine invariants wt/ls/dw and a finite classification over monomial masks. Statement and proof derived directly. Search limits: titles and slugs only, not full PR bodies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-thickness-spectrum-exact.json",
+    "reproduce": "Bundle imports [EthLib.Cryptography.Proofs.Hash.Keccak.Steps] under Policy v7 pins (Lean 4.36.0, EthLib@212d502). Core part verified locally with lean --trust=0 (exit 0, about 30s including kernel decide classifications); #print axioms Contribution.result reports only propext, Classical.choice, Quot.sound. No sorry, native_decide, or bv_decide. Anchor conjunct is EthLib's chi_eq (short lane form; rendering-slimmed 2026-12-18). Hosted checker reruns the full bundle."
+  },
+  "attribution": {
+    "wallet": "0x65B6599f5afa83eaff02f81367F2Cbe01C97fE85",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Found the thickness spectrum and explicit affine transforms, designed the wt/ls/dw invariant obstruction, wrote the complete proof anchored to EthLib chi_eq, and verified the core locally with lean --trust=0."
+  },
+  "limitations": "Scope: thickness is for the first component of a single 5-bit chi row under affine changes of its five input bits (all components agree by cyclic symmetry, not formalized); full-layer components with affine mixing across rows are not claimed. The frontier part encodes functions directly on Bool^5 (ch/mon/Th/AE as defined in source); the anchor conjunct ties the statement to EthLib's chi lane formula, but no formal bridge between the Bool^5 row model and EthLib lanes is proved. Lower-bound classifications are kernel decide over monomial masks, so they do not classify extremal affine transforms."
+}

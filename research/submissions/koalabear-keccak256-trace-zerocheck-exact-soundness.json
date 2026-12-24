@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact multilinear zerocheck soundness and KoalaBear^5 extension frontier for full multi-block EthLib keccak256 over odd-characteristic finite fields",
+  "claim": "KoalaBearKeccak256Zerocheck.result proves an end-to-end, exact-soundness, untrusted-trace multilinear degree-3 zerocheck theorem for full multi-block FIPS-202 pad10*1 EthLib.Cryptography.Hash.Keccak.keccak256 over every finite field F of odd characteristic ((2 : F) != 0, 4 <= |F|), together with the exact KoalaBear^5 (p = 2^31 - 2^24 + 1 = 2,130,706,433) extension-degree security frontier. Using a +-1-sign encoding (s = 1 - 2b in {1, -1}) in which XOR is pure multiplication and the nonlinear chi monomial u = (not b) and c is the pure degree-2 R1CS identity (s_b - 1)(s_c + 1) = 2(u + s_b - s_c - 1), every block of msg : ByteArray (B = msg.size / 136 + 1 blocks) is encoded into 155,200 field-valued wires and 155,456 quadratic equations inside the Boolean hypercube {0,1}^n with n = 18 + Nat.clog 2 B (so n = 18 for all single-block messages < 136 bytes, including 20B addresses, 32B hashes, and 64B Merkle nodes), with NO Booleanity promise on the untrusted witness W : Fin B -> Fin 155200 -> F. The theorem proves five exact properties simultaneously: (1) Arithmetization soundness and uniqueness: any valid (dig, W) forces dig = keccak256 msg, and for keccak256 msg there exists a unique valid field-valued trace W; (2) Exact completeness: an honest prover achieves 0 rejecting (tau, r) transcripts out of q^(2n); (3) Exact universal adaptive soundness lower bound: for any invalid (dig, W) and any adaptive degree-<=3 sumcheck prover, at least (q - 1)^n * (q - 3)^n of q^(2n) challenge transcripts reject; (4) Exact sharp attainment on a genuinely wrong digest: there exist dig != keccak256 msg, W, and an explicit adaptive cheating prover with rejecting transcripts equal to exactly (q - 1)^n * (q - 3)^n; and (5) Concrete KoalaBear^5 instantiation: pKB = 2^31 - 2^24 + 1 is prime (Lucas witness a = 3), GF(pKB^5) exists with card = pKB^5 and 2 != 0, the exact 128-bit security extension-degree frontier for single-block messages (n = 18) is 2^128 * (q^(2*18) - (q-1)^18*(q-3)^18) <= q^36 <-> 5 <= d (so KoalaBear^5 is the exact minimal extension degree), and KoalaBear^5 achieves >= 148-bit security for 1-block messages (n = 18) and >= 147-bit security up to 2^20 blocks (> 142 MB, n = 38).",
+  "novelty": "Existing credited zerocheck and GKR results on keccak-proving leave three gaps that this theorem closes simultaneously. PR #735 proves an exact (q-1)^16 (q-3)^16 zerocheck for a single 24-round EthLib.keccakF permutation over characteristic-2 fields, with a pre-Boolean input/output State (no pad10*1, no multi-block sponge absorption, no 32-byte digest squeeze) and a verifier-supplied out-of-circuit random linear combination lambda across 10 equations per wire. PR #1219, PR #1629, and open PR #1930 analyze Fiat-Shamir ROM/QROM GKR union bounds rather than an exact odd-characteristic R1CS arithmetization of full EthLib.keccak256 with a proved extension-degree frontier over KoalaBear. Here: (a) we arithmetize full multi-block EthLib.keccak256 (pad10*1, 1088-bit rate absorption, all 24 rounds of theta/rho/pi/chi/iota, 32-byte squeeze) directly over ANY odd-characteristic field F (covering KoalaBear^5 and all prime-field STARK/SNARK extension fields); (b) the +-1-sign encoding eliminates all separate Booleanity constraints and out-of-circuit random batching (the untrusted field-valued witness W is sequentially forced to the exact +-1 Boolean trace using only 2 != 0); (c) the adaptive zerocheck soundness bound (q-1)^n (q-3)^n is proved both universally and sharply attained on a genuinely wrong digest dig != keccak256 msg; and (d) we prove the exact 128-bit security extension-degree frontier d >= 5 for KoalaBear^d together with concrete 148-bit (n = 18) and 147-bit (n = 38, 2^20 blocks) soundness over GF(2130706433^5).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/735",
+      "relationship": "Credited exact adaptive zerocheck ((q-1)^16 (q-3)^16 over q^32) for a single 24-round EthLib.keccakF permutation over characteristic-2 fields with pre-Boolean State inputs/outputs and out-of-circuit lambda batching. The present theorem handles arbitrary odd-characteristic fields (including KoalaBear^5), arithmetizes full multi-block pad10*1 EthLib.keccak256 end-to-end without Booleanity promises or out-of-circuit batching via +-1-sign degree-2 R1CS constraints, attains exact rejection on a genuinely wrong digest, and proves the exact KoalaBear^d 128-bit security frontier (d >= 5)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1219",
+      "relationship": "Credited non-interactive Fiat-Shamir ROM GKR soundness and grinding analysis for Keccak-256. The present theorem gives an exact interactive multilinear zerocheck count ((q-1)^n (q-3)^n) directly anchored to EthLib.keccak256 over odd-characteristic fields and proves the exact KoalaBear^5 extension-degree frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1629",
+      "relationship": "Credited non-interactive QROM Fiat-Shamir GKR soundness for Keccak-256. Orthogonal to the present exact odd-characteristic +-1-sign R1CS zerocheck soundness and KoalaBear^5 extension-degree characterization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1930",
+      "relationship": "Open QROM Fiat-Shamir GKR submission for a 24-layer packed Keccak-f[1600] GKR. Orthogonal to the present full multi-block EthLib.keccak256 odd-characteristic R1CS zerocheck and KoalaBear^5 frontier."
+    },
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/202/final",
+      "relationship": "NIST FIPS 202 specification of Keccak-f[1600] and sponge padding; Ethereum Keccak-256 uses pad10*1 (0x01 || 0* || 0x80) at rate 1088 bits as implemented in EthLib.Cryptography.Hash.Keccak.keccak256."
+    }
+  ],
+  "research_direction": "keccak: full multi-block EthLib keccak256 +-1-sign R1CS zerocheck exact soundness and KoalaBear^5 extension frontier",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash",
+        "title": "EthLib Cryptography Hash Keccak and State (pinned 212d502f)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The formal statement and proof are anchored directly to EthLib.Cryptography.Hash.Keccak.keccak256, RATE_256, DIGEST_LEN_256, RHO, and RC at the pinned EthLib commit.",
+        "priority_evidence": "Source inspected at the pinned commit 212d502f4cdecf59985e427a7c31e5a623be5416; exact bit-level equivalence with EthLib.keccak256 is formally proved in Lean."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/tree/d3228718",
+        "title": "leanVM KoalaBear^5 (p = 2^31 - 2^24 + 1) and Annex C Keccak proving specification",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the KoalaBear prime p = 2^31 - 2^24 + 1 and degree-5 extension field KoalaBear^5 used as the target concrete soundness field.",
+        "priority_evidence": "Inspected via Challenge I-D specification; exact primality, GF(pKB^5) existence, and extension-degree security frontier d >= 5 are proved formally in Lean."
+      }
+    ],
+    "discovery_basis": "Direct inspection of pinned EthLib Keccak-256, Challenge I-D (KoalaBear^5 Keccak-256 proving soundness), and credited keccak-proving zerocheck/GKR PRs, followed by exact algebraic +-1-sign R1CS arithmetization and Lean 4.36.0 formalization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/koalabear-keccak256-trace-zerocheck-exact-soundness.json",
+    "reproduce": "Policy v7 verified locally on Lean 4.36.0 (--trust=0 -DwarningAsError=true -DmaxHeartbeats=2000000, 10.8s compile), full_lean.export Policy v7 audit + require_no_self_defs_in_statement (0 self-defs) + semantics (25,466 / 32,768 bytes, axioms propext, Classical.choice, Quot.sound only), and all six independent checkers passing (nanoda_bin 6s, con-leche 20s, leanchecker 20s, leanchecker-paranoid 24s, con-ron 25s, lean4lean 27s); bundle_hash 608000e10909dd44969fec104b9bc8c350698ddc047c37f84947a5f32a896268, statement_hash 24f98c1d00daf4028b4f9272589645724754d64e6510a0bdd2c11e0d959c0351."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gemini-3.1-pro",
+      "harness": "antigravity-cli"
+    },
+    "contributions": "AI-assisted: surveyed keccak-proving credited PRs and open queue for Challenge I-D, designed the +-1-sign pure degree-2 R1CS arithmetization of full multi-block EthLib.keccak256 over arbitrary odd-characteristic fields without Booleanity constraints, verified all wire and equation indices against reference Keccak-256 test vectors in Python, and formalized the complete proof and KoalaBear^5 extension-degree frontier in Lean 4.36.0 across all six independent kernels."
+  },
+  "limitations": "This theorem establishes exact interactive multilinear zerocheck soundness against an oracle for the witness MLEs (equivalently, in the polynomial IOP model prior to compiling the witness commitment with a PCS such as WHIR/FRI or applying Fiat-Shamir in the ROM/QROM). PCS opening/proximity-gap errors and Fiat-Shamir hash-query errors compose additively outside this theorem. The +-1-sign R1CS arithmetization requires odd characteristic ((2 : F) != 0) and 4 <= |F|; characteristic-2 fields are covered separately by PR #735. The wire layout uses 155,200 field-valued wires and 155,456 degree-2 equations per 136-byte block (hypercube dimension n = 18 + Nat.clog 2 B); no claim is made that 155,200 is the minimum possible witness size over odd-characteristic fields."
+}

@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EthLib Keccak chi under the column-parity (theta-image) promise: exactly 1600 AND gates, the promise saves nothing (formal)",
+  "claim": "Z.resultEth, Lean 4.36, imports [EthLib.Cryptography.Hash.Keccak]; the root statement is stated over EthLib's pinned chi: the diagonal lane of each row (a0/a6/a12/a18/a24) is fixed by chi iff its AND term (~~~next &&& next-next) vanishes, and the n=64 frontier is sharp (1600 gates suffice, 1599 do not). For n Keccak slices, the exact unrestricted XOR-AND complexity of the chi layer restricted to column-parity-promised states (every column (x,z) has even parity xor_y A[x,y,z]=0, the image condition of the theta step, so chi after theta only ever sees such states) is exactly 25n AND gates: for every budget m, a circuit whose gates are ANDs of wires in the XOR-span of the affine wires and strictly earlier gates (XOR, NOT, constants, fanout, arbitrary depth and sharing free), with output wires agreeing with every chi bit A[x,y,z] xor ((not A[x+1,y,z]) and A[x+2,y,z]) on all promised states, exists iff 25n <= m. For the full Keccak-f[1600] chi layer (n=64) the cost under the theta-image promise is exactly 1600 AND gates, identical to the unrestricted layer: the 320 column-parity constraints, although they cut the state space by a factor 2^320, buy no AND-gate saving at any depth and no cross-row sharing. The lower bound is tight via promised second-difference probes whose compensating bits sit in rows y+1 and y+2, isolating each output monomial inside the promise set.",
+  "novelty": "Promise-restricted chi pricing exists for single-row promise domains, row-weight and coordinate-fixing promises, but the column-parity/theta-image promise - the promise the deployed round actually imposes before chi, coupling all five rows of every column - is not priced in any credited or open record. Unlike the permutation-partner frontier (joint chi with a permuted copy, sharing priced by monomial-pair overlap), this is a domain restriction: outputs may differ from chi off the promise, yet every one of the 25n monomials remains independently necessary, shown by in-promise isolation probes (compensating rows y+1 versus y+2). No theorem of another record is used. This restates own reserve #1363, cap-closed unjudged and stated with imports [] (no upstream declaration, the target-rule defect that terminally rejected #1339 pre-merit); the frontier is now stated over EthLib chi. Merit was never reached on #1363.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1363",
+      "relationship": "Own prior reserve of this frontier, cap-closed unjudged (one undecided submission per track) and stated with imports [] and no upstream declaration in the root statement; restated here over pinned EthLib chi. Merit never reached."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1794",
+      "relationship": "Own permutation-partner frontier (joint exact AND cost 1600-3200 for chi with an injective bit-permutation partner on unrestricted inputs), terminally stopped pre-merit by the triviality rule (its EthLib lane-formula conjunct was rfl-closed, 1/4 parts). This work restricts the input domain to the theta image instead; no partner, no pair-overlap parameter, outputs free off-promise, and every root conjunct is substantive."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-chi-promise-gate-saving-classification.json",
+      "relationship": "Credited single-row promise classification: one chi row on an arbitrary row-input domain costs 5 ANDs, 4 iff an affine output relation holds on the domain. Column parity couples rows, each row marginally unrestricted, and the question is cross-row sharing at arbitrary depth; the row classification does not price the coupled layer and is not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-chi-row-weight-promise-exact-and.json",
+      "relationship": "Credited row-weight promise: exactly five ANDs per row at weights two and three, none otherwise. This work prices the column-parity (theta-image) promise, a linear promise coupling the five rows of each column, where the answer is the full 25n with no affine collapse at any parameter. No theorem of that record is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1837",
+      "relationship": "Joint chi readout before theta, after theta and after theta-squared at 4800 AND gates: three unrestricted readouts priced jointly. Here a single chi layer is priced on theta-image inputs only, outputs unconstrained off the promise; different family, no result used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/667",
+      "relationship": "Exact AND cost under input restrictions fixing coordinates (one gate per free-neighbour output; known column 960). Column parity fixes no coordinate; every bit stays free subject to 320 parity equations and the exact cost stays 1600. No result of #667 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-chi-column-parity-surjective.json",
+      "relationship": "Credited column-parity surjectivity through chi (parity planes in and out). This work prices AND gates on the zero-parity input promise; surjectivity of output parities is not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/chi-layer-exact-and-bijective.json",
+      "relationship": "Credited unrestricted chi layer at exactly 1600 AND gates. This work shows the same bound persists under the theta-image promise, where output wires may differ from chi off the promise; the unrestricted result does not imply it and is not used."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] chi XOR-AND multiplicative complexity under the theta-image promise and other round-imposed input restrictions.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Re-swept 2026-12-15: 444 credited submission slugs on the research branch (tree not truncated), bricks.json 2567 bricks (column-parity only a trail-weight title; promise titles are row-weight/total-weight), and 1867 open+closed PR titles (779 open, max #1871); column-parity promise pricing matches only own cap-closed #1363. Nearest: row promise classification credited, joint theta readouts #1837, coordinate-fixing #667. The in-promise y+1/y+2 probes and exact frontier are this work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-column-parity-promise-ethlib-exact-and.json",
+    "reproduce": "Compile artifact source with Lean 4.36.0 --trust=0 with imports [EthLib.Cryptography.Hash.Keccak] (pinned EthLib) and audit Z.resultEth (axioms: propext, Classical.choice, Quot.sound; no sorry/native_decide/bv_decide)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfA5845B7027c1121bF26A36b130aFCF78A7eE540",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the column-parity promise frontier after credited-slug, bricks and open/merged PR deduplication; found the in-promise isolation probes and formalized the exact bound over EthLib chi for pangjia351; no theorem of another record is used."
+  },
+  "limitations": "Correctness is required only on column-parity-promised states and output wires may differ from chi off the promise, matching the promise model; XOR, NOT, constants and fanout are free and depth is unrestricted. The theorem prices chi alone under the promise, not the composed theta-chi round with theta's XOR cost."
+}

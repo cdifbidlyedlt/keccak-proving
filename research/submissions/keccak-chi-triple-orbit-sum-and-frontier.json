@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact AND frontier for Keccak chi triple-orbit sums: adjacent and gap orbit sums cost three gates, full-row needs four",
+  "claim": "Contribution.result proves the exact total multiplicative (AND-gate, affine/XOR free, counted from the raw row input x) complexity of cyclic triple-orbit sums of one Keccak chi row over GF(2), anchored to the pinned EthLib Keccak chi step by its a0 equation (chi A).a0 = A.a0 xor ((not A.a1) and A.a2). The adjacent triple orbit sum, the XOR over all five rotations of chi(x)_i*chi(x)_{i+1}*chi(x)_{i+2}, costs exactly three AND gates: an explicit three-gate circuit computes it and its quartic ANF coefficient of x0*x1*x2*x3 equals 1, ruling out two gates. The gap triple orbit sum, the XOR over all five rotations of chi(x)_i*chi(x)_{i+1}*chi(x)_{i+3}, likewise costs exactly three gates by an explicit circuit and the same quartic coefficient. Their sum, the third elementary symmetric function of the five output bits, also costs three gates. The full-row conjunction of all five output bits needs at least four gates, since its quintic ANF coefficient equals 1 while every three-gate circuit has vanishing quintic coefficients. All gate counts are total from the raw input with affine/XOR free.",
+  "novelty": "Prior chi AND work prices single output bits, mask (linear) readouts, output-output pair products (credited PR #2074), input-output cross products (open PR #2702), single conjunctions of three or four output bits (rejected PR #2711), and the row-weight transition and weight-mod-4 detector (open PRs #621/#574, closed PR #2637). This prices instead the two cyclic orbit sums of triple conjunctions: summing over all five rotations collapses each orbit to a quartic function whose x0*x1*x2*x3 coefficient is 1, and both orbits are shown to cost exactly three gates, with their sum (the third elementary symmetric function of the outputs) also at three gates and the full-row conjunction at four or more. No prior submission prices these rotation-summed triple readouts.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving credited PR #2074: exact AND frontier for Keccak chi pair-product readouts, adjacent pairs two gates, distance-two pairs three",
+      "relationship": "Prices single conjunctions of two output bits. Here triple conjunctions are summed over all five rotations in each of the two triple orbits and priced exactly at three gates."
+    },
+    {
+      "reference": "keccak-proving closed PR #2711: exact AND frontier for Keccak chi row conjunctions, adjacent triple and four-output cost three gates",
+      "relationship": "Prices single (unsummed) triple and four-output conjunctions at a fixed rotation. Here the objects are the cyclic orbit sums over all rotations, which have different ANF (quartic, all four-subset coefficients) and different circuits."
+    },
+    {
+      "reference": "keccak-proving open PR #2702: exact AND frontier for Keccak chi input-output cross products",
+      "relationship": "Prices products of one output bit with one input bit. Here only output-bit triple conjunctions summed over rotations are priced."
+    },
+    {
+      "reference": "keccak-proving open PRs #621/#574: exact row weight transition of Keccak chi; closed PR #2637: row weight-mod-4 detector",
+      "relationship": "Those classify the Hamming weight transition / weight mod 4 (the second elementary symmetric function). Here the third elementary symmetric function appears only as the sum of the two triple orbits, and the priced objects are the orbit sums themselves, not the weight."
+    },
+    {
+      "reference": "keccak-proving open PR #2643: exact AND frontier for Keccak chi triple-input-sum products",
+      "relationship": "Prices one output bit times a sum of three input bits. Here triple conjunctions of output bits are summed over rotations; no input-bit factor appears."
+    }
+  ],
+  "research_direction": "keccak: exact AND-gate frontier of cyclic orbit-sum readouts of the Keccak chi row, by orbit type.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and its chi step (Algorithm 4), whose row output conjunctions are priced here; the Lean statement anchors to the pinned EthLib Keccak chi step by its a0 equation.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "ANF computation over the 32 row inputs showed the adjacent triple conjunction factors as x_i*x_{i+1}*(x_{i+2}+x_{i+4}+x_{i+3}*x_{i+4}), the four-output conjunction as x_i*x_{i+1}*x_{i+2}*(1+x_{i+3}+x_{i+4}), and the sum of adjacent four-output conjunctions as x_{i+1}*x_{i+2}*((x_i+x_{i+3})*(1+x_{i+4})). Lower bounds are ANF-coefficient obstructions proved by Mobius inversion over subcubes: two-gate circuits have no quartic coefficients and three-gate circuits have no quintic coefficients, the latter by expanding the three gates into products of at most four affine forms; the full-row conjunction has unit quintic coefficient. Formalized in Lean over ZMod 2 with the pinned EthLib Keccak chi anchor; finite checks are only over the 32 row inputs and 5 positions. Duplication checked against research-branch submissions, open PR titles and closed-PR search; distinct from pair products, joint pairwise readout, input-output cross products and input-sum products."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-triple-orbit-sum-and-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and the listed imports (Mathlib + EthLib.Cryptography.Hash.Keccak), lean --trust=0; audit Contribution.result axioms: propext, Classical.choice, Quot.sound only; no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x117287C246f2Db1dE3c521F6675f8c6268cE1aA6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of research submissions and PR titles; ANF computation and circuit search; exact orbit-sum classification; Lean formalization with ANF-coefficient lower bounds; submission record drafting."
+  },
+  "limitations": "The two cyclic triple orbits of one chi row (adjacent and gap), their sum, and a four-gate lower bound for the full-row conjunction, in total gates from the raw input with affine/XOR free. Pair orbit sums, complemented orbit sums, joint orbit sums across rows, and an exact four-gate circuit for the full-row conjunction are not priced here."
+}

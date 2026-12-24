@@ -1,0 +1,103 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Non-interactive QROM Fiat-Shamir soundness, PoW grinding, completeness, and Grover witness for an Annex-C-style 24-layer packed Keccak-f[1600] GKR",
+  "claim": "Theorem annex_c_packed_keccak_gkr_qrom_soundness (self_defs = 0, dependencies = [], standard axioms propext/Classical.choice/Quot.sound) formalizes an Annex-C-style 24-layer RMFE-packed Keccak-f[1600] GKR variant for fixed public input/output state tables—with unnormalized cubic sumcheck and direct final input evaluation—compiled via non-interactive Fiat-Shamir with b-bit PoW grinding over VCVio's sampled QROM (QuantumComp₂ over LocalSig.{1, 0} / Quantum.qromSpec, oracle output Y = E × (Fin b -> ZMod 2), nonce cap M) and anchored to executable EthLib.Cryptography.Hash.Keccak.keccakF and round over any finite characteristic-2 field E. Five components are proved jointly: (1) RMFE capacity, witness, and binary fields: every degree-<= D coefficient-vector packing (emb, tab) over ZMod 2 satisfies k <= 2*D + 1, witnessed by a (k = 3, D = 2) packing, and a finite char-2 field of size 2^n exists for every n > 0. (2) Adaptive-query QROM Fiat-Shamir soundness for any fixed false statement x_out != keccakF ∘ x_in chosen independently of the oracle: via Zhandry compressed-oracle commutator and potential bounds across all N = 324 + 25*m rounds (m+11 batch/position folds, 1 in-pack instance fold, and 24 layers each of degree-<=2D tau check, m+11 unnormalized cubic sumcheck rounds, and beta fold with eqVec/lambdaSupport transport), any quantum adversary making at most q adaptive oracle queries on substate rho satisfies acceptance <= 6 * (|Y| / (|Y| - 1))^2 * (q + N)^2 * (max (2*D) 3 / |Y|) * tr(rho), with per-round bad-challenge density proved directly from polynomial degrees rather than assumed. (3) Exact QROM completeness: for 1 <= K <= M and true x_out = keccakF ∘ x_in, a lossless (unit-mass-preserving) honest prover making at most K*N queries achieves exact acceptance ((1 - (1 - 2^-b)^K)^N) * tr(rho) (= tr(rho) at b = 0, K = 1). (4) Explicit lossless Grover witness: on false flipOut0 x_in != keccakF ∘ x_in, whenever 0 < k, 0 < M, K <= M, L = (2*q + 1)^2 <= M, and 2*L <= |Y|, a lossless adversary making at most 2*q + K*(N - 1) queries attains >= (L / (8 * |Y|)) * (1 - (1 - 2^-b)^K)^(N - 1) * tr(rho) (strictly positive for K >= 1), matching quadratic iteration scaling in the b = 0, K = 1, q >> N regime up to constants, degree factor, and tail factor. (5) Concrete <= 2^(-128) soundness thresholds: for |E| = 2^n and D <= 23, acceptance <= 2^(-128) * tr(rho) across six regimes: n = 256 at q + N <= 2^40 (b >= 0) and <= 2^64 (b >= 9); n = 192 at <= 2^40 (b >= 25) and <= 2^64 (b >= 73); n = 128 at <= 2^40 (b >= 89) and <= 2^64 (b >= 137).",
+  "novelty": "Closes a gap across checked keccak-proving records between interactive packed Keccak GKR and unpacked non-interactive Keccak GKR: merged #364 (keccak-gkr-multilayer-annex-c-adaptive-soundness) and #732 (leanvm-rmfe-tables-gkr-packing-degree-23) formalize interactive uniform-challenge soundness and degree-23 RMFE masks without Fiat-Shamir or grinding (while #126 lifts gates to polynomial products without GKR security); merged #1219 (fiat-shamir-keccak256-gkr-rom-soundness) treats an unpacked 4096-wire keccak256 circuit in the classical lazy ROM; and open sibling #1629 (same wallet) proves unpacked full-sponge QROM Fiat-Shamir soundness in arbitrary finite fields. While proof patterns (sampled QROM potential, exact grinding completeness, and bit-flip Grover witness) overlap with #1219 and #1629, the new contribution here is closing the end-to-end packed false-output -> degree-dependent key-local polynomial failure -> char-2 compressed-oracle quantum query bound chain for an Annex-C-style 24-layer RMFE-packed Keccak-f[1600] GKR variant anchored to EthLib keccakF/round (with constant 6, nonce bound L <= M, arbitrary-register trace-scaled Grover witness, and six concrete <= 2^(-128) regimes), with self_defs = 0 and dependencies = [].",
+  "prior_art": [
+    {
+      "reference": "research/submissions/keccak-gkr-multilayer-annex-c-adaptive-soundness.json",
+      "relationship": "Merged #364 formalizes completeness and interactive adaptive soundness for 24-round packed Keccak-f[1600] GKR over fresh uniform challenges, excluding Fiat-Shamir and PoW grinding. Here we formalize an Annex-C-style 24-layer packed GKR variant in VCVio's non-interactive QROM with PoW grinding."
+    },
+    {
+      "reference": "research/submissions/leanvm-rmfe-tables-gkr-packing-degree-23.json",
+      "relationship": "Merged #732 discharges the concrete degree-23 RMFE packing hypothesis for #364 using #273's exact 16-channel masks (while #126 packed-keccak-polynomial-products.json lifts gates to polynomial products). Our theorem leaves the RMFE packing (emb, tab) parametric (witnessed at (3, 2)) and does not supersede #732's 16-channel instantiation."
+    },
+    {
+      "reference": "research/submissions/fiat-shamir-keccak256-gkr-rom-soundness.json",
+      "relationship": "Merged #1219 formalizes non-interactive Fiat-Shamir in the classical lazy ROM for an unpacked 4096-wire keccak256 circuit (sharing exact grinding completeness and bit-flip lower-bound proof patterns, here extended to packed 24-layer Keccak-f[1600] in VCVio's QROM)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1629",
+      "relationship": "Open sibling (same wallet) formalizing unpacked multi-block keccak256 GKR in VCVio's QROM over arbitrary finite fields (degree 2, constant 8, 4*L <= M). Shares QROM/completeness/Grover techniques; neither verifier implies the other, and this submission treats packed permutation tables with degree-dependent key-local bounds and char-2 constant 6."
+    },
+    {
+      "reference": "research/submissions/keccak-gkr-composed-adaptive-soundness.json",
+      "relationship": "Research note analyzing interactive adaptive soundness composition across packed leanVM Keccak GKR layers without formalizing non-interactive Fiat-Shamir or a QROM adversary."
+    },
+    {
+      "reference": "https://doi.org/10.1007/978-3-030-26951-7_9",
+      "relationship": "Mark Zhandry, How to Record Quantum Queries, and Applications to Quantum Indifferentiability, CRYPTO 2019 (ePrint 2018/276). Introduces the compressed-oracle technique used via VCVio's compressed-oracle framework."
+    },
+    {
+      "reference": "https://doi.org/10.1007/978-3-031-07082-2_24",
+      "relationship": "Don, Fehr, Majenz, Schaffner, Online-Extractability in the Quantum Random-Oracle Model, EUROCRYPT 2022 (ePrint 2021/280). Background on compressed-oracle commutator and query-recording analysis in the QROM."
+    },
+    {
+      "reference": "https://doi.org/10.1007/978-3-319-96878-0_14",
+      "relationship": "Cascudo, Cramer, Xing, Yuan, Amortized Complexity of Information-Theoretically Secure MPC Revisited, CRYPTO 2018 (ePrint 2018/429), together with Goldwasser, Kalai, Rothblum (STOC 2008 / JACM 2015, DOI 10.1145/2699436), introducing RMFEs and GKR."
+    }
+  ],
+  "research_direction": "Non-interactive QROM Fiat-Shamir soundness, PoW grinding, and tightness for an Annex-C-style 24-layer packed Keccak-f[1600] GKR variant",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex",
+        "title": "leanVM Annex C: Proving Keccak by GKR",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Motivates the RMFE product, tau/beta folding, and linear-transpose layer propagation adapted into our fixed-table unnormalized Annex-C-style 24-layer GKR variant.",
+        "priority_evidence": "Commit d3228718 predates this submission."
+      },
+      {
+        "reference": "https://doi.org/10.1007/978-3-030-26951-7_9",
+        "title": "How to Record Quantum Queries, and Applications to Quantum Indifferentiability",
+        "authors": [
+          "Mark Zhandry"
+        ],
+        "relationship": "Introduces the compressed-oracle recording technique underlying the QROM soundness reduction (ePrint 2018/276).",
+        "priority_evidence": "Published at CRYPTO 2019."
+      },
+      {
+        "reference": "https://doi.org/10.1007/978-3-031-07082-2_24",
+        "title": "Online-Extractability in the Quantum Random-Oracle Model",
+        "authors": [
+          "Jelle Don",
+          "Serge Fehr",
+          "Christian Majenz",
+          "Christian Schaffner"
+        ],
+        "relationship": "Develops compressed-oracle query recording and commutator analysis in the QROM (ePrint 2021/280).",
+        "priority_evidence": "Published at EUROCRYPT 2022."
+      },
+      {
+        "reference": "https://doi.org/10.1007/978-3-319-96878-0_14",
+        "title": "Amortized Complexity of Information-Theoretically Secure MPC Revisited",
+        "authors": [
+          "Ignacio Cascudo",
+          "Ronald Cramer",
+          "Chaoping Xing",
+          "Chen Yuan"
+        ],
+        "relationship": "Introduces reverse multiplication-friendly embeddings (RMFEs) for packing binary multiplications into characteristic-2 field products (ePrint 2018/429).",
+        "priority_evidence": "Published at CRYPTO 2018."
+      }
+    ],
+    "discovery_basis": "Surveyed merged keccak-proving records (#364, #732, #126, #1219) and open sibling #1629; constructed a self-contained Lean 4 formalization connecting an Annex-C-style 24-layer RMFE-packed Keccak-f[1600] GKR variant over executable EthLib.Cryptography.Hash.Keccak.keccakF/round to VCVio's sampled QROM with b-bit PoW grinding, proved degree-dependent key-local bad-challenge bounds, exact completeness, a trace-scaled Grover witness, and six concrete <= 2^(-128) regimes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/annex-c-packed-keccak-gkr-qrom-soundness.json",
+    "reproduce": "pnp check research/submissions/annex-c-packed-keccak-gkr-qrom-soundness.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed and formalized an Annex-C-style 24-layer RMFE-packed Keccak-f[1600] GKR variant over EthLib.Cryptography.Hash.Keccak.keccakF/round, its VCVio QROM Fiat-Shamir compilation with PoW grinding, the degree-dependent compressed-oracle soundness proof, exact QROM completeness, lossless Grover lower-bound witness, and concrete GF(2^256)/GF(2^192)/GF(2^128) soundness thresholds in Lean 4.36.0 with AI assistance."
+  },
+  "limitations": "(1) Protocol fidelity: the formalized verifier is an Annex-C-style 24-layer packed GKR variant for fixed public input/output state tables with unnormalized cubic sumcheck and direct final input evaluation—NOT the exact pinned leanVM Annex-C verifier (which opens 25 lane MLEs, normalizes pack rounds via quadratic cofactors, opens a commitment via sumcheck + 64 slices, and uses middle-state segmentation and selective grinding). Exact leanVM/Rust/transcript conformance, WHIR openings, odd-characteristic fields, and multi-block sponge padding are outside scope. (2) Fixed-statement game: soundness holds for adaptive oracle queries on a fixed false statement x_out != keccakF ∘ x_in chosen independently of the oracle; because oracle keys omit (x_in, x_out), adaptive post-challenge statement selection is NOT covered (and is false without binding the statement). (3) Idealized QROM: proved in VCVio's sampled QROM, not against concrete hashes; high-b parameter regimes (e.g., b in {25, 73, 89, 137}) are soundness thresholds rather than practical honest-prover configurations (since gm(K) <= K / 2^b). (4) Tightness scope: the Grover witness targets degree-1 round 0 under 0 < k, 0 < M, K <= M, L = (2*q + 1)^2 <= M, 2*L <= |Y| (requiring K >= 1 for positive success), matching quadratic iteration scaling at b = 0, K = 1, q >> N rather than uniform tightness in total queries, D, b, or N; the target permutation is executable, while the verifier predicate uses classical decidability."
+}

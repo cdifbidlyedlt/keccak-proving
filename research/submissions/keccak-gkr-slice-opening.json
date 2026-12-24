@@ -1,0 +1,109 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak GKR final input opening in 380 field products for two segments, with arbitrary transcript slices",
+  "claim": "At the final layer of leanVM d3228718, the verifier builds 1,600 weights, applies the transpose of theta, rho and pi, accumulates a 64-entry row and takes its dot product with the 64 announced slices. SliceOpening.result evaluates this same scalar for every commutative ring, every segment count, arbitrary segment, slot and lane weights and arbitrary slices. Only the six coordinates of the last slice equality kernel use product structure. The result binds the pinned pi wiring and every rho offset to the EthLib table. A single six-pass schedule computes all forty required correlations in 32 + 48 + 56 + 56 + 48 + 40 = 280 field products. Folding the segment scales uses 25c products for c segments. The final contraction uses 75. The total is 25c + 355. For two segments weighted by (1-b,b), one affine interpolation per lane gives a total of 380. The corresponding pinned loops use 4,914 products, or 3,314 using the segment fold in #695. The counts include the last weight table and the final dot product when present. The common lane weights, equality kernels and outside factor mu(low) are excluded. The scalar equality preserves the input check for every multiplier and claimed value.",
+  "novelty": "The second operand is the announced vector itself. It need not be an equality kernel and can have 64 independent entries. Reverse its cyclic addresses, then apply one cyclic interpolation per coordinate from bit five down to bit zero. For stride d, the differences sum to zero on each residue cycle. The first three passes recover the first difference of every cycle by negating the sum of the other products. The last three restrict the products to addresses reached by propagating the 40 requested shifts backwards. The partial-correlation invariant proves this schedule by splitting a high-bit sum into even and odd indices. The proof then swaps the lane and slice sums in #695 and invokes the transpose contraction of #676. This removes the last layer table as well as the opening row. The two-segment version also combines each pair of slot weights in one product.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/695",
+      "relationship": "Closest input-opening result. Its segment fold still reads a transposed table and constructs 64 weights. OpenFold.result gives the exact row identity and both opening costs used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/676",
+      "relationship": "WeightFuse.result moves the transpose onto a contraction and proves coverage of the 40 shifts. We use that identity on the final segment coefficients and compute its correlations against arbitrary slices."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/550",
+      "relationship": "Factors the shared slot weights in the input and output calls. This proof includes the final table construction and consumes the input row only through the announced slices."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/709",
+      "relationship": "Computes 40 shifts of two product-form equality tables in 94 multiplications. The input-opening slices are independent, so the second equality recurrence is unavailable here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1184",
+      "relationship": "Optimizes the two-equality recurrence to 91 products in a paired streaming model. This schedule interpolates one arbitrary vector against one equality kernel."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/565",
+      "relationship": "Optimizes mixed products for the complete next-layer weight vector. The terminal verifier consumes one scalar, allowing the full vector to be eliminated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2388",
+      "relationship": "Sparse evaluation for iota uses selected round-constant bits. The terminal dot product here includes every slice and uses cyclic interpolation with shared differences."
+    }
+  ],
+  "research_direction": "I-D • Eliminate the final transposed weight table in the pinned leanVM Keccak GKR verifier while preserving the input-opening check.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L90-L296",
+        "title": "Pinned transpose and final input check",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Lines 90–108 encode the transposed reads. Lines 163–226 construct the weight table and accumulate the opening row. Lines 286–296 consume only its dot product with the announced slices.",
+        "priority_evidence": "The track pins this code at d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/multilinear.rs#L6-L19",
+        "title": "Least significant coordinate first",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The upper block is multiplied by r. The lower block receives 1-r, equal to 1+r in the binary verifier field.",
+        "priority_evidence": "The track pins this code at d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/hash.rs#L36-L48",
+        "title": "Permutation and rotation indices",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The result identifies the packed indices used in the credited proof at all twenty-five lanes.",
+        "priority_evidence": "The track pins this code at d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean#L216-L221",
+        "title": "EthLib rho offsets",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The selected theorem compares each rotation to EthLib.Cryptography.Hash.Keccak.RHO.",
+        "priority_evidence": "The Keccak track pins EthLib at 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "I searched track evidence, reusable proofs and open pull requests for input openings, shifted correlations, transposed weights and segment folds. I used the credited expressions and proof results of #695 and #676 directly. The new calculation exploits the last check’s arbitrary second input and the telescoping differences of each interpolation cycle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-slice-opening.json",
+    "reproduce": "Run pnp check research/submissions/keccak-gkr-slice-opening.json --lean with the pinned verifier and the two credited bundles."
+  },
+  "dependencies": [
+    {
+      "id": "pr-695-8e1eae80fc54-1100c9f003a9",
+      "use": "Apply OpenFold.result to push the segment sums onto the 25 lanes before contracting the announced 64 slices.",
+      "importance": "Identifies the scalar consumed by the input-opening check with an arbitrary lane row on the actual transposed weights."
+    },
+    {
+      "id": "pr-676-9e3ae241c93e-0e3b7bdbe4fe",
+      "use": "Use WeightFuse.result for the transposed theta/rho/pi contraction and for coverage of the pinned lane rotations and their unit shifts.",
+      "importance": "Reduces the final slot opening to the 40 correlations computed by the new single-table algorithm, for arbitrary announced slices."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex",
+      "model": "gpt-6.3-astra",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, developed and proved the six-pass correlation schedule, combined the credited segment and transpose identities, proved the two-segment specialization, and checked the calculation against the pinned Rust field and verifier loops."
+  },
+  "limitations": "The multiplication count uses shared tables. Each scheduled product is stored once and reuse, additions, subtractions, indexing and copying are free. It excludes the common equality and lane setup, transcript work, mu(low), and all earlier layers. The 380 count uses complementary weights on exactly two segments. The unrestricted count with two segments is 405. The theorem treats multiplication as a ring operation and does not model internal field representations. It proves equality of the consumed scalar, with no claim of global minimality, runtime improvement, protocol soundness or production deployment."
+}

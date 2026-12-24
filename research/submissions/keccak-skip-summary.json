@@ -1,0 +1,108 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exactly 65 extra field elements for a one-pass four-round Keccak GKR skip",
+  "claim": "Fix a finite field F of characteristic two containing z with z²+z ≠ 0. Take 16 groups of 16 packs, constant within each pack, and normalize away the common square of the all-ones embedding. Keep the 64 slices of lanes 0, 8, 16 and 24. Assume their weights span F by subset sums and all group weights are nonzero. At binary addresses read weighted EthLib chi. At mixed addresses multiply the two neighbor extensions on the face before summing. Fix any initial point of length four.\n\nGive the decoder all 16 binary values for free. A single summary of the states, prepared before seeing any of the four challenges, suffices for the four messages and outgoing claim of Ks.runS for every challenge list iff its state space has at least |F|^65 elements. The lower bound holds even for nonlinear encoding. The upper bound saves the mixed entries.",
+  "novelty": "The 65 mixed addresses alone give no necessity result. They might be dependent on reachable inputs or indistinguishable after four folds. I prove surjectivity of the weighted table using one pack group per mask of infinity coordinates. Opposite stripes separate every face of that mask in parallel and extra free coordinates cancel in pairs. The four spaced lanes put these encodings in independent EthLib chi rows. I then recover each ternary triple from three challenge probes and induct on the number of folds. Even with the binary table fixed at zero, the outgoing claim as a function of challenges distinguishes every assignment of mixed values. Counting injective summaries gives the converse.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/experimental_prover/keccak_gkr/src/prover.rs#L355-L409",
+      "relationship": "The 128-bit skip_sums fills 65 mixed entries. prove_layer reuses binary entries and binds the four low variables."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/keccak_gkr/src/prover.rs#L355-L409",
+      "relationship": "The 192-bit skip_sums has the same 16 binary and 65 mixed addresses. The theorem covers either field under the stated span hypotheses."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L252-L270",
+      "relationship": "Zeroing three low lane coordinates leaves four lanes in distinct rows. The formal result separates the remaining weights from this motivation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L74-L76",
+      "relationship": "The binary branch uses chi on the actual bounded EthLib state, including both cyclic neighbor indices."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/168",
+      "relationship": "Direct dependency. I prove observability of its outgoing claim and a sharp pre-challenge storage bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/182",
+      "relationship": "Shows honest composition with the product polynomial. My model gives the decoder the binary table free."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/332",
+      "relationship": "Proves the mixed kernel enumerates the 65 addresses. I prove independent attainability and that fewer stored states cannot support all challenge tapes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/569",
+      "relationship": "A bit cost for separate first-fold product records. Here the cache is joint, after binary data, and is decoded through four consecutive sumcheck rounds."
+    }
+  ],
+  "research_direction": "Keccak GKR prover memory. Minimum space after the witness scan and before the four shared skip challenges.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/experimental_prover/keccak_gkr/src/prover.rs#L355-L409",
+        "title": "Keccak GKR skip sums",
+        "relationship": "The 128-bit skip_sums fills 65 mixed entries. prove_layer reuses binary entries and binds the four low variables.",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "leanVM commit d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/keccak_gkr/src/prover.rs#L355-L409",
+        "title": "Keccak GKR skip sums",
+        "relationship": "The 192-bit skip_sums has the same 16 binary and 65 mixed addresses. The theorem covers either field under the stated span hypotheses.",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "leanVM commit ce9d18fe2679781bd3e575182234dc4372b176ea."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L252-L270",
+        "title": "Initial lane and slice weights",
+        "relationship": "Zeroing three low lane coordinates leaves four lanes in distinct rows. The formal result separates the remaining weights from this motivation.",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Verifier code in leanVM commit d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L74-L76",
+        "title": "Bit-level Keccak chi",
+        "relationship": "The binary branch uses chi on the actual bounded EthLib state, including both cyclic neighbor indices.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "EthLib KeccakBits at 212d502f."
+      }
+    ],
+    "discovery_basis": "Read the skip source and the four preceding formal results. Reused the credited round theorem. Constructed stripe inputs from the ternary face layout, then combined independent interpolation and finite cardinality arguments."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-skip-summary.json",
+    "reproduce": "Run pnp check research/submissions/keccak-skip-summary.json --lean in the pinned Keccak Proving environment."
+  },
+  "dependencies": [
+    {
+      "id": "pr-168-89358d1242e6-ef12f872969e",
+      "use": "The lemma end_value uses Ks.skip_rounds for the round polynomial and the transition from a true claim to the folded claim. The decoder runs Ks.runS.",
+      "importance": "This links the lower bound to the actual outgoing value of all four modeled rounds. It avoids assuming the decoder must output or reconstruct the table itself."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "Using Codex, formalized the normalized weighted input model and proved the mask construction, simultaneous reachability, challenge observability and tight state count."
+  },
+  "limitations": "This is a kernel model for arbitrary input states, prior to any of the four challenges. It gives no memory bound with witness rereads, other data-dependent side channels, or a fixed Keccak trace distribution. The subset-sum span and nonzero group weights are explicit hypotheses. The model uses identical instances within each pack and normalized weights. It does not verify how Rust derives weights or embeddings, or claim a particular number of peak bytes, a speedup, or an end-to-end protocol theorem."
+}

@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Public-coin verification of a mixed-length Keccak-256 batch with no trace oracle",
+  "claim": "BatchKeccak.batch checks a public batch of 2^n byte arrays and 32-byte answers, where each padded message has at most b blocks. For any field of order q = 2130706433^5 and any injection of the 1,600 coordinates into the 11-bit cube, the verifier uses exactly 24b reverse layers. It starts from a fresh batch point and checks all 256 output bits there. Every layer takes a claimed state evaluation, draws an independent 11-coordinate mask, and runs n rounds of scalar sumcheck. The final condition is the public all-ones encoding of the empty state. No hidden-state opening is assumed. Lean derives that 2 is nonzero from the cardinality alone and proves injectivity of the leanVM bit position z + 64(x + 5y) with its 11 low bits in least-significant-first order.\n\nIf every answer equals the EthLib bit-model keccak256 of its own message, some causal prover passes on every tape. Otherwise, for every causal prover, the accepting tape count times q is at most (n + b(264 + 873n)) q^(n + (11+n)24b). Lean proves the resulting error is below 2^-128 for n ≤ 64 and b ≤ 2048. Here b can be any upper bound on the padded block count and n is the base-two logarithm of the batch size.",
+  "novelty": "The reduction sums over arbitrary public messages and works backwards through the actual sponge. One 1,600-entry field vector suffices per layer regardless of batch size. A short message becomes idle after its last padded block. I prove the masked recurrence reaches absorbAll separately for each message, and that each bit checked at the initial batch point is exactly a little-endian bit of the supplied 32-byte answer. The verifier uses public inputs and transcript data only.\n\nA new vector can depend on all completed challenges. An injective 11-bit address map gives a separating multilinear mask before the next reduction. At each sumcheck endpoint the previous state is either correct at the sampled point, or there is a new false vector claim to which the induction applies. At Boolean vertices the masked signed round is precisely the EthLib transition. Off the cube the weighted degree is at most 68 at absorption and 35 in each of 23 other rounds. The proof counts rejecting suffixes in protocol order and derives both the tape size and the error from this schedule.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/761",
+      "relationship": "Imported for its signed permutation round. It checks one permutation using a full random mask on a predecessor table. The batch protocol uses an evaluation shared across messages and 11 mask coordinates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "Imported root bound. Used in the adaptive sumcheck, address mixing and initial digest comparison."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1162",
+      "relationship": "Proves segmented sponge soundness for one message with cut states sent before sampling. Here intermediate states are adaptive claims and the verifier ends at the public starting state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2636",
+      "relationship": "Our earlier zerocheck assumes a fixed sparse trace with authentic column evaluations. This protocol has no trace premise and charges communication per sponge round. Some private finite-count and polynomial lemmas are adapted from this source."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2799",
+      "relationship": "Our prior submission checks nine columns from one authenticated opening of a trace. This separate algorithm works on arbitrary public byte-array batches, has no column or trace oracle, and has a different error and communication tradeoff."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/95",
+      "relationship": "Open PR for 2^m parallel permutations with a 72-layer circuit and power mixing of wires. Here one reverse layer handles a full signed round, including absorption or idle selection, across different padded byte lengths. We check all digest bits and discharge the public input endpoint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2571",
+      "relationship": "Gives an AND upper bound for a trie of related affine inputs with variable lengths. This is an interactive verification protocol for arbitrary public byte arrays. No common affine source or prefix sharing is needed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2468",
+      "relationship": "Proves the sharp 11-variable equality-mask bound on one chi layer. Our protocol applies the same mask principle to successive adaptive state claims and proves the required upper bound from #88 alongside digest sampling. No new mask optimality claim."
+    }
+  ],
+  "research_direction": "I-D. Interactive reduction for all 24 rounds and pad10*1 over the fifth-degree KoalaBear extension.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/761",
+        "title": "Signed Keccak-f[1600] over KoalaBear^5: sharp 48-challenge error for a full-table sumcheck reduction",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "Uses the first conjunct of SignedWalk.sharp at each active Boolean vertex.",
+        "priority_evidence": "Credited research PR merged 2026-12-13T05:18:16Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+        "title": "Single-round sumcheck soundness: exact Schwartz-Zippel error d/|S| (Ladder 4, rung 1)",
+        "authors": [
+          "buxiwy"
+        ],
+        "relationship": "Uses Contribution.result for the one-dimensional disagreement counts.",
+        "priority_evidence": "Credited research PR merged 2026-12-06T23:58:44Z."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L20-L25",
+        "title": "The 11-bit local position of a Keccak state bit",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Proves injectivity of the z + 64(x + 5y) layout used with the six slice bits below the five lane bits in keccak.rs lines 165–169. The pinned hash.rs lines 5–8 and 76–95 specify 24 rounds, a 136-byte rate and the 32-byte little-endian digest.",
+        "priority_evidence": "Pinned leanVM revision d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L32-L217",
+        "title": "Keccak on bits, permutation and sponge",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Uses the actual Keccak permutation, paddedBlock, absorbAll, stateBit, outputByte and keccak256 to verify all 32 bytes for every input.",
+        "priority_evidence": "Pinned EthLib revision 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "Compared the credited Keccak evidence index, open research submissions, EthLib bit model, signed rounds, segmented checks and trace zerochecks. GKR and sumcheck are established protocols. I reused my counting and interpolation arguments from #2636. The signed representation also appears in #201 and column checks in #2148. The claim concerns this composition, without a literature-wide priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-public-batch.json",
+    "reproduce": "Run pnp check research/submissions/keccak-public-batch.json --lean with the pinned verifier and the two credited imports."
+  },
+  "dependencies": [
+    {
+      "id": "pr-88-06ecc1b9e3ad-4dbda1379290",
+      "use": "Apply the polynomial agreement estimate to count rejecting coins for each sumcheck message and each multilinear test.",
+      "importance": "Used in the proof of both the 11-coordinate mask bound and the adaptive degree-35/68 per-round sumcheck."
+    },
+    {
+      "id": "pr-761-17a5216e7f38-79d289d1e632",
+      "use": "Use the signed algebraic implementation of a Keccak round, projected from SignedWalk.sharp, for every active message in the batch.",
+      "importance": "Connects the off-cube arithmetic to EthLib's 24-round permutation at every Boolean vertex and every padded block."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I constructed the batch protocol, developed the signed masked step and degree analysis, proved byte-level completeness and the rejecting-tape count in Lean, and integrated the two credited dependencies."
+  },
+  "limitations": "Interactive public coins, fixed public messages and claimed digests, independent uniform field samples. The verifier reads the public batch and handles full 1,600-entry vectors per round. The communication and verifier work can be large. The proof binds the bit layout and round parameters. The protocol uses signs in an odd field. Packed binary RMFE, the Annex C transcript, Fiat–Shamir, zero knowledge, an executable field implementation inside Lean, optimality and a measured speedup remain outside the theorem. The bound is sufficient and the schedules depend on b."
+}

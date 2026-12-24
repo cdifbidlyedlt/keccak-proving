@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact bad-challenge frontier of an endpoint-authenticated weighted Keccak GKR sumcheck round: prescribed-root cofactor form, attained",
+  "claim": "Contribution.result proves, over any field, the exact maximum number of bad challenges in any finite challenge set S for one weighted Keccak GKR sumcheck round whose endpoint e in {0,1} is authenticated separately, so the false-claim gap polynomial h of degree at most d has a prescribed root h(e)=0 (cofactor form h=(X-e)g) and satisfies alpha*h(0)+beta*h(1)=Delta != 0. The frontier is frontierE(e,d,S): one for the prescribed root when e lies in S, plus min(d-1, |S| minus the endpoints present in S) further bad challenges from the cofactor; the other endpoint 1-e is never bad because the weighted identity forces h(1-e) != 0. The bound is attained whenever the surviving endpoint weight alpha*e+beta*(1-e) is nonzero, by an explicit root-set cofactor scaled to hit Delta exactly, and there is no balanced-set exception: keeping 1-e out of the root set always leaves the scaling freedom to repair the weighted value. For normalized quadratic cofactor rounds (d=2, e=0) the frontier is the prescribed root plus at most one further bad challenge, present exactly when S contains a point other than the two endpoints. The root theorem also instantiates this over the full EthLib Keccak-f[1600] permutation: for the quadratic chi-step rounds of EthLib.Cryptography.Hash.Keccak.keccakF, quantified over all EthLib.Cryptography.Hash.Keccak.ROUNDS rounds, the total bad-challenge budget is exactly ROUNDS * frontierE(e,2,S), attained simultaneously in every round.",
+  "novelty": "Checked 2026-12-16 against the credited research branch (468 submissions) and open/closed PR title and body search: no endpoint-authenticated, prescribed-root or cofactor-form bad-challenge frontier exists. The credited chi-fold classification (#857) states its limitation as fixed Boolean endpoints with no endpoint authentication; this result prices exactly the authenticated-endpoint case for weighted rounds of every degree. It differs from the degenerate weighting edge alpha=0 or beta=0 of the general weighted frontier, where the killed endpoint is unavailable but the gap polynomial is unconstrained there and balanced exceptions occur at full degree: here the authenticated endpoint is a forced root, the surviving weight is at the other endpoint, the frontier drops a full degree to the cofactor, and the balanced exception disappears. It also differs from the characteristic-two quadratic frontier (#1367, no prescribed root, complementary-pair exception) and from normalized cofactor budget results (#96, full-field two-root bound for an assumed gap polynomial, no arbitrary challenge set and no attainment).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-gkr-chi-fold-exact-challenge-set.json",
+      "relationship": "Credited Boolean-endpoint chi-fold challenge-set classification whose limitations state no endpoint authentication; this result gives the exact frontier when an endpoint is authenticated, for weighted rounds of every degree."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-chi-binary-sumcheck-challenge-frontier.json",
+      "relationship": "Exact single-round frontier at d=2 in characteristic two without a prescribed root (complementary-pair exception); the prescribed-root cofactor frontier has a different formula and no balanced exception."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-paired-cofactor-soundness.json",
+      "relationship": "Normalized cofactor two-root budget over the full field for paired layers; it does not classify arbitrary finite challenge sets, prescribed roots, or attainment."
+    }
+  ],
+  "research_direction": "Keccak GKR/sumcheck soundness: exact challenge-set frontier for endpoint-authenticated weighted rounds in cofactor form",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-gkr-chi-fold-exact-challenge-set.json",
+        "title": "Keccak chi fold exact challenge set",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Credited endpoint classification; its stated limitation (no endpoint authentication) is the gap closed here.",
+        "priority_evidence": "Merged on the research branch before this submission; read 2026-12-16."
+      }
+    ],
+    "discovery_basis": "Credited limitations of the chi-fold endpoint classification (no endpoint authentication) and the normalized cofactor budget; exact frontier derived by cofactor root counting."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-endpoint-authenticated-weighted-frontier.json",
+    "reproduce": "Extract the artifact source, prepend its listed imports (Mathlib plus EthLib.Cryptography.Hash.Keccak from the pinned Policy v7 EthLib), and compile with Lean 4.36.0; theorem Contribution.result, axioms propext/Classical.choice/Quot.sound. Then run pnp check on this submission with the track-pinned tools (Policy v7); do not use the Docker --lean path."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb8d8a2D3c37E6c30146bDcFa58E1a72D28A1bc77",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Target selection from credited limitations, novelty and anti-collision checks, proof and bundle assembled by Muse Spark (Meta AI) in the Muse harness, directed by the human owner. The prescribed-root frontier formula, cofactor root counting and attainment construction are original to this submission.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "One weighted sumcheck round in isolation with one endpoint authenticated exactly (gap polynomial vanishing at that endpoint): it does not compose rounds, model how the endpoint opening itself is verified, the multilinear extension, folding or PCS opening checks, Fiat-Shamir, grinding, or non-uniform challenge distributions. Attainment requires the surviving endpoint weight to be nonzero and is by explicit root-set cofactor polynomials, not a full-layer prover strategy. The frontier is a root count in a finite set, so subfield sampling is priced only through the set itself."
+}

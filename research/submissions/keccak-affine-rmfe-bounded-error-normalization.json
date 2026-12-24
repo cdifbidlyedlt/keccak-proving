@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Bounded-error affine RMFE normalization for EthLib Keccak chi: error e normalizes to additive error at most 4e over 1,600 gates",
+  "claim": "Contribution.result machine-checks bounded-error affine RMFE normalization for the EthLib Keccak chi layer. Channels are the 1,600 chi gates (x,y,z); for an EthLib KeccakBits state a, nb a and nc a are the two neighbour bit vectors a[x+1,y,z] and a[x+2,y,z], so chi a = a + nc a + nb a * nc a over ZMod 2. Let V, W be elementary abelian 2-groups (V of exponent two), star : V -> V -> W any bilinear product, phi : Vec -> V and psi : W -> Vec affine maps (constant offsets phi 0, psi 0 allowed), and suppose the single product decodes within worst-case Hamming error e of the neighbour AND for every pair of independent EthLib states: wt (psi (star (phi (nb a1)) (phi (nc a2))) + nb a1 * nc a2) <= e. Then the offset-subtracted maps phi' x = phi x + phi 0 and psi' w = psi w + psi 0 are additive, decode the same neighbour ANDs with error at most 4e for every pair of states, and reconstruct the EthLib chi layer with at most 4e wrong gate bits for every state: wt ((fun i => self a i + nc a i + psi' (star (phi' (nb a)) (phi' (nc a))) i) + chiVec a) <= 4e. The proof is the exact four-boundary-term identity: the normalized output equals O(x,y) + O(x,0) + O(0,y) + O(0,0) for O(u,v) = psi (star (phi u) (phi v)), the four psi 0 offsets cancelling in pairs, so its error vector is the sum of the four boundary error vectors, each of weight at most e; neighbour vectors of independent states exhaust all channel vectors because the x-shift by 1 (resp. 2) permutes the chi gates. At e = 0 this recovers exact affine-to-additive normalization; for e > 0 it prices the constant-offset loophole in noisy packing: any additive-only lower bound at error 4e applies to affine packings at error e, at the same packed width and product.",
+  "novelty": "The credited exact affine RMFE normalization states in its limitations that approximate/noisy RMFE (decoding with bounded error) is not covered and affine normalization there is a different question. This bundle answers that question for the EthLib Keccak chi packing: bounded error e affine packings normalize to additive packings at error at most 4e, with the chi-layer reconstruction error also at most 4e of 1,600 gate bits, via the exact four-boundary-term identity. The credited approximate RMFE width floor is encoder-agnostic counting and does not normalize affine maps or bound chi reconstruction; no open or credited bundle treats affine bounded-error normalization.",
+  "limitations": "Worst-case Hamming error over all neighbour-vector pairs (equivalently all channel vectors, by shift surjectivity); average-error decoding is not priced. The factor 4 is the four boundary terms and is not claimed sharp for the existence question. The product is an abstract bilinear star between exponent-two groups: polynomial, binary-field and tower RMFE products instantiate it, but that instantiation is argued in prose, not formalized against a PolyRMFE definition. No width bound is improved by itself; the result transfers additive-only bounds at error 4e to affine packings at error e. Decoder/encoder circuit cost of the shifted maps beyond existence at the same width is not claimed.",
+  "research_direction": "RMFE packing and GKR arithmetization of the Keccak chi layer",
+  "prior_art": [
+    {
+      "reference": "Credited: Affine RMFE packings gain exactly zero width: constant offsets normalize to additive packings at every k and d",
+      "relationship": "Exact (e = 0) affine-to-additive normalization; its limitations explicitly exclude approximate/noisy RMFE and call affine normalization there a different question. This bundle is that bounded-error extension, anchored on EthLib chi neighbour vectors with a chi reconstruction bound."
+    },
+    {
+      "reference": "Credited: Approximate RMFE width floor: tolerating e wrong output channels still forces 2^k <= 2^d * V(k,e) against arbitrary encoder and decoder",
+      "relationship": "Encoder-agnostic counting width floor for approximate decoding; it does not normalize affine encoders/decoders to additive ones or bound reconstructed chi bits. Complementary: combined, affine error-e packings obey additive bounds at error 4e."
+    },
+    {
+      "reference": "EthLib pinned KeccakBits model (EthLib.Cryptography.Proofs.Models.KeccakBits: State, xy, chi)",
+      "relationship": "Supplies the chi layer and neighbour coordinates the statement is anchored on; the identity chi = self + nc + nb * nc and shift surjectivity are proved here. EthLib states no RMFE normalization."
+    },
+    {
+      "reference": "FIPS 202, Keccak chi step (Algorithm 4)",
+      "relationship": "Defines chi; no packing or bounded-error statement."
+    }
+  ],
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-affine-rmfe-bounded-error-normalization.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-affine-rmfe-bounded-error-normalization.json (no dependencies)."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Credited affine RMFE normalization limitations name noisy/approximate RMFE affine normalization as uncovered. Normalized output expands to O(x,y)+O(x,0)+O(0,y)+O(0,0) with psi 0 offsets cancelling in pairs; each boundary error has weight <= e, giving 4e; chi = self+nc+nb*nc transfers the bound to EthLib chi reconstruction; x-shifts permute gates so independent-state neighbour pairs exhaust all channel vectors. Double collision 2026-12-19: gh open searches 'noisy RMFE', 'affine normalization', 'bounded error RMFE' empty; 'affine RMFE'/'approximate RMFE' hits are exact-width/channel classifications, none bounded-error normalization; credited+open corpus (2026-12-18 snapshot) affine+approx/noisy hits only the credited exact normalization and approximate width floor cited in prior art. Local Lean 4.36 --trust=0 compile exit 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. Neighbouring results are cited in prior art and no dependency is reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  }
+}

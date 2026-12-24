@@ -1,0 +1,96 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Reduce nine Keccak-256 column evaluations to one opening of the 53,760-value-per-block trace",
+  "claim": "SingleOpening.singleOpening reduces the nine terminal evaluations of #2636 to one multilinear evaluation of the original, zero-padded trace. For any ByteArray, b padded blocks and n = ceil(log2(53760b+256)), a common sparse wiring, embedding and encoding work for all block contents and output states of that length. The good pairs consist exactly of the encoded trace and a state with the correct 256 output bits after the 24-round permutations. On the actual padded blocks, goodness implies byte equality with EthLib keccak256. The transcript first runs the degree-five zerocheck on two n-vectors of challenges. The prover then sends nine field elements, before a fresh uniform scalar combines them with powers 0 through 8. After subtracting the public offset, a second, degree-two sumcheck ends at the product of a public wiring evaluation and one original-trace opening at a fresh n-vector. No derived column needs a trusted opening. For any finite field of size q with 1+1 nonzero, good pairs have a strategy accepting on every tape. For every other fixed pair and every adaptive strategy, the number of accepting tapes times q is at most (8n+8) q^(3n+1). Lean also proves (8n+8) 2^128 < 2130706433^5 whenever b ≤ 2^64.",
+  "novelty": "The #2636 verifier reads nine exact column MLEs at its last point. It does not verify a tuple supplied by the prover. I compile its optional public and trace slots into a linear query by separating the zero-trace contribution. Summing the product of the selector and the trace extension over the Boolean cube recovers the residual exactly, including repeated reads, public-only slots and unused coordinates. The proof pins each read by injectivity of the trace embedding. The announced tuple depends on the entire outer tape. If the authentic outer check would reject, either that check already rejects the announcement or the tuple differs. Coefficient extraction gives at least q−8 distinguishing mixer values in the latter case. For each such value there are at least (q−2)^n rejecting suffixes even for a fresh adaptive polynomial strategy. The proof counts these disjoint fibers, composes them with the actual #2636 rejection set and constructs honest messages for both stages. Batching and sumcheck are established methods. The contribution is their verified composition with the concrete Keccak trace and the one-query terminal.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2636",
+      "relationship": "Closest predecessor and imported proof. Supplies the sparse signed trace, uniqueness, digest implication and outer prefix count. Its degree-five check ends with direct access to all nine exact column evaluations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "Imported finite-field polynomial agreement bound for the mixer and the adaptive degree-two messages."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/237",
+      "relationship": "Ten-round compressed opening for fixed 64-slice multilinear tables. Here all nine signed trace columns are derived, the terminal uses the underlying sparse trace, and the result includes the full padded digest."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/146",
+      "relationship": "Round-by-round leanVM layer analysis reduces a passing transcript to a remaining opening claim. This verifier uses a different sparse table and proves the follow-up opening check."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2148",
+      "relationship": "Full odd-field multi-block zerocheck with a different quadratic layout. This reduction retains the 53,760 values per block and degree-five outer transcript of #2636."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/761",
+      "relationship": "Full-table signed layer reduction with affine messages. This construction evaluates the original witness at a single fresh point and uses public wiring for every other term."
+    }
+  ],
+  "research_direction": "I-D. Compose the multi-block Keccak-256 zerocheck with a public sparse selector and a quadratic opening sumcheck over odd fields.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2636",
+        "title": "A 53,760-value Keccak-256 block trace with a degree-five interactive zerocheck over odd fields",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Imports CompactTrace.compact directly. The private low-degree, prefix protocol and counting lemmas in this contribution adapt the corresponding private proofs from the same bundle.",
+        "priority_evidence": "Credited bundle 1fc75f160f902ba42574964ef181234a3f6b4b74d8337b7e1315b2b90245ea2f merged as d3e78c0."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+        "title": "Single-round sumcheck soundness",
+        "authors": [
+          "buxiwy"
+        ],
+        "relationship": "Uses Contribution.result for the root counts behind both new stages.",
+        "priority_evidence": "Credited bundle at commit 06ecc1b9e3ad."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L114-L217",
+        "title": "Keccak on bits, sponge",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Uses paddedBlock, absorb, stateBit, squeezeBytes and keccak256 for the byte-level conclusion.",
+        "priority_evidence": "Pinned EthLib revision 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "Checked the credited Keccak research tree, the open research PRs, the signed-trace verifier and the 64-slice opening work. This is a Lean formalization of the composition, without a literature-wide priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-trace-single-opening.json",
+    "reproduce": "Run pnp check research/submissions/keccak-trace-single-opening.json --lean with the enrolled verifier and both credited dependencies."
+  },
+  "dependencies": [
+    {
+      "id": "pr-2636-8e1d959f9973-d21342195ec2",
+      "use": "Reuses the signed Keccak table layout, its exact digest implication, and its quintic outer sumcheck. I reduce the terminal column values to a single opening of the original trace.",
+      "importance": "This fixes the 24-round Keccak constraints, dimensions and adaptive rejection theorem that the new opening reduction composes with."
+    },
+    {
+      "id": "pr-88-06ecc1b9e3ad-4dbda1379290",
+      "use": "I use the one-round polynomial disagreement bound for the new degree-eight mixer and the inner degree-two sumcheck.",
+      "importance": "The mixer must detect a false nine-tuple even when the claimed values are chosen as a function of all prior challenges. The root count applies to the fixed tuple at that point."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I developed the sparse projection, proved the Boolean-cube identity, the polynomial coefficient separation, adaptive composition and honest protocol, and integrated them with #2636 and #88. I reused the private sumcheck machinery from my credited #2636 under its existing license."
+  },
+  "limitations": "This is an interactive information-theoretic reduction for a fixed trace with one authenticated evaluation and independent uniform challenges. It does not instantiate or charge a commitment scheme, prove Fiat–Shamir security, or model biased randomness. The public wiring evaluation can take work linear in the padded table. The theorem addresses opening count, not an overall speedup or a succinct public evaluator. The error is an upper bound. The numeric corollary uses the field size of #2636. This is an odd-field trace alternative, without Annex C binary RMFE packing, the deployed Rust transcript, verifier constants or a claim to the full I-D target."
+}

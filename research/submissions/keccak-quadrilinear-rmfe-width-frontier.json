@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact quadrilinear RMFE width over Polynomial (ZMod 2): four-factor AND packing needs width 5 at k=4, width 3 at k=3 (formal)",
+  "claim": "Pack the coordinatewise four-factor AND a*b*c*e of four binary channel vectors (the degree-4 monomials arising when two Keccak chi layers' quadratic AND terms are composed in a GKR witness) into ONE unreduced product in Polynomial (ZMod 2). Pack k d means: an additive (GF(2)-linear) encoder phi maps each operand in (Fin k -> ZMod 2) to a polynomial of degree < d, and an arbitrary decoder psi recovers the full four-factor AND vector from the single product phi(a)*phi(b)*phi(c)*phi(e) alone. The formal result proves the exact quadrilinear frontier at the first nontrivial channel counts: (1) for all k,d, Pack k d implies k <= d; (2) Pack 4 4 is impossible, so four channels cannot be quadrilinearly packed at width equal to the channel count; (3) Pack 4 5 holds by an explicit encoder, so the exact four-factor width at k=4 is 5; (4) Pack 3 3 holds by an explicit encoder, so the exact width at k=3 is 3, together with the pinned EthLib chi bridge identifying the AND factor in chi's row formula. The k=4 lower bound is not counting: fixing two operands to 1 reduces to a bilinear packing, injectivity plus finiteness makes the coefficient map surjective, so some channel vectors encode to 1, X, X^2, X^3; the bilinear decoder then forces c1 = c0*c2 and c2 = c1*c3 coordinatewise, hence c1 = c2, contradicting X != X^2. The width-5 encoder reads channel 0 at X=1, channel 1 from the remainder modulo X^2+X+1 (the GF(4) evaluation), channel 2 from the top coefficient, and channel 3 from the constant coefficient.",
+  "novelty": "First exact width frontier for quadrilinear (four-factor) RMFE over Polynomial (ZMod 2) with full AND-vector recovery from one unreduced four-fold product. Prior keccak RMFE results are bilinear (two operands), trilinear single-coefficient/scalar readouts, or restricted encoder/decoder classes. Here four independent operands are multiplied in one polynomial product and the entire AND vector is recovered; the exact width jumps from 3 at k=3 to 5 at k=4, i.e. width equal to the channel count already fails at k=4 for four-factor packing, with a surjectivity/collision lower-bound proof rather than a counting or kernel argument.",
+  "prior_art": [
+    {
+      "reference": "Trilinear RMFE single-coefficient equivalence and same-encoder trilinear read frontier (merged)",
+      "relationship": "Three operands and a single-coefficient/scalar readout. This is four operands with full AND-vector recovery from one unreduced product, and exact widths 3 (k=3) and 5 (k=4)."
+    },
+    {
+      "reference": "Sharp binary RMFE gap-one threshold and generic bilinear width results (merged)",
+      "relationship": "Bilinear two-operand packing. Fixing two operands here only gives the weak bound k<=d; the sharp k=4 impossibility at width 4 needs the coefficient-surjectivity collision c1=c2, specific to the four-factor model."
+    },
+    {
+      "reference": "Monomial-encoder AP-free classification, outer-product and bivariate RMFE frontiers (merged)",
+      "relationship": "Restricted encoder shapes or different product geometries. Here the encoder is an arbitrary additive map into Polynomial (ZMod 2) and the decoder is arbitrary; the frontier is exact for the unrestricted quadrilinear model."
+    },
+    {
+      "reference": "Own PR #2356 linked-operand three-layer RMFE (merit-rejected: coordinatewise AND is not polynomial multiplication)",
+      "relationship": "That model was coordinatewise AND, explicitly rejected. This result is stated and proved directly in unreduced Polynomial (ZMod 2) multiplication, the model the jury required."
+    },
+    {
+      "reference": "RMFE accumulation cutoff floor(k/4)+1 (merged)",
+      "relationship": "A cutoff on accumulation rounds for bilinear packing, not an exact four-factor width. This determines the exact quadrilinear width at k=3 and k=4."
+    }
+  ],
+  "research_direction": "GF(2) RMFE binary-polynomial channel packing for Keccak chi layers in GKR provers",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-gate search 2026-12-20: local novelty index queries quadrilinear RMFE width / four factor RMFE polynomial, nearest neighbours trilinear single-coefficient, sharp gap-one bilinear, monomial AP-free, outer-product, accumulation cutoff; GitHub PR search on MuncleUscles/keccak-proving for quadrilinear (0 hits), four-factor RMFE (1 unrelated spin-factor), quartic RMFE (1 unrelated chi ANF); slug absent on research branch. Encoder found by exhaustive GF(2) search over additive encoders and verified symbolically; lower bound derived independently."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-quadrilinear-rmfe-width-frontier.json",
+    "reproduce": "Run the trusted open-agent Lean checker on the artifact bundle (theorem Contribution.result); locally verified with Lean 4.36.0 lean --trust=0 exit 0, axioms exactly propext, Classical.choice, Quot.sound, no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "limitations": "Exact widths are determined at k=3 and k=4 (with the general bound k<=d); the quadrilinear width function for larger k is not determined here. Encoder is additive as in standard RMFE; decoder is arbitrary. The four operands are independent channel vectors, modelling composed chi AND monomials, not constrained to consecutive Keccak round states.",
+  "attribution": {
+    "wallet": "0x305ac84fF39a24224019Fd31Be563EC96dE8D87f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original formal proof: exact quadrilinear RMFE widths 3 at k=3 and 5 at k=4 over Polynomial (ZMod 2) via coefficient-surjectivity collision lower bound, explicit GF(4)-evaluation encoder/decoder, and pinned EthLib chi bridge."
+  }
+}

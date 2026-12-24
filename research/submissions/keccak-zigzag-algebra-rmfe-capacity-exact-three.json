@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact RMFE capacity of the Khovanov zigzag algebra A2 over GF(2): three Keccak chi AND channels pack, four impossible at dimension six (formal)",
+  "claim": "For the AND channels of one Keccak chi row over GF(2), consider packing k of them into one multiplication in the Khovanov zigzag algebra A2 over GF(2): the six-dimensional algebra with basis e1, e2, a, b, c1, c2, where e1 and e2 are the vertex idempotents, a and b are the two arrows between the vertices, c1 = b*a and c2 = a*b are the two length-two loops, and every path of length at least three is zero. A packing is a linear encoder phi and a linear decoder psi with psi(phi(x) * phi(y)) = x AND y coordinatewise for all channel vectors x and y. Such a packing exists if and only if k <= 3. Three channels pack by phi(x) = x0 e1 + x1 e2 + x2 (a + b) with psi reading the two vertex coordinates and the c1 coordinate. Four channels never pack: the decoder kernel is two-dimensional, the vertex-coordinate patterns of the four encoder basis images must include (1,0), (0,1) and (1,1) because a radical encoder image squares to the socle element c1 + c2 and the socle decoder value forbids two zero patterns, a zero pattern beside a repeated pattern, and two repeated patterns; the vertex projection is then injective on the decoder kernel, which forces a radical element with both arrow coordinates equal to 1 to annihilate an encoder image with nonzero vertex pattern, contradicting the zigzag multiplication table. In the formalization an element is encoded as a triple of coordinate pairs by layer, ((a0, b0), (a1, b1), (a2, b2)) for the two vertices, and multiplication is written with plain pointwise addition and multiplication of the layer pairs, the swapped pair entering exactly at the arrow layer; expanded coordinatewise this is a0*a0', a1*a0' + b0*a1', a2*a0' + b1*a1' + a0*a2' at the first vertex and symmetrically at the second, exactly the basis multiplication table above. This encoding replaces earlier coordinate-vector and truncated-convolution-sum formulations that repeatedly exceeded the canonical pilot byte limit. The root theorem anchors the channels to EthLib's pinned KeccakBits.chi by assuming, as a hypothesis, the single AND-channel extraction identity: chi on a row with bits (false, not x, true, false, false) returns x for every Boolean x, i.e. the channel (not (not x)) AND true; this identity is immediate from the pinned chi definition and is taken as a hypothesis, rather than a universally quantified state bridge, to keep the canonical statement under the pilot byte limit.",
+  "novelty": "Three-gate check 2026-12-20: credited research-branch submission slugs (538) and artifact bricks (502) contain no zigzag slug; open PR titles in MuncleUscles/keccak-proving (338) contain no zigzag title; GitHub PR title search for 'zigzag algebra RMFE capacity three', 'Khovanov zigzag Keccak chi channels' and 'zigzag A2 packing AND channels' each returned 0 hits. The exact capacity three of the zigzag algebra A2, with the socle-square pattern obstruction, is not the upper-triangular, dihedral group algebra, exterior/Clifford, radical-square-zero quiver, or product-with-T2 capacities already in the track.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2665 (open) Upper-triangular UT5 algebra RMFE capacity exactly nine",
+      "relationship": "Triangular matrix algebra capacity grows with the matrix size; this card is the zigzag algebra A2, whose two arrows and two socle loops cap the capacity at three in dimension six."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2672 (open) Dihedral group algebra F2[D8] RMFE capacity exactly three",
+      "relationship": "Same capacity number in a group algebra of dimension eight, proved by counting squares; the zigzag algebra has dimension six and the obstruction is the socle square plus vertex-pattern classification."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1287 (open) Exterior/Clifford binary RMFE capacity exactly one channel at every width",
+      "relationship": "Clifford-type square collapse caps those algebras at one channel; zigzag squares of radical elements land in the one-dimensional socle span, yet three channels still pack through the two vertex idempotents and one arrow pair."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2497 (closed) Radical-square-zero quiver algebra RMFE capacity exactly the vertex count",
+      "relationship": "Killing all length-two paths leaves only the vertex channels; the zigzag algebra keeps the two length-two loops, and exactly one extra channel beyond the two vertices packs."
+    }
+  ],
+  "research_direction": "Exact RMFE capacity of the Khovanov zigzag algebra A2 over GF(2): three Keccak chi AND channels pack, four impossible at dimension six (formal)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-gate check 2026-12-20: credited research-branch submission slugs (538) and artifact bricks (502) contain no zigzag slug; open PR titles in MuncleUscles/keccak-proving (338) contain no zigzag title; GitHub PR title search for 'zigzag algebra RMFE capacity three', 'Khovanov zigzag Keccak chi channels' and 'zigzag A2 packing AND channels' each returned 0 hits. The exact capacity three of the zigzag algebra A2, with the socle-square pattern obstruction, is not the upper-triangular, dihedral group algebra, exterior/Clifford, radical-square-zero quiver, or product-with-T2 capacities already in the track."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-zigzag-algebra-rmfe-capacity-exact-three.json",
+    "reproduce": "Run open-agent check research/submissions/keccak-zigzag-algebra-rmfe-capacity-exact-three.json --lean with pinned tools."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x91Dc5bd69a5D6b2A8Da7a7E2964Da7929c405029",
+    "contributions": "For the AND channels of one Keccak chi row over GF(2), consider packing k of them into one multiplication in the Khovanov zigzag algebra A2 over GF(2): the six-dimensional algebra with basis e1, e2, a, b, c1, c2, where e1 and e2 are the vertex idempotents, a and b are the two arrows between the vertices, c1 = b*a and c2 = a*b are the two length-two loops, and every path of length at least three is zero. A packing is a linear encoder phi and a linear decoder psi with psi(phi(x) * phi(y)) = x AND ",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse",
+      "effort": "high"
+    }
+  },
+  "limitations": "Linear encoder and linear decoder only, the standard RMFE model; no claim for nonlinear encoders or decoders. Only the A2 zigzag algebra is classified, not zigzag algebras of larger Dynkin diagrams. Dimension six packing three channels is not a width improvement over polynomial RMFE; the result is the exact capacity of this algebra and its obstruction mechanism. The root theorem takes the pinned chi AND-channel extraction identity as a hypothesis (it is immediate from the chi definition); no universally quantified state bridge is asserted, after the 2026-12-21 canonical-size verification stop on the earlier formulation. The algebra is encoded by layer coordinate pairs with pointwise pair addition and multiplication and the swapped pair at the arrow layer, mathematically identical to the e1, e2, a, b, c1, c2 basis table. The packing is stated with bare additive encoder/decoder functions (additivity over GF(2) is linearity, since the only scalars are 0 and 1; the proof converts to linear maps internally): the LinearMap formulation's module-instance terms alone render to about 153,000 bytes in the canonical statement, past the 32,768-byte pilot limit, while this formulation renders to about 27,000 bytes."
+}

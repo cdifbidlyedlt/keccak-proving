@@ -1,0 +1,52 @@
+{
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. Neighbouring results are cited in prior art and no dependency is reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  },
+  "claim": "For four consecutive Keccak-f[1600] rounds in the pinned EthLib bit model (EthLib.Cryptography.Models.KeccakBits.round, arbitrary round indices ir1 ir2 ir3 ir4, hence arbitrary iota constants), every linear trail a -> b -> c -> d -> e with nonzero final mask e has trail correlation at most 2^-8 in absolute value (squared-correlation weight at least 16). Formally, with corr ir u v = sum over all states s of (-1)^(u.s + v.round ir s) (parity inner products), the product corr ir1 a b * corr ir2 b c * corr ir3 c d * corr ir4 d e is at most 2^6392 = 2^(4*1600-8) in absolute value for all masks a b c d e with e nonzero. The proof pulls each input mask back through the transpose lambda^T = theta^T rho^T pi^T of the linear layer (proved adjoint to lambda = pi rho theta for the parity inner product, and bijective via the upstream lane lambda injectivity), factors the one-round correlation over the 320 chi rows (a chi row with nonzero output mask has Walsh count at most 16 of 32, and a possible transition has the same active rows at chi input and output), and proves the active-row branch inequality act u + act (lambda^T u) >= 4 for every nonzero mask u, where act counts rows (y,z) containing a set bit; the four charges then pair into two branch bounds. The branch inequality is proved structurally: if the theta-transpose correction term is somewhere true and act u <= 2 then act (lambda^T u) >= 3 (each cancelling bit sits in a distinct active row of u); if the correction vanishes identically then either a nonzero column parity of rho^T pi^T u propagates to four distinct slices, or all column parities vanish, which excludes act u = 1 (a single active row gives a nonzero column parity) and forces act (lambda^T u) >= 2 when act u = 2.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-four-round-linear-trail-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-four-round-linear-trail-frontier.json (no dependencies)."
+  },
+  "kind": "lemma",
+  "limitations": "The bound is for the linear trail correlation (product of the four one-round correlations) of four consecutive rounds in the pinned EthLib bit model, for arbitrary round indices and arbitrary intermediate masks with nonzero final mask; the linear hull correlation summed over intermediate masks is not bounded here, and 2^-8 is not claimed sharp or attained. No AND-gate, RMFE or GKR cost claim is made. Equivalence of the bit model with the lane implementation for round indices below 24 is upstream EthLib (round_ofLanes), not reproved.",
+  "novelty": "Linear-approximation results on this track stop at one chi layer or two linear steps: the credited chi-layer Walsh defect law (keccak-chi-layer-walsh-defect-law) prices one chi layer exactly and its limitations state no claim about linear trails through theta/rho/pi or multi-round correlation; open #1614 proves sharp squared-correlation weight eight for two Keccak linear steps via the theta adjoint and does not price longer trails; open #1841 gives the exact transpose lambda^T of the linear layer and its limitations state it does not by itself bound linear trails through chi/iota or multi-round correlations. This bundle closes those limitations gaps at four rounds: every four-round linear trail with nonzero final mask has correlation at most 2^-8 (weight at least 16), by proving the adjoint identity dot (lambda^T u) s = dot u (lambda s) in the pinned EthLib bit model, factoring the one-round correlation over chi rows, and proving the active-row branch inequality act u + act (lambda^T u) >= 4 structurally (theta-transpose correction and column-parity propagation, not a finite-subspace certificate) and pairing the four per-round active-row charges into two branch bounds. It is a >=3-round security lower bound (linear weight at least 16) on the configured Keccak-f[1600] ladder, complementing the AND-gate rungs: no credited or open submission bounds a three- or four-round linear trail correlation.",
+  "prior_art": [
+    {
+      "reference": "Credited: Exact Walsh defect law of the full Keccak-f[1600] chi layer: value 0 or +-2^(1600-total defect) (keccak-chi-layer-walsh-defect-law)",
+      "relationship": "One chi layer exactly, as a product of row Walsh values; its limitations state no claim about linear trails through theta/rho/pi or multi-round correlation. This bundle prices four full rounds (theta-rho-pi-chi-iota) as a trail correlation, using only the chi-row Walsh maximum 16/32 proved by finite row check; no dependency is reused."
+    },
+    {
+      "reference": "Open track PR #1614: Sharp weight eight for two Keccak linear steps via the theta adjoint and row projections",
+      "relationship": "Two chi layers linked by the theta adjoint, squared-correlation weight at least eight, sharp; individual trails only, no longer-trail bound. This bundle proves the branch inequality independently in the EthLib bit model and pairs charges to price four rounds at weight sixteen."
+    },
+    {
+      "reference": "Open track PR #1841: Keccak linear layer transpose over pinned EthLib: lambda^T = theta^T rho^-1 pi^-1, unique adjoint, not self-adjoint, 11-bit support",
+      "relationship": "Exact transpose of the linear layer alone; its limitations state it does not by itself bound linear trails through chi/iota or multi-round correlations. This bundle defines the same transpose in the bit model, proves the adjoint identity, and uses it to bound four-round trail correlations; no dependency is reused."
+    },
+    {
+      "reference": "Open track PR #2281: Exact plateaued/semi-bent classification of Keccak chi components: Walsh values {0,+-16} support 4 iff singleton/adjacent mask, else {0,+-8} support 16 (formal)",
+      "relationship": "Row-level component classification; its limitations state it does not price multi-round linear trails. This bundle uses only the row Walsh bound 16 for nonzero output masks."
+    },
+    {
+      "reference": "EthLib pinned Keccak bit model and lane equivalence (Proofs/Models/KeccakBits, Proofs/Hash/Keccak/BitsPermutation, Proofs/Hash/Keccak/Rounds at EthLib 212d502f)",
+      "relationship": "Defines round/theta/rho/pi/chi/iota on bits and proves round_ofLanes and round injectivity; the linear-layer injectivity used here is transported from upstream lane rounds. No linear trail bound is stated there."
+    },
+    {
+      "reference": "FIPS 202, Keccak-f[1600] step mappings theta, rho, pi, chi, iota",
+      "relationship": "Defines the round whose linear correlation propagation is bounded; no trail correlation bound."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Active-row charging on the mask side: one round costs a factor 1/2 per active chi row of the output mask and possible transitions preserve active rows between the pulled-back input mask alpha (input mask = lambda^T alpha) and the output mask, so a four-round trail is charged act b + act c + act d + act e with act b = act (lambda^T alpha2), act alpha2 = act c, act d = act (lambda^T alpha4), act alpha4 = act e, pairing into two copies of the branch inequality act u + act (lambda^T u) >= 4. Branch inequality by theta-transpose correction: correction true somewhere plus act u <= 2 gives three set bits in one column of lambda^T u (cancelling bits lie in distinct active rows of u); correction identically false gives lambda^T u = rho^T pi^T u, where a nonzero column parity propagates to four slices and vanishing column parities exclude act u = 1 and force two active rows when act u = 2. Double collision 2026-12-19: gh open search 'linear trail'/'linear hull'/'four-round linear'/'multi-round correlation' empty, 'linear steps' only open #1614 two-step; credited+open corpus (2026-12-19 snapshot, credited 468/open 363) has no three- or four-round linear trail bound, nearest credited chi-layer Walsh defect law and open #1614/#1841 with explicit limitations gaps; slug keccak-four-round-linear-trail-frontier absent research (404). Identity gh=gqzy1 read-only verified; local prep only, no PR/claim/external write.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "research_direction": "Multi-round Keccak-f[1600] linear trail security bounds",
+  "schema_version": 3,
+  "title": "Four-round Keccak-f[1600] linear trail frontier: trail correlation at most 2^-8 for every nonzero final mask (formal)"
+}

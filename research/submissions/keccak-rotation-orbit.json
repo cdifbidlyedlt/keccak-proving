@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Share the first two nonlinear layers across all 64 lane rotations of full Keccak-f[1600]",
+  "claim": "For any 1600-bit input state, an XOR-AND word-macro circuit computes all 64 full pinned EthLib Keccak-f[1600] outputs on the states obtained by common cyclic lane rotations. The circuit uses 2,256,000 binary ANDs in the stated model, compared with 2,457,600 for separate round-by-round circuits, by sharing the first two chi blocks.",
+  "novelty": "A fixed-mask affine correction lets each rotation reuse the second chi block as well as the first. The proof packages that correction and all remaining rounds in a costed compositional circuit and identifies every output with native EthLib keccakF.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/533",
+      "relationship": "Shares nonlinear work across jointly affine public-tag inputs. The selection here changes the linear input wiring, so the tag and arbitrary state bits are not jointly affine."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1688",
+      "relationship": "Establishes the one-round rotational relation and iota correction. Here the first correction enables reuse of a second chi block and a counted construction through the full 24 rounds."
+    }
+  ],
+  "research_direction": "I-B: constructive binary AND bounds for full Keccak-f[1600] on related input batches",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/533",
+        "title": "Save 772,800 AND gates across 256 complete tagged Keccak permutations",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "relationship": "Closest credited batch construction. Its jointly affine public-tag placement differs from selection of a lane rotation of the entire unknown input.",
+        "priority_evidence": "Credited report pr-533-6d43b3e65590-42006eeecdaf."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1688",
+        "title": "Exact rotational-equivariance frontier of one Keccak-f[1600] round",
+        "authors": [
+          "gqzy1"
+        ],
+        "relationship": "Credits the existing one-round symmetry and iota correction. The two-layer sharing schedule and native 24-round construction are the contribution here.",
+        "priority_evidence": "Public exact-head report pr-1688-4070edbc1bdb-d94388606e57."
+      }
+    ],
+    "discovery_basis": "Screened Keccak PRs, public evidence records and upstream work for rotation orbits and joint circuits. No matching full rotation-batch circuit was found in that bounded search. The construction arose by expressing the second chi correction in terms of the first shared state."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-rotation-orbit.json",
+    "reproduce": "Verify C48Rotation.orbitKeccak with the current Keccak Policy v7 isolated six-checker verifier, Lean 4.36.0 and EthLib 212d502f. The artifact uses no external credited proof dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex"
+    },
+    "contributions": "alaminvyn directed the research with Codex assistance. Prior rotational identities and the related public-tag construction are attributed above."
+  },
+  "limitations": "Applies to the 64 rotations of one arbitrary raw state. The proof certifies a word-macro XOR-AND model with 1,600 binary ANDs per chi block. It does not assert optimality, an emitted flat bit netlist, a prover timing improvement, or a Keccak-256 digest result."
+}

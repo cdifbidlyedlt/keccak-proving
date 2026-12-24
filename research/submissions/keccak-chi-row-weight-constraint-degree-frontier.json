@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact constraint-degree frontier for the pinned Keccak chi row-weight wire: cubic optimal iff characteristic not two, quadratic in characteristic two",
+  "claim": "Anchored on the pinned EthLib KeccakBits chi (Policy v7 EthLib@212d502f): let wt a be the Hamming weight (sum of the five output bits, as a field element) of one pinned chi step on a Boolean row a. Over any field F with (2:F) != 0, there exists a polynomial in the five row variables and one weight-wire variable of total degree exactly 3 vanishing at a Boolean row input and wire value c if and only if c = wt a, and no polynomial in the same six variables of total degree at most 2 vanishes exactly on the graph of wt. In characteristic two the frontier drops: a quadratic polynomial vanishes exactly on the same graph. Hence the exact single-constraint degree of the chi row-weight wire is 3 away from characteristic two and at most 2 in characteristic two: no R1CS-style quadratic constraint captures the integer weight wire exactly outside characteristic two, and the characteristic threshold is sharp.",
+  "novelty": "First exact constraint-degree frontier for the Keccak chi row Hamming-weight wire itself, aimed at the track circuit arithmetization objective: the pinned chi step is the statement subject, and the result prices the cheapest single polynomial constraint for its integer weight output wire (the wire used by weight/histogram lookup arithmetizations) in the six-variable row-plus-wire ring, with a sharp characteristic-two threshold. The weight function is integer-valued (0..5), not Boolean, so the proof is not the parity argument: a quadratic exact constraint would, by its root structure in the wire variable, force either the wire difference to be a scalar multiple of 1-2*wt or the constant term plus wire difference times wt to vanish on the cube; both contradict the Walsh spectrum of wt (value -8 exactly on consecutive triples, 0 on every four-set), extracted through Fourier inversion of the wire difference. The matching cubic is cyclically symmetric and kept existential in the statement. Nearest neighbours distinguished in prior_art: credited chi row-parity and theta column-parity constraint-degree frontiers (Boolean parity wires, different functions and spectra), chi weight-dynamics and row-weight-promise AND results (weight formula / gate count under a promise, not single-constraint degree over general fields). Triple dedup 2026-12-20: research slugs, keccak bricks index and open+closed PR titles contain no chi row-weight constraint-degree result.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2548",
+      "relationship": "Credited exact constraint-degree frontier for the chi row-parity wire (Boolean parity of the five chi outputs, cubic optimal when 30 != 0). Different wire and function: here the subject is the integer Hamming weight of the chi row, whose Walsh spectrum (-8 on consecutive triples, 0 on four-sets) and root-structure argument differ from the parity sign spectrum; the characteristic-two boundary also differs (quadratic exists here, and the threshold is exactly 2)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/tree/research/research/submissions/keccak-theta-column-parity-constraint-degree-frontier.json",
+      "relationship": "Credited constraint-degree frontier for the theta column-parity wire. Different Keccak step and object: theta parity is a linear column xor, while here the subject is the nonlinear chi row weight; no theta result prices the weight wire or its characteristic threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1046",
+      "relationship": "Closed exact Keccak chi weight dynamics: output weight determined by input weight and adjacency. A weight formula over the integers, not the degree of a single polynomial constraint defining the weight-wire graph over a general field; it gives neither the quadratic impossibility away from characteristic two nor the characteristic-two quadratic constraint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1068",
+      "relationship": "Closed Keccak chi layer under a row-weight promise: exactly five ANDs per row at weights two and three. AND-gate count under an input-weight promise, not arithmetization constraint degree of the output weight wire over fields."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Pinned KeccakBits State/xy/chi definitions the root statement is anchored on; upstream covers the permutation and sponge, not constraint-degree frontiers for the chi row-weight wire."
+    }
+  ],
+  "research_direction": "Keccak circuit arithmetization: exact single-constraint degree of the pinned chi row Hamming-weight wire, with sharp characteristic threshold",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "EthLib KeccakBits model (pinned Policy v7)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned chi/xy/State definitions; the row-weight constraint-degree frontier statement and proof are new.",
+        "priority_evidence": "Policy v7 pin EthLib@212d502f in track open-policy.json; dedup searches 2026-12-20 (research slugs, keccak bricks, open+closed PR titles) return no chi row-weight constraint-degree frontier."
+      }
+    ],
+    "discovery_basis": "The chi row weight has Walsh spectrum -8 exactly on consecutive triples and 0 on four-sets, and its multilinear interpolation has triple coefficient 2 on consecutive triples. For an exact quadratic constraint, the wire-variable root structure forces the wire difference to be d*(1-2*wt) or the constant term to equal minus wire-difference times wt on the cube; Fourier inversion of the wire difference (coefficients vanish at weight at least two) plus the wt spectrum rules out both when 2 != 0. A cyclically symmetric cubic attains degree 3, and in characteristic two the adjacent-product quadratic attains degree 2 because wt mod 2 is the row parity."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-row-weight-constraint-degree-frontier.json",
+    "reproduce": "lean --trust=0 (Lean 4.36.0) on a module wrapper public-importing EthLib.Cryptography.Proofs.Models.KeccakBits (EthLib@212d502f), Mathlib.Algebra.MvPolynomial.Degrees, Mathlib.Algebra.BigOperators.Ring.Finset, Mathlib.Algebra.BigOperators.Fin, Mathlib.Data.Finset.SymmDiff, Mathlib.Tactic.Ring, Mathlib.Tactic.LinearCombination, Mathlib.Tactic.IntervalCases and Mathlib.Tactic.FieldSimp plus the bundle source: exits 0; #print axioms Contribution.result gives propext, Classical.choice, Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x228cB5c79Ec05a39590f0B3Db097EB365a0373ae",
+    "contributions": "AI-assisted theorem design, Lean formalization and proof checking.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Settles the exact degree of a single polynomial constraint for one chi row-weight wire, with the sharp characteristic-two threshold. It does not price multi-constraint systems, auxiliary-wire arithmetizations, histogram lookup systems, or the full 24-round Keccak circuit; those compose this per-wire frontier but are not proved here."
+}

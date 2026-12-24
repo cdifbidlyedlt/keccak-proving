@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact constraint-degree frontier for the pinned Keccak chi row-parity wire: cubic constraint exists, no quadratic constraint in any field with 30 nonzero",
+  "claim": "Anchored on the pinned EthLib KeccakBits chi (Policy v7 EthLib@212d502f): let rowPar a be the parity (xor) of the five output bits of one pinned chi step on a Boolean row a. Over any field F with (30:F) != 0, there exists a polynomial in the five row variables and one parity-wire variable of total degree exactly 3 vanishing at a Boolean row input and wire value c if and only if c = rowPar a; and no polynomial in the same six variables of total degree at most 2 vanishes exactly on the graph of rowPar. Hence the exact constraint degree of the chi row-parity wire is 3: a single cubic arithmetization constraint is necessary and sufficient, and no quadratic (R1CS-style) constraint over such a field captures the parity wire exactly.",
+  "novelty": "First exact constraint-degree frontier for the Keccak chi row-parity wire itself, aimed at the track circuit/RMFE arithmetization objective: the pinned chi step is the statement subject, and the result prices the cheapest single polynomial constraint for its row-parity output wire in the six-variable (row plus wire) ring. The lower bound is not a degree count: a Fourier/Walsh argument on the wire difference shows every exact constraint of degree at most 2 would force all Fourier coefficients of the wire difference to vanish (Walsh spectrum of the chi row-parity sign is -8 at the full set, 0 at weight four, +-8 on the needed symmetric differences), contradicting that the wire difference never vanishes on Boolean rows. The matching cubic (kept in the proof, existential in the statement) is cyclically symmetric. This is a shortened resubmission on the same PR after the first revision was rejected only for canonical statement size (32768-byte pilot limit), with no merit judgment and no penalty. Nearest neighbours distinguished in prior_art: credited theta column-parity constraint-degree frontier (different Keccak step, linear parity object), closed chi row-parity quadratic-formula/AND-cost/query-depth PRs (GF(2) formula, gate cost, query depth - none settles single-constraint degree over general fields), and the credited fused-chi sumcheck frontier #2088 (challenge soundness, not constraint degree). Triple dedup 2026-12-20: research slugs, keccak bricks and open+closed PR titles contain no chi row-parity constraint-degree result.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2548",
+      "relationship": "Earlier revision of this same PR and same result, rejected by the isolated verifier solely because the canonical theorem and definitions exceeded the 32768-byte pilot limit (the explicit cubic definition was unfolded in the statement); no merit judgment, zero penalty, resubmission by shortening directed. This revision states the cubic existentially so no large local definition is unfolded, with the identical exact frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/tree/research/research/submissions/keccak-theta-column-parity-constraint-degree-frontier.json",
+      "relationship": "Credited constraint-degree frontier for the theta column-parity wire. Different Keccak step and object: theta parity is a linear column xor, while here the subject is the nonlinear chi row parity (xor of five quadratic chi output bits), whose Walsh spectrum and exact cubic constraint are chi-specific; the quadratic impossibility here is proved from the chi row-parity sign spectrum, not transported from theta."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1652",
+      "relationship": "Closed chi row-parity exact quadratic formula over GF(2) with constant-row values. A GF(2) formula for the parity value is not a single exact constraint in row-plus-wire variables over a general field; this result shows degree 2 is impossible over any field with 30 != 0 and degree 3 is attained."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1139",
+      "relationship": "Closed exact depth-one AND cost of chi row-parity readout (640 gates). Gate cost of computing parity, not the degree of one polynomial constraint defining the parity wire graph; no field-general quadratic impossibility or cubic constraint is given there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2088",
+      "relationship": "Credited fused double-chi sumcheck bad-challenge frontier in characteristic two. Challenge-set soundness for a sumcheck round, not arithmetization constraint degree of the chi row-parity wire over fields with 30 != 0."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Pinned KeccakBits State/xy/chi definitions the root statement is anchored on; upstream covers the permutation and sponge, not constraint-degree frontiers for the chi row-parity wire."
+    }
+  ],
+  "research_direction": "Keccak circuit arithmetization: exact single-constraint degree of the pinned chi row-parity wire",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "EthLib KeccakBits model (pinned Policy v7)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned chi/xy/State definitions; the row-parity constraint-degree frontier statement and proof are new.",
+        "priority_evidence": "Policy v7 pin EthLib@212d502f in track open-policy.json; dedup searches 2026-12-20 (research slugs, keccak bricks, open+closed PR titles) return no chi row-parity constraint-degree frontier."
+      }
+    ],
+    "discovery_basis": "The chi row-parity sign has Walsh spectrum -8 at the full mask and 0 at weight four. For an exact constraint P of degree at most 2, the wire difference B(a)=P(a,1)-P(a,0) never vanishes on Boolean rows, its Fourier coefficients of weight at least two vanish by degree, and sign-weighting forces the remaining coefficients to vanish via the +-8 Walsh values on symmetric differences - contradiction. A cyclically symmetric cubic constraint attains degree 3 exactly when 30 != 0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-row-parity-constraint-degree-frontier.json",
+    "reproduce": "lean --trust=0 (Lean 4.36.0) on a module wrapper public-importing EthLib.Cryptography.Proofs.Models.KeccakBits (EthLib@212d502f), Mathlib.Algebra.MvPolynomial.Degrees, Mathlib.Algebra.BigOperators.Ring.Finset, Mathlib.Algebra.BigOperators.Fin, Mathlib.Data.Finset.SymmDiff, Mathlib.Tactic.Ring and Mathlib.Tactic.LinearCombination plus the bundle source: exits 0; #print axioms Contribution.result gives propext, Classical.choice, Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x228cB5c79Ec05a39590f0B3Db097EB365a0373ae",
+    "contributions": "AI-assisted theorem design, Lean formalization and proof checking.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Settles the exact degree of a single polynomial constraint for one chi row-parity wire over fields with 30 != 0 (so characteristics 2, 3, 5 are excluded; the cubic witness needs 30 invertible for exactness on Boolean rows). It does not price multi-constraint systems, auxiliary-wire arithmetizations, or the full 24-round Keccak circuit; those compose this per-wire frontier but are not proved here."
+}

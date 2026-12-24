@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EthLib Keccak chi with an arbitrary bit-permutation partner: exact joint AND frontier 1600-3200, free iff pair-preserving, maximal iff pair-avoiding (formal)",
+  "claim": "Pp.resultEth, Lean 4.36, imports [EthLib.Cryptography.Hash.Keccak]; root stated over EthLib's pinned chi (diagonal lane a0/a6/a12/a18/a24 fixed by chi iff its AND term vanishes). For n five-bit chi rows and ANY injective bit permutation P of the 5n positions, exact unrestricted XOR-AND complexity of chi and chi-after-P jointly is D(P)=5n+#{partner outputs whose monomial pair {P(r,i+1),P(r,i+2)} is not a plain chi pair}: for every budget m, both layers are computable (ANDs of wires in XOR-span of affine wires and earlier gates; XOR/NOT/constants/fanout/depth free) iff D(P)<=m. Hence 1600<=D(P)<=3200 on Keccak-f[1600] for every bit permutation; D(P)=1600 iff every partner pair is plain (partner free), D(P)=3200 iff none is (no sharing). Sharing priced exactly pair by pair, no depth saving beyond identical monomials.",
+  "novelty": "No credited/open record prices chi jointly with an arbitrary bit-permutation partner: nearest fix rho powers, affine families, known shifts, one antipodal fold (#2164 open) or chi-commuting permutations. This proves exact cost for all injective P with free/maximal classification, lower bound tight at arbitrary depth via second-difference probes; no other record's theorem used. Own #1339/#1794 stopped pre-merit (target rule; triviality 1/4); this PR's first claim stopped pre-merit on evidence size (0 penalty, not judged), source/metadata compressed and resubmitted fresh.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1339",
+      "relationship": "Own prior submission of this frontier, terminally rejected pre-merit by the target rule (no upstream declaration in root statement)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1252",
+      "relationship": "Joint chi with rho-power partners: subset formula and pair spectrum for the 64 rho exponents only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/chi-layer-exact-and-bijective.json",
+      "relationship": "Credited unrestricted chi layer at exactly 1600 AND gates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-chi-affine-family-exact-and-frontier.json",
+      "relationship": "Credited chi readout on an affine family of states x plus unknown differences."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/933",
+      "relationship": "Centralizer of chi among bit permutations (wreath product C5 wr S320): permutations commuting with chi."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1208",
+      "relationship": "Known-shift bank: all row shifts share five products per row."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1794",
+      "relationship": "Own prior submission of this frontier, terminally rejected pre-merit by triviality rule (1/4 parts, rfl-closed lane formula)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2164",
+      "relationship": "Open: joint chi with the single antipodal-fold partner at 2400."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] chi XOR-AND multiplicative complexity of joint layers: exact gate sharing between chi and transformed copies of itself.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept credited slugs and open/closed PR titles; arbitrary-P joint chi pricing had no match. Re-checked 2026-12-20: permutation-partner search returns own #2332/#1339/#1794, specific-partner #2164/#2506 open, rho-pi #1442 closed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-permutation-partner-fixed-lane-exact-and-frontier.json",
+    "reproduce": "Compile artifact source with Lean 4.36.0 --trust=0 with imports [EthLib.Cryptography.Hash.Keccak] (pinned EthLib 212d502f) and audit Pp.resultEth (axioms: propext, Classical.choice, Quot.sound; no sorry/native_decide/bv_decide)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfA5845B7027c1121bF26A36b130aFCF78A7eE540",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected and formalized this frontier in core Lean for pangjia351 after deduplication; no other record's theorem used."
+  },
+  "limitations": "Partner is an injective coordinate permutation of chi; linear partners (theta), affine-family and inverse-chi readouts are outside. XOR/NOT/constants/fanout free, depth unrestricted; XOR count not priced."
+}

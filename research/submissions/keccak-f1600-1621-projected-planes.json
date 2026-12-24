@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Prove the 1,621-AND lower bound for 24-round Keccak-f[1600] on a 25-dimensional restriction",
+  "claim": "Every chronological XOR–AND circuit computing the entire EthLib Keccak-f[1600] permutation on every 1,600-bit input uses at least 1,621 binary AND gates. Each gate operand and each output may be any affine combination of input bits and available earlier gates. The Lean theorem keccakF_xor_and_circuit_ge_1621 has no assumptions about a rank calculation, a table of evaluations or the internal design of the circuit.",
+  "novelty": "The numerical bound was reported in #257. We replace the 26-variable rank test of our #950 and #1086 with a 25-variable proof of the same enrolled theorem. This halves the number of inputs. The 323 selected ordinary degree constraints on this smaller restriction could not certify rank 1,600 alone.\n\nIf a circuit uses at most 1,620 ANDs, some nonzero output combination f cancels the last 1,599 gates, leaving at most 21. We prove a weighted elimination lemma. On the 25-dimensional restriction there is a space C of affine forms, containing the constants and of codimension at most three, such that f and f times any one member of C have degree at most 22. Multiplication by three members of C gives degree at most 23.\n\nWe project the eight high coordinates modulo C and cover their possible relations by 3-planes in binary 8-space. A shared matrix relates 1,596 cubic and 840 quartic moments after 323 ordinary rows vanish. For each plane, 319 direct relations and 150 local quartic constraints give 469 equations on 451 local coordinates. We verify linear combinations of these equations for all 97,155 planes and use smaller covers and polynomial products when the projection has rank two or one. The zero projection follows from the shared matrix.\n\nThe evaluator keeps 151 low coefficient positions on 17 axes in each of 256 blocks. Lean checks the packed 24-round evaluation, the resulting 2,759 rows and 133,975 projected identities. No external certificate is assumed. This requests a single award for the 1,621 theorem.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/257",
+      "relationship": "longbds0108 reported the numerical 1,621 bound on 26 variables. Our proof uses one fewer variable, weighted constraints and an exhaustive finite projection argument. Other 26-variable submissions include #593, #660 and #721."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/950",
+      "relationship": "Our earlier formal proof verifies a full-rank high-degree matrix on 26 variables. The hosted run timed out. We keep the circuit specification and replace both the mathematical certificate and its evaluation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1086",
+      "relationship": "Our review version accelerates the same 26-variable rank argument used in #950. We carry over the packed evaluation approach. This submission proves the same statement by a different 25-variable argument."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2045",
+      "relationship": "Our 1,620 proof checks 31 single multipliers on a 25-dimensional affine restriction. We reuse the restriction and packed evaluation ideas. The additional gate requires a stronger weighted elimination bound, projected third and fourth moments, and new rank certificates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/511",
+      "relationship": "sofakingdom82 proved the maximal-degree product reduction to 31 rank tests. The related #519 handles two multipliers. Our proof controls products of three affine forms and verifies the numerical hypotheses within Lean."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1821",
+      "relationship": "Our 1,619 proof supplies the three-round affine restriction method. As in #2045, the restriction continues through 25 active coordinates. This proof recomputes all data."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/934",
+      "relationship": "We retain the circuit and finite evaluation techniques of our 1,616 proof and the multiplier methodology of our #826. Neither theorem is used as an assumption."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/476",
+      "relationship": "We build on using-system’s coefficient identities and triangular rank argument. The EthLib link also draws on acastellana’s lane identities in #404 and MuncleUscles’ circuit model in #10."
+    }
+  ],
+  "research_direction": "Unrestricted XOR-AND lower bounds for the complete EthLib Keccak-f[1600] permutation.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/257",
+        "relationship": "longbds0108 reported the numerical 1,621 bound on 26 variables. Our proof uses one fewer variable, weighted constraints and an exhaustive finite projection argument. Other 26-variable submissions include #593, #660 and #721.",
+        "title": "All 24 rounds of Keccak-f[1600] need at least 1,621 binary AND gates",
+        "authors": [
+          "longbds0108"
+        ],
+        "priority_evidence": "Public PR #257 opened 2026-12-07 UTC. The cited revision is 00ec71c482758303e8a77b3c0eee471fb05920c1."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/950",
+        "relationship": "Our earlier formal proof verifies a full-rank high-degree matrix on 26 variables. The hosted run timed out. We keep the circuit specification and replace both the mathematical certificate and its evaluation.",
+        "title": "Prove the 1,621-AND lower bound for 24-round EthLib Keccak-f[1600] by a kernel-checked full-rank certificate",
+        "authors": [
+          "evgk"
+        ],
+        "priority_evidence": "Public PR #950 opened 2026-12-13 UTC. The cited revision is 51d3214b799523424532c2a3750b892b926891ba."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2045",
+        "relationship": "Our 1,620 proof checks 31 single multipliers on a 25-dimensional affine restriction. We reuse the restriction and packed evaluation ideas. The additional gate requires a stronger weighted elimination bound, projected third and fourth moments, and new rank certificates.",
+        "title": "Prove the 1,620-AND lower bound for Keccak-f[1600] using paired 16-axis transforms",
+        "authors": [
+          "evgk"
+        ],
+        "priority_evidence": "Public PR #2045 opened 2026-12-15 UTC. The cited revision is 1d1450065e0313ce1df4e1fea5a2c552043148d3."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/511",
+        "relationship": "sofakingdom82 proved the maximal-degree product reduction to 31 rank tests. The related #519 handles two multipliers. Our proof controls products of three affine forms and verifies the numerical hypotheses within Lean.",
+        "title": "Reduce the full 24-round Keccak 1,614-AND bound to 31 explicit rank checks",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "priority_evidence": "Public PR #511 opened 2026-12-11 UTC. The cited revision is 1bd0a2b0376ee5511f0863c4536eca97ce6c4a19."
+      }
+    ],
+    "discovery_basis": "We compared this track’s research submissions and related public PRs, including the earlier numerical results and our own Lean versions. We tried to reuse the 25-variable restriction of #2045 for a scalar computed with 21 gates. The weighted argument gives constraints on complementary moments through order four. We chose the 17 plus 8 split to obtain a finite projection problem, searched for a full-rank pivot order and verified the resulting bit-packed certificates. Our search was confined to the track and related work known to us. We claim the formal projection proof and its implementation, with numerical priority for the bound credited to #257."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-f1600-1621-projected-planes.json",
+    "reproduce": "Run pnp check research/submissions/keccak-f1600-1621-projected-planes.json --lean with the pinned Policy v7 tools. Follow Chart.agree, JetRoll.run_bit, HCode.use64_eq, LoomOut.batch_eq and Window.complete for the computation. For the projection argument see Weight.flag, Weight.costing, Bridge.fixed, Batch.okH, Batch.okL, Fold.separation and Window.hard. The canonical 7,329-byte statement has SHA-256 c84700c9a1ce8ae8e338daf53915652ef51dc869059a9a792951bd7bc859708a and zero local definitions. For j from 0 to 2758, encode Window.address (Window.headPos j) in four bytes, then form a 200-byte row with bit i equal to (Window.sample i).testBit j for i from 0 to 1599. Both fields are little endian. SHA-256 of the concatenated 562,836 bytes is 1abd4eaf5736ead64d59cdb1ed9d83b47643beac0793149bda06f5be62082c85."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8d594416821aca329a18C9C9a25f8B1DE6f3e297",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex working with evgk developed the weighted elimination proof, the 25-variable projection argument, the packed evaluator, the plane covers and the certificate solver. We formalized the resulting theorem and independently recomputed the rows from the first round. The prior art entries describe the earlier circuit, affine restriction, rank and evaluation methods."
+  },
+  "limitations": "This proves a gate lower bound for the full 24-round permutation in the stated affine XOR–AND model. It does not prove optimality, a bound on arbitrary hash computations, or the cost of any particular proof system. The 25-variable restriction and the selected moment indices are specific to this certificate. Verification is computationally intensive."
+}

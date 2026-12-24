@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact AND frontier for Keccak chi triple-input-sum products: exactly two gates at every offset",
+  "claim": "Contribution.result proves the exact total multiplicative (AND-gate, affine/XOR free, counted from the raw row input x) complexity of chi(x)_i*(x_{i+d}+x_{i+d+1}+x_{i+d+2}) for one Keccak chi row over GF(2), anchored to the pinned EthLib Keccak chi step ((chi State.zero).a0 = 0; h is its row formula x_i+(1+x_{i+1})*x_{i+2}). In the statement G is one AND gate (affine plus a product of two affine forms) and W is an explicit two-gate form: some one-gate g with f = affine + (affine+g)*affine. For every cyclic offset d in {0,1,2,3,4} and every position i the cost is exactly two gates: with g the chi correction term (1+x_{i+1})*x_{i+2}, chi(x)_i = x_i+g, so one further product with the triple input sum attains each offset (W), while cubic ANF coefficients x_i*x_{i+1}*x_{i+2} (offsets 0,3,4) and x_{i+1}*x_{i+2}*x_{i+3} (offsets 1,2) rule out one gate. No offset collapses to one gate, in contrast to adjacent input-pair gating.",
+  "novelty": "Prior chi AND work prices the full row/layer, mask (linear) readouts, output-output pair products, single input-output cross products chi(x)_i*x_{i+d}, and adjacent input-pair gated products chi(x)_i*(x_{i+d}+x_{i+d+1}), where offset 1 collapses to one gate. Gating a chi output bit by the sum of three consecutive raw input bits, priced in total gates from the raw input, was not priced: every offset costs exactly two gates and no collapse occurs. Title searches across credited and open/closed/merged PRs for triple-input, input-pair and pair-product found no such result; nearest neighbours are listed in prior_art.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2545",
+      "relationship": "Prices adjacent input-pair gated products chi(x)_i*(x_{i+d}+x_{i+d+1}), with a one-gate collapse at offset 1. Here the gate is a triple input sum; every offset costs exactly two gates and the collapse disappears."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2532",
+      "relationship": "Prices adjacent output-sum gated by one raw input bit, (chi(x)_i+chi(x)_{i+1})*x_{i+d}. Here a single chi output is gated by a triple raw input sum."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/681",
+      "relationship": "Prices linear mask readouts of chi outputs. Here the readout is quadratic, a chi output times an affine triple input sum, priced in total gates by offset."
+    }
+  ],
+  "research_direction": "keccak: exact AND-gate frontier of a chi output bit gated by a triple raw input sum, by cyclic offset.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and its chi step (Algorithm 4), whose row functions are priced here; the Lean statement anchors to the pinned EthLib Keccak chi step.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "ANF computation over the 32 row inputs showed every triple-input-sum gated chi output has degree three, with the cubic monomials named in the claim, so no one-gate circuit exists; the chi correction gate plus one product attains every offset in two gates. Lower bounds are ANF-coefficient obstructions proved by Mobius inversion over subcubes: one-gate circuits have no cubic coefficients. Formalized in Lean over ZMod 2 with the pinned EthLib Keccak chi anchor; finite checks only over the 32 row inputs and 5 positions. Duplication checked against credited corpus titles and open/closed/merged PR titles."
+  },
+  "attribution": {
+    "contributions": "Formalized the exact AND-gate frontier for triple-input-sum gated Keccak chi outputs in Lean 4.36.0, anchored at the pinned EthLib Keccak chi step.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "One chi row triple-input-sum gated output at a time, total gates from the raw input with affine/XOR free. Gating by wider affine input forms, joint readout of several gated outputs, and cross-row products are not priced here.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-triple-input-sum-product-and-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}

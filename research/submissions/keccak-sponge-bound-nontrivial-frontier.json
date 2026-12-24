@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact nontriviality frontier of the Bertoni closed-form bound for EthLib Keccak-256: spongeBound 1088 512 N < 1 iff N <= the exact endpoint",
+  "claim": "For the pinned EthLib closed-form sponge bound at the Keccak-256 parameters rate 1088 and capacity 512, spongeBound 1088 512 N is strictly below 1 if and only if the cost N is at most 163754743014928255235102403085959256615014864942486474123643707201513509564970. The proof first identifies the bound's nontriviality with the exact integer frontier N^2 + N <= 2^513, absorbing the 2^-1088 correction term, and then evaluates that quadratic frontier at its exact endpoint. This pins the largest cost at which the closed-form indifferentiability bound for pad10*1 keccak256 still says anything.",
+  "novelty": "Thresholds for the separate spongeIndiffBound charge at 2^-128 are already credited; the closed-form Bertoni bound spongeBound has its own exact nontriviality cost, which is not a power of two. The endpoint is attained and sharp: the bound is below 1 at the stated cost and at least 1 one cost later, via the exact quadratic frontier N^2 + N <= 2^513.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1656",
+      "relationship": "Credited exact 128-bit threshold for EthLib spongeIndiffBound. Different bound and different frontier: spongeBound nontriviality at its exact non-power-of-two endpoint, not a 2^-128 threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/411",
+      "relationship": "Credited tight Bertoni et al. indifferentiability bound. Different statement: exact largest cost at which the closed form is below 1."
+    }
+  ],
+  "research_direction": "Exact nontriviality cost of the closed-form sponge bound at Keccak-256 rate and capacity, over pinned EthLib",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600], its step mappings, sponge rate and padding used here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "Anchored in the pinned EthLib Keccak definitions and their proved lemmas; composed into an exact frontier with both directions or exact attainment. Compared against credited and open track titles for the same resource; the nearest neighbours are listed in prior_art and differ in resource, width, or interface."
+  },
+  "attribution": {
+    "contributions": "Formalized the stated exact frontier over the pinned EthLib Keccak definitions in Lean 4.36.0, composing the upstream proved lemmas with the sharpness/attainment argument.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope is the pinned EthLib spongeBound closed form at rate 1088 and capacity 512 as a function of cost N. It does not reprove indifferentiability and does not give advantage bounds at smaller security levels.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-bound-nontrivial-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib stack and audit the stated theorem."
+  },
+  "dependencies": []
+}

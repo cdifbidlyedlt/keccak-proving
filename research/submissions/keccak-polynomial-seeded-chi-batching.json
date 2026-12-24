@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Polynomial-seeded Keccak chi batching: d+1 challenges sound to weight d+1, weight d+2 escapes always",
+  "claim": "Theorem PolySeedBatch.result prices polynomial seed expansion of the batching coefficients for the 1600 equations of one EthLib Keccak chi layer, stated directly over EthLib.Cryptography.Models.KeccakBits.chi. The seed is d+1 challenges, the coefficients of a degree-d polynomial P, and equation i gets coefficient P(i); e : Fin 1600 -> F is the chi-equation residual vector and moment e j = sum_i e i * i^j. It proves in one conjunction: (1) binding, in signed (+-1) encoding the EthLib chi gate is chiPoly x y z = x*(1-(1+y)*(1-z)/2) over every field of characteristic not two, for every state and coordinate; (2) dichotomy, if all moments 0..d vanish then every seed accepts the batch sum, and if some moment 0..d is nonzero then exactly q^d of the q^(d+1) seeds accept, acceptance exactly 1/q; (3) low weight is sound, in characteristic above 1600 every nonzero residual of weight at most d+1 has a nonzero moment among 0..d, so d+1 seed challenges catch it with acceptance exactly 1/q; (4) sharpness, the signed binomial finite-difference residual of weight exactly d+2 has all moments 0..d zero and escapes every degree-d polynomial seed with probability one at every field size; (5) threshold, polynomial seed expansion for the 1600 chi equations is sound against all residuals iff d >= 1599, so the seed is 1600 challenges and saves zero transcript randomness versus independent coefficients, each saved challenge lowering the minimum escaping weight by exactly one; (6) field pricing, over KoalaBear^e the sound-side acceptance 1/q reaches 128-bit, q^d * 2^128 <= q^(d+1), iff e >= 5 at every seed degree d, so no seed degree compensates for a smaller field.",
+  "novelty": "The moment-kernel frontier of polynomial seed expansion for Keccak chi batching: exact acceptance q^d/q^(d+1) on the sound side, probability-one escape at weight exactly d+2 via the finite-difference residual, and the resulting d >= 1599 no-randomness-saving threshold for the 1600-equation chi layer. Geometric (power) expansion with one challenge is sound by root counting; this shows the polynomial-in-position expansion is not a substitute at any seed degree below 1599, a distinction the independent-coefficient, sparse-alphabet, sign/parity and power-batching results do not state.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/750",
+      "relationship": "Credited power batching of Keccak-256 digest claims with weights x^i: geometric seed expansion, collision sets exactly |S| < M. Opposite expansion and opposite conclusion; it does not analyze polynomial-in-position coefficients or their moment kernel."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1665",
+      "relationship": "Closed power-batched zerocheck of the 24-round EthLib chi trace: exactly 38399 bad geometric challenges, KoalaBear degree five iff 128-bit. Single geometric challenge; no seed-dimension, moment, or escaping-weight frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2018",
+      "relationship": "Open nonzero-coefficient batching of the 1600 EthLib chi residuals with independent coefficients from F*: exact weight spectrum, worst 1/(q-1) at weight two. Independent coefficients at full 1600-challenge cost; no seed compression or impossibility threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1756",
+      "relationship": "Open sparse-coefficient batching frontier: coefficients from a weight-one alphabet, acceptance at most 1/(w+1). Alphabet restriction, not seed dimension; no moment kernel or d >= 1599 threshold."
+    }
+  ],
+  "research_direction": "Exact >=128-bit soundness and transcript-randomness cost of seed-expanded batching for Keccak-f[1600] chi layers in GKR/sumcheck reductions.",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Read the pinned EthLib KeccakBits chi model and the Keccak objective's GKR/sumcheck >=128-bit territory; searched open, closed and merged track PRs by operation names (batching, seeded, moment, Vandermonde) and title concepts (polynomial seeded batching, seed expansion batching, finite difference batching, batching randomness). Nearest neighbours are credited power batching #750, closed power-batched zerocheck #1665, open nonzero-coefficient batching #2018 and open sparse-coefficient batching #1756; none states the polynomial-seed moment kernel, minimum escaping weight d+2, or the d >= 1599 threshold.",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the Keccak-f[1600] chi step (Algorithm 4) whose 1600 equations are batched here; EthLib KeccakBits chi is the pinned formal model.",
+        "priority_evidence": "FIPS 202 published 2015, predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/750",
+        "title": "Every attainable collision set for power batching M Keccak-256 digest claims in a padded table",
+        "authors": [
+          "keccak-proving contributor"
+        ],
+        "relationship": "Credited geometric-expansion batching result; disclosed to distinguish polynomial seed expansion from the sound geometric expansion.",
+        "priority_evidence": "Credited track PR #750 predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1665",
+        "title": "Power-batched zerocheck of the 24-round EthLib Keccak chi trace: exactly 38,399 bad challenges, KoalaBear degree five iff 128-bit",
+        "authors": [
+          "keccak-proving contributor"
+        ],
+        "relationship": "Closed geometric zerocheck frontier for the chi trace; no polynomial-seed moment analysis.",
+        "priority_evidence": "Closed track PR #1665 predates this submission."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-polynomial-seeded-chi-batching.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-polynomial-seeded-chi-batching.json --lean. The selected theorem is PolySeedBatch.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated polynomial seed expansion of Keccak chi batching coefficients via residual moments, proved the exact q^d/q^(d+1) acceptance dichotomy, low-weight soundness by Vandermonde, the weight-(d+2) finite-difference escape, the d >= 1599 no-saving threshold, and KoalaBear extension-degree pricing in Lean 4, bound to the pinned EthLib chi gate."
+  },
+  "limitations": "One chi layer's 1600 equations with coefficients generated by evaluating a degree-d polynomial at the equation positions, in characteristic above 1600 for the weight statements (satisfied by KoalaBear extensions). It does not price geometric or eq-polynomial coefficient generation, which have different soundness mechanisms, nor composition with commitment openings and the rest of a GKR error budget. The escape residual is a witness-field residual vector, as arises before booleanity of the witness table is enforced; residuals constrained to signed bit differences have additional structure not analyzed here."
+}
